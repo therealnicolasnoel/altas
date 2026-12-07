@@ -20,6 +20,7 @@ interface Props {
   signals: Signal[]; // geolocated signals to draw
   selectedSignalId: string | null;
   onSelectSignal: (id: string | null) => void;
+  highlightIds?: string[]; // curated picks: gold ring
 }
 
 const STYLE = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
@@ -53,7 +54,7 @@ const graticule = (): GeoJSON.FeatureCollection => {
   return { type: "FeatureCollection", features: f };
 };
 
-export default function MapView({ startups, selectedId, hoverId, onSelect, onHover, onCursor, signals, selectedSignalId, onSelectSignal }: Props) {
+export default function MapView({ startups, selectedId, hoverId, onSelect, onHover, onCursor, signals, selectedSignalId, onSelectSignal, highlightIds = [] }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
   const readyRef = useRef(false);
@@ -122,6 +123,10 @@ export default function MapView({ startups, selectedId, hoverId, onSelect, onHov
           "circle-stroke-width": ["case", ["boolean", ["feature-state", "hover"], false], 2, 1],
           "circle-stroke-opacity": 0.9,
         },
+      });
+      map.addLayer({
+        id: "startups-picked", type: "circle", source: "startups", filter: ["in", ["get", "id"], ["literal", []]],
+        paint: { "circle-color": "transparent", "circle-radius": sized(1, 4), "circle-stroke-color": "#FBB360", "circle-stroke-width": 2, "circle-stroke-opacity": 0.95 },
       });
       map.addLayer({
         id: "startups-selected", type: "circle", source: "startups", filter: ["==", ["get", "id"], ""],
@@ -201,6 +206,14 @@ export default function MapView({ startups, selectedId, hoverId, onSelect, onHov
     };
     if (readyRef.current) apply(); else map.once("load", apply);
   }, [selectedSignalId]);
+
+  const highlightKey = highlightIds.join("|");
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const apply = () => map.setFilter("startups-picked", ["in", ["get", "id"], ["literal", highlightIds]]);
+    if (readyRef.current) apply(); else map.once("load", apply);
+  }, [highlightKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Hover highlight (driven from both map and list).
   useEffect(() => {

@@ -9,9 +9,14 @@ import Inspector from "./components/Inspector";
 import SignalInspector from "./components/SignalInspector";
 import SignalsFeed from "./components/SignalsFeed";
 import FacetPanel from "./components/FacetPanel";
+import FundGate from "./components/FundGate";
+import FundBrief from "./components/FundBrief";
+import Admin from "./components/Admin";
+import { NO_FUND, matchesKeywords, readFundChoice, saveFundChoice, type FundView, type FundsFile } from "./funds";
 
 type SortKey = "valuation" | "recent" | "signals" | "name" | "completeness";
-type Module = "map" | "signals" | "memos" | "investors";
+type Module = "brief" | "map" | "signals" | "memos" | "investors" | "admin";
+const isAdminHash = () => location.hash === "#/admin";
 
 const toggle = <T,>(set: Set<T>, v: T) => {
   const n = new Set(set);
@@ -37,7 +42,12 @@ export default function App() {
   const [selectedSignalId, setSelectedSignalId] = useState<string | null>(null);
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [cursor, setCursor] = useState<[number, number] | null>(null);
-  const [module, setModule] = useState<Module>("map");
+  const [module, setModule] = useState<Module>(isAdminHash() ? "admin" : "map");
+  const [keywords, setKeywords] = useState<string[]>([]);
+  // Fund views
+  const [funds, setFunds] = useState<FundView[] | null>(null);
+  const [fundChoice, setFundChoice] = useState<string | null>(readFundChoice);
+  const [previewFund, setPreviewFund] = useState<FundView | null>(null);
   // Map signals layer
   const [layerOn, setLayerOn] = useState(true);
   const [layerCats, setLayerCats] = useState<Set<SignalCategory>>(new Set(MAP_CATEGORIES));
@@ -46,8 +56,35 @@ export default function App() {
   useEffect(() => {
     getJson<Dataset>("data/startups.json").then(setData).catch((e) => setError(String(e.message ?? e)));
     // Signals are optional: the map works without them.
+    getJson<FundsFile>(`data/funds.json?t=${Date.now()}`).then((f) => setFunds(f.funds ?? [])).catch(() => setFunds([]));
     getJson<SignalDataset>("data/signals.json").then(setSignalData).catch(() => setSignalData({ generatedAt: "", counts: {}, signals: [] }));
   }, []);
+
+  useEffect(() => {
+    const onHash = () => setModule((m) => (isAdminHash() ? "admin" : m === "admin" ? "map" : m));
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  const fund = previewFund ?? (funds && fundChoice && fundChoice !== NO_FUND ? funds.find((f) => f.id === fundChoice) ?? null : null);
+  // Ask on first visit, or when the chosen fund view no longer exists.
+  const showGate = module !== "admin" && !previewFund && funds != null && (fundChoice == null || (fundChoice !== NO_FUND && !fund));
+  const applyFocus = (f: FundView | null) => {
+    setRounds(new Set(f?.focus.rounds ?? []));
+    setValuations(new Set(f?.focus.valuations ?? []));
+    setCountries(new Set(f?.focus.countries ?? []));
+    setWithSignals(new Set(f?.focus.signalCategories ?? []));
+    setKeywords(f?.focus.keywords ?? []);
+  };
+  const fundKey = fund ? `${fund.id}@${fund.updatedAt}` : "";
+  useEffect(() => { if (fund) { applyFocus(fund); setModule((m) => (m === "admin" ? m : "brief")); } }, [fundKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const chooseFund = (id: string | null) => {
+    const v = id ?? NO_FUND;
+    saveFundChoice(v);
+    setFundChoice(v);
+    if (!id) { applyFocus(null); setModule("map"); }
+  };
+  const switchFund = () => { setPreviewFund(null); saveFundChoice(null); setFundChoice(null); };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -83,6 +120,7 @@ export default function App() {
       if (rounds.size && !rounds.has(roundBucket(s))) return false;
       if (valuations.size && !valuations.has(valuationBucket(s))) return false;
       if (countries.size && !countries.has(s.country)) return false;
+      if (keywords.length && !matchesKeywords(s, keywords)) return false;
       if (withSignals.size && !(signalsByStartup.get(s.id) ?? []).some((x) => withSignals.has(x.category))) return false;
       if (!q) return true;
       return [s.name, s.industry ?? "", s.country, s.hqCity ?? "", ...s.founders, ...s.tags, ...s.investors.map((i) => i.name)]
@@ -96,8 +134,20 @@ export default function App() {
       name: (a, b) => a.name.localeCompare(b.name),
       completeness: (a, b) => b.completeness.score - a.completeness.score,
     };
+    // Curated picks always stay visible in a fund view.
+    if (fund && !q) for (const p of fund.picks) { const s = all.find((x) => x.id === p.startupId); if (s && !list.includes(s)) list.push(s); }
     return [...list].sort(cmp[sort]);
-  }, [pool, query, rounds, valuations, countries, withSignals, signalsByStartup, sort]);
+  }, [pool, all, fund, query, rounds, valuations, countries, keywords, withSignals, signalsByStartup, sort]);
+  const pickIds = useMemo(() => fund?.picks.map((p) => p.startupId) ?? [], [fund]);
+  // Companies matching the fund's focus, for the brief (ignores the visitor's later filter changes).
+  const inFocus = useMemo(() => {
+    if (!fund) return [];
+    const f = fund.focus;
+    return all.filter((s) =>
+      (!f.rounds.length || f.rounds.includes(roundBucket(s))) && (!f.valuations.length || f.valuations.includes(valuationBucket(s))) &&
+      (!f.countries.length || f.countries.includes(s.country)) && matchesKeywords(s, f.keywords) &&
+      (!f.signalCategories.length || (signalsByStartup.get(s.id) ?? []).some((x) => f.signalCategories.includes(x.category))));
+  }, [fund, all, signalsByStartup]);
 
   // Signals drawn on the map: geolocated, chosen categories and period, and the country filter.
   const isoFilter = useMemo(() => new Set(all.filter((s) => countries.has(s.country)).map((s) => s.countryCode)), [all, countries]);
@@ -114,8 +164,8 @@ export default function App() {
   const selectedSignal = selectedSignalId ? signals.find((s) => s.id === selectedSignalId) ?? null : null;
   const openStartup = (id: string | null) => { setSelectedSignalId(null); setSelectedId(id); if (id) setModule("map"); };
   const openSignal = (id: string | null) => { setSelectedId(null); setSelectedSignalId(id); if (id) setModule("map"); };
-  const filtersActive = rounds.size + valuations.size + countries.size + withSignals.size + (query ? 1 : 0);
-  const clearFilters = () => { setRounds(new Set()); setValuations(new Set()); setCountries(new Set()); setWithSignals(new Set()); setQuery(""); };
+  const filtersActive = rounds.size + valuations.size + countries.size + withSignals.size + keywords.length + (query ? 1 : 0);
+  const clearFilters = () => { setRounds(new Set()); setValuations(new Set()); setCountries(new Set()); setWithSignals(new Set()); setKeywords([]); setQuery(""); };
 
   return (
     <div className="atlas">
@@ -125,7 +175,11 @@ export default function App() {
           <Navbar.Divider />
           <span className="atlas-crumb">Europe <span>/</span> Startups</span>
           <Navbar.Divider />
-          {(["map", "signals", "memos", "investors"] as Module[]).map((m) => (
+          {fund && (
+            <Button minimal small active={module === "brief"} icon="bookmark" className="fund-tab"
+              text={fund.name} onClick={() => setModule("brief")} />
+          )}
+          {(["map", "signals", "memos", "investors"] as const).map((m) => (
             <Button
               key={m}
               minimal
@@ -140,6 +194,14 @@ export default function App() {
           ))}
         </Navbar.Group>
         <Navbar.Group align={Alignment.RIGHT}>
+          {previewFund ? (
+            <Button small intent="warning" icon="edit" text="Back to admin" className="fund-switch"
+              onClick={() => { setPreviewFund(null); location.hash = "#/admin"; }} />
+          ) : module !== "admin" && (
+            <Tooltip content="Switch fund view">
+              <Button small minimal icon="swap-horizontal" className="fund-switch" text={fund ? fund.name : "General view"} onClick={switchFund} />
+            </Tooltip>
+          )}
           <InputGroup
             id="omnisearch"
             className="omnisearch"
@@ -154,6 +216,14 @@ export default function App() {
 
       <div className="atlas-body">
         <aside className="panel left">
+          {fund && (
+            <div className="lens-bar">
+              <span className="lens-title"><Icon icon="bookmark" size={11} /> {fund.name} lens</span>
+              {keywords.map((k) => <Tag key={k} minimal onRemove={() => setKeywords((l) => l.filter((x) => x !== k))}>{k}</Tag>)}
+              <span className="spacer" />
+              <a className="clear-link" onClick={() => applyFocus(fund)}>Reset</a>
+            </div>
+          )}
           <FacetPanel
             pool={pool}
             filtered={filtered}
@@ -198,6 +268,7 @@ export default function App() {
                   <span className="sector-dot" style={{ background: roundColor(s) }} />
                   <div className="result-main">
                     <div className="result-name">
+                      {pickIds.includes(s.id) && <Icon icon="star" size={10} className="pick-star" title="Curated pick" />}
                       {s.name}
                       {q !== "complete" && (
                         <Tooltip content={`${q === "sparse" ? "Sparse" : "Incomplete"} profile — missing ${s.completeness.missing.join(", ")}`}>
@@ -237,6 +308,7 @@ export default function App() {
                 signals={mapSignals}
                 selectedSignalId={selectedSignalId}
                 onSelectSignal={openSignal}
+                highlightIds={pickIds}
               />
               <div className="signal-layer-panel">
                 <div className="slp-head">
@@ -259,6 +331,20 @@ export default function App() {
                 {ROUND_BUCKETS.map((b) => <span key={b.key}><i style={{ background: b.color }} />{b.key}</span>)}
                 <span className="dim">● size = valuation · ○ signal</span>
               </div>
+              {module === "brief" && fund && (
+                <div className="module-overlay solid">
+                  <FundBrief fund={fund} preview={Boolean(previewFund)} all={all} inFocus={inFocus} signals={signals}
+                    signalsByStartup={signalsByStartup} startupsById={startupsById}
+                    onOpenStartup={openStartup} onOpenSignal={openSignal} onShowMap={() => setModule("map")} />
+                </div>
+              )}
+              {module === "admin" && (
+                <div className="module-overlay solid admin-overlay">
+                  <Admin startups={all} published={funds ?? []}
+                    onPreview={(f) => { setPreviewFund(f); location.hash = ""; setModule("brief"); }}
+                    onExit={() => { location.hash = ""; }} />
+                </div>
+              )}
               {module === "signals" && (
                 <div className="module-overlay solid">
                   <SignalsFeed signals={signals} startupsById={startupsById} onOpenStartup={openStartup} onOpenSignal={openSignal} />
@@ -285,6 +371,7 @@ export default function App() {
         ) : null}
       </div>
 
+      {showGate && <FundGate funds={funds ?? []} loading={funds == null} onChoose={chooseFund} />}
       <footer className="statusbar mono">
         <span><span className="live-dot" /> {data ? "DATASET LOADED" : "CONNECTING"}</span>
         <span>{filtered.length}/{all.length} OBJECTS</span>
@@ -296,6 +383,7 @@ export default function App() {
           </Tooltip>
         )}
         <span className="spacer" />
+        <a className="admin-link" href="#/admin">ADMIN</a>
         {cursor && <span>{fmtCoord(cursor[1], cursor[0])}</span>}
         {data && <span>SRC: {data.sources.map((s) => `${s.name.toUpperCase()} ${s.count}`).join(" · ")}</span>}
         {data && <span>UPDATED {new Date(data.generatedAt).toISOString().slice(0, 16).replace("T", " ")}Z</span>}

@@ -8,6 +8,12 @@ A Palantir-style (Blueprint dark theme) map of European startups. Live: https://
 - **Profile**: properties (incl. sector/industry), latest round, extracted funding history with source sentences, lead investors, provenance; linked **Signals**; tab reserved for **Memos**.
 - **Signals**: research commercialisation, pre-inception and early-traction signals drawn as rings on the map (toggle per type and period), plus a **Signals** feed with startup, funding and fund news.
 
+## Fund views
+
+Visitors are asked **which VC fund they represent** on arrival and get a view curated for that fund: a brief (thesis note, hand-picked companies with notes, their portfolio found in the data, the latest signals in their focus and the fund in the news), and the map opens with the fund's focus applied as filters, with picks ringed in gold. Each fund has a direct link, `?fund=<id>`, which skips the question.
+
+Curate in **`#/admin`** (link in the status bar): create a view per fund, set its focus (rounds, valuation, countries, signals, keywords), aliases for matching, a thesis note and picks. Drafts are kept in your browser; **Publish to site** commits `public/data/funds.json` through the GitHub API with a fine-grained token (Contents: read & write on this repo), which triggers a redeploy. `funds.json` is public, so curations are readable by anyone who looks for the file.
+
 ## Data pipeline
 
 `npm run scrape` runs [`scripts/scrape.mjs`](scripts/scrape.mjs). All sources are free and need no API keys:
