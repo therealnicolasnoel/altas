@@ -11,14 +11,45 @@ export interface Round {
   evidence: string; // sentence the round was extracted from
 }
 
+export type SignalCategory = "pre-inception" | "research" | "grant" | "patent" | "contract" | "news";
+
+export interface Signal {
+  id: string;
+  category: SignalCategory;
+  type: string; // "ERC Proof of Concept", "Patent granted", "Fund news", …
+  newsType?: "startup" | "funding" | "fund";
+  title: string;
+  summary: string | null;
+  date: string; // YYYY-MM-DD
+  url: string;
+  source: string;
+  lat?: number;
+  lon?: number;
+  place?: string;
+  countryCode?: string;
+  org?: string;
+  orgType?: string | null;
+  partners?: string[];
+  amountText?: string | null;
+  amountLabel?: string;
+  fund?: string | null;
+  startupIds: string[];
+}
+
+export interface SignalDataset {
+  generatedAt: string;
+  counts: Partial<Record<SignalCategory, number>>;
+  signals: Signal[];
+}
+
 /** Placeholder shapes for upcoming modules — extend as pipelines land. */
-export interface Signal { id: string; type: string; title: string; date: string; source?: string; url?: string; }
 export interface Memo { id: string; title: string; author?: string; date: string; body: string; }
 export interface InvestorRef { id: string; name: string; type?: string; round?: string; }
 
 export interface Startup {
   id: string;
   name: string;
+  legalName: string | null;
   summary: string | null;
   industry: string | null;
   tags: string[];

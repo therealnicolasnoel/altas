@@ -8,6 +8,7 @@ export const ROUND_BUCKETS = [
   { key: "Series C", color: "#EC9A3C" },
   { key: "Series D+", color: "#E76A6E" },
   { key: "Growth / Late", color: "#F0B726" },
+  { key: "EIC / Grant", color: "#2EE6D6" },
   { key: "Undisclosed", color: "#ABB3BF" },
   { key: "No round data", color: "#5F6B7C" },
 ] as const;
@@ -20,6 +21,7 @@ export function roundBucket(s: Startup): RoundBucket {
   const m = stage.match(/^Series ([A-H])/);
   if (m) return m[1] === "A" ? "Series A" : m[1] === "B" ? "Series B" : m[1] === "C" ? "Series C" : "Series D+";
   if (/growth|ipo/i.test(stage)) return "Growth / Late";
+  if (/eic|grant/i.test(stage)) return "EIC / Grant";
   return "Undisclosed";
 }
 export const roundColor = (s: Startup) => ROUND_BUCKETS.find((b) => b.key === roundBucket(s))!.color;

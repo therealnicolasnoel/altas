@@ -1,5 +1,6 @@
 import { Button, Callout, NonIdealState, Tab, Tabs, Tag, Icon, Tooltip } from "@blueprintjs/core";
-import type { Round, Startup } from "../types";
+import type { Round, Signal, Startup } from "../types";
+import SignalCard from "./SignalCard";
 import { sectorOf } from "../sectors";
 import { roundColor } from "../buckets";
 import { flag, fmtCoord, fmtNum, fmtUsdB } from "../format";
@@ -7,7 +8,18 @@ import { flag, fmtCoord, fmtNum, fmtUsdB } from "../format";
 const roundLine = (r: Round) =>
   [r.stage === "Undisclosed" ? "Round (stage undisclosed)" : r.stage, r.amountText, r.date].filter(Boolean).join(" · ");
 
-export default function Inspector({ startup: s, onClose }: { startup: Startup; onClose: () => void }) {
+export default function Inspector({ startup: s, signals, onOpenSignal, onClose }: {
+  startup: Startup; signals: Signal[]; onOpenSignal: (id: string) => void; onClose: () => void;
+}) {
+  const selfMap = new Map([[s.id, s]]);
+  const signalPanel = signals.length ? (
+    <div className="linked-signals">
+      {signals.map((sig) => <SignalCard key={sig.id} signal={sig} startupsById={selfMap} onOpenSignal={onOpenSignal} compact />)}
+    </div>
+  ) : (
+    <NonIdealState icon="pulse" title="No signals yet"
+      description="No grants, patents, public contracts or news matched this company in the current signal sweep." />
+  );
   const sec = sectorOf(s.industry);
   const host = s.website?.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
   const { quality, missing, score } = s.completeness;
@@ -128,7 +140,7 @@ export default function Inspector({ startup: s, onClose }: { startup: Startup; o
       </div>
       <Tabs id="inspector-tabs" className="inspector-tabs" renderActiveTabPanelOnly>
         <Tab id="overview" title="Overview" panel={overview} />
-        <Tab id="signals" title={<>Signals <Tag minimal round>{s.signals.length}</Tag></>} panel={empty("pulse", "signals")} />
+        <Tab id="signals" title={<>Signals <Tag minimal round>{signals.length}</Tag></>} panel={signalPanel} />
         <Tab id="memos" title={<>Memos <Tag minimal round>{s.memos.length}</Tag></>} panel={empty("document", "memos")} />
         <Tab id="investors" title={<>Investors <Tag minimal round>{s.investors.length}</Tag></>} panel={investors} />
       </Tabs>

@@ -76,3 +76,21 @@ export async function geocodeCity(city, iso) {
   await sleep(120);
   return hit;
 }
+
+const distKm = (a, b, c, d) => {
+  const r = Math.PI / 180;
+  return 6371 * Math.hypot((d - b) * r * Math.cos(((a + c) / 2) * r), (c - a) * r);
+};
+
+/**
+ * CORDIS geolocations are wrong for ~8% of organisations (e.g. Münster company placed in Berlin).
+ * Cross-check against the geocoded city; if they disagree by >60 km trust the city.
+ * `iso` is a CORDIS country code (UK/EL are mapped).
+ */
+export async function verifiedCoords(lat, lon, city, iso) {
+  const cc = iso === "UK" ? "GB" : iso === "EL" ? "GR" : iso;
+  const g = city ? await geocodeCity(city.replace(/\s*\(.*\)$/, "").replace(/\s+\d.*$/, ""), cc) : null;
+  if (lat == null) return g ? { lat: g[0], lon: g[1], precision: "city" } : null;
+  if (g && distKm(lat, lon, g[0], g[1]) > 60) return { lat: g[0], lon: g[1], precision: "city" };
+  return { lat, lon, precision: "address" };
+}

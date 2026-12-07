@@ -6,6 +6,7 @@
  *   - Wikipedia "List of unicorn startup companies" (European HQs)      scripts/sources/unicorns.mjs
  *   - Y Combinator directory via the open yc-oss dataset (active, EU)   scripts/sources/yc.mjs
  *   - Wikidata items that are instances of "startup company" (EU)       scripts/sources/wikidata.mjs
+ *   - EIC Accelerator beneficiaries from CORDIS (EU grant + equity)     scripts/sources/eic.mjs
  *
  * Pipeline
  *   1. Collect records from every source.
@@ -26,6 +27,7 @@ import { geocodeCity, HUB_NAMES, HUBS, saveGeoCache } from "./lib/geo.mjs";
 import { fromUnicornList } from "./sources/unicorns.mjs";
 import { fromYC } from "./sources/yc.mjs";
 import { fromWikidataStartups } from "./sources/wikidata.mjs";
+import { fromEIC } from "./sources/eic.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = resolve(ROOT, "public/data/startups.json");
@@ -95,6 +97,10 @@ async function main() {
   const wd = await fromWikidataStartups();
   console.log(`  ${wd.records.length} labelled European startups`);
 
+  console.log("› EIC Accelerator beneficiaries (CORDIS)…");
+  const eic = await fromEIC();
+  console.log(`  ${eic.records.length} companies`);
+
   // Try to link YC companies to Wikipedia by name; accept only if the website domain or
   // name + country agree with the Wikidata item (avoids namesakes).
   console.log("› Linking YC companies to Wikipedia…");
@@ -115,10 +121,10 @@ async function main() {
   const info = { ...uni.wikidataInfo, ...ycInfo, ...(await enrichFromWikidata(wd.records.map((r) => r.qid))) };
   for (const r of [...uni.records, ...wd.records, ...yc.records]) applyWikidata(r, r.qid && info[r.qid]);
 
-  // Merge: unicorn list first (best curated), then Wikidata, then YC.
+  // Merge: unicorn list first (best curated), then Wikidata, EIC, then YC.
   console.log("› Merging duplicates…");
   const merged = [], byDomain = new Map(), byName = new Map();
-  for (const r of [...uni.records, ...wd.records, ...yc.records]) {
+  for (const r of [...uni.records, ...wd.records, ...eic.records, ...yc.records]) {
     const d = domainOf(r.website), n = `${nameKey(r.name)}|${r.country}`;
     const hit = (d && byDomain.get(d)) || byName.get(n) || (r.qid && merged.find((m) => m.qid === r.qid));
     if (hit) mergeInto(hit, r);
@@ -168,7 +174,7 @@ async function main() {
     if (!inEurope(lat, lon)) { outside++; console.log(`  – ${r.name}: HQ ${hqCity ?? "?"} is outside Europe`); continue; }
     const [dy, dx] = jitter(r.name, geoPrecision === "country" ? 0.35 : 0.03);
 
-    const rounds = [...(r.articleRounds ?? []).map((x) => ({ ...x, source: "Wikipedia article" })), ...(r.ycRound ? [r.ycRound] : [])]
+    const rounds = [...(r.articleRounds ?? []).map((x) => ({ ...x, source: "Wikipedia article" })), ...(r.eicRounds ?? []), ...(r.ycRound ? [r.ycRound] : [])]
       .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
     const investorNames = [...new Set(rounds.flatMap((x) => x.leadInvestors ?? []))];
 
@@ -179,6 +185,8 @@ async function main() {
     const s = {
       id,
       name: r.name,
+      legalName: r.legalName ?? null,
+      cordisOrgId: r.cordisOrgId ?? null,
       summary: r.summary ?? null,
       industry: r.industry ?? null,
       tags: r.tags ?? [],
@@ -223,6 +231,7 @@ async function main() {
       { name: "Wikipedia unicorn list", revid: uni.revid, count: bySource("Wikipedia — List") },
       { name: "Y Combinator (yc-oss)", count: bySource("Y Combinator") },
       { name: "Wikidata startups", count: bySource("Wikidata") },
+      { name: "EIC Accelerator", count: bySource("CORDIS") },
     ],
     count: startups.length,
     startups,

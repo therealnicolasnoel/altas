@@ -90,3 +90,37 @@ export function jitter(seed, scale) {
   const r = (((h >>> 16) & 0xffff) / 0xffff) * scale;
   return [Math.sin(a) * r, Math.cos(a) * r];
 }
+
+// ISO2 -> canonical country name (CORDIS uses UK/EL instead of GB/GR).
+export const ISO_TO_COUNTRY = Object.fromEntries(Object.entries(EUROPE).map(([name, [iso]]) => [iso, name]));
+ISO_TO_COUNTRY.UK = "United Kingdom";
+ISO_TO_COUNTRY.EL = "Greece";
+
+const LEGAL_SUFFIX = /[\s,]+(gmbh|ag|se|sas|sasu|sa|s\.a\.|sarl|ltd\.?|limited|plc|b\.?v\.?|n\.?v\.?|ab|oy|oyj|aps|a\/s|as|asa|s\.?l\.?u?|s\.?r\.?l\.?|s\.?p\.?a\.?|sp\.? z o\.?o\.?|uab|oü|ou|lda|kft|d\.o\.o\.|s\.r\.o\.|a\.s\.|ug|kg|gmbh & co\.? kg|bvba|srl|spa)\.?$/i;
+/** "AZALEA VISION SAS" -> "Azalea Vision" */
+export function prettyCompanyName(legal) {
+  let n = legal.trim();
+  for (let i = 0; i < 2; i++) n = n.replace(LEGAL_SUFFIX, "").trim();
+  if (n === n.toUpperCase()) {
+    n = n.toLowerCase().replace(/(^|[\s\-/(&.])([a-zà-ÿ])/g, (_, a, b) => a + b.toUpperCase());
+    // keep short all-caps acronyms (AI, IT, 3D) readable
+    n = n.replace(/\b(Ai|It|Ag|Iot|Ar|Vr|Xr|Uk|Eu|3d|Hr)\b/g, (w) => w.toUpperCase());
+  }
+  return n;
+}
+
+/** Legal-name variants used for exact-match lookups (patents, procurement). */
+export function legalVariants(name, iso) {
+  const base = prettyCompanyName(name);
+  const suffixes = {
+    DE: ["GmbH", "AG", "SE"], AT: ["GmbH", "AG"], CH: ["AG", "SA", "GmbH"], FR: ["SAS", "SA"], GB: ["Ltd", "Limited"],
+    UK: ["Ltd", "Limited"], IE: ["Limited", "Ltd"], NL: ["B.V.", "BV"], BE: ["NV", "SA", "BV", "SRL"], SE: ["AB"], FI: ["Oy"],
+    DK: ["ApS", "A/S"], NO: ["AS"], ES: ["S.L.", "SL", "S.A."], IT: ["S.r.l.", "S.p.A."], PL: ["sp. z o.o."], LT: ["UAB"],
+    EE: ["OÜ", "AS"], PT: ["Lda", "S.A."], CZ: ["s.r.o.", "a.s."], LU: ["S.A.", "S.à r.l."],
+  }[iso] ?? [];
+  const forms = new Set([name.trim(), base]);
+  for (const s of suffixes) { forms.add(`${base} ${s}`); forms.add(`${base}, ${s}`); }
+  const out = new Set();
+  for (const f of forms) { out.add(f); out.add(f.toUpperCase()); }
+  return [...out];
+}

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Switch } from "@blueprintjs/core";
-import type { Startup } from "../types";
+import type { Signal, SignalCategory, Startup } from "../types";
+import { MAP_CATEGORIES, categoryOf } from "../signals";
 import { ROUND_BUCKETS, VALUATION_BUCKETS, roundBucket, valuationBucket, type RoundBucket, type ValuationBucket } from "../buckets";
 import { flag, fmtUsdB } from "../format";
 
@@ -13,6 +14,9 @@ interface Props {
   onToggleRound: (k: RoundBucket) => void;
   onToggleValuation: (k: ValuationBucket) => void;
   onToggleCountry: (c: string) => void;
+  signalsByStartup: Map<string, Signal[]>;
+  withSignals: Set<SignalCategory>;
+  onToggleSignal: (k: SignalCategory) => void;
   showSparse: boolean;
   onlyComplete: boolean;
   sparseCount: number;
@@ -47,6 +51,15 @@ export default function FacetPanel(p: Props) {
     return [...count(p.pool, (s) => s.country).entries()].sort((a, b) => b[1] - a[1]).map(([c, n]) => ({ c, n, iso: iso.get(c)! }));
   }, [p.pool]);
 
+  const sigCounts = useMemo(() => {
+    const m = new Map<SignalCategory, number>();
+    for (const s of p.pool) {
+      const cats = new Set((p.signalsByStartup.get(s.id) ?? []).map((x) => x.category));
+      for (const c of cats) m.set(c, (m.get(c) ?? 0) + 1);
+    }
+    return m;
+  }, [p.pool, p.signalsByStartup]);
+  const maxSig = Math.max(...sigCounts.values(), 1);
   const known = p.filtered.map((s) => s.valuationUsdB).filter((v): v is number => v != null).sort((a, b) => a - b);
   const total = known.reduce((a, v) => a + v, 0);
   const median = known.length ? known[Math.floor(known.length / 2)] : null;
@@ -86,6 +99,15 @@ export default function FacetPanel(p: Props) {
           {showAllCountries ? "Show fewer" : `Show all ${countryCounts.length}`}
         </a>
       )}
+
+      {sigCounts.size > 0 && <div className="panel-header"><span>Has signal</span></div>}
+      {[...MAP_CATEGORIES, "news" as SignalCategory].filter((k) => sigCounts.get(k)).map((k) => {
+        const c = categoryOf(k);
+        return (
+          <FacetRow key={k} label={c.label} color={c.color} n={sigCounts.get(k) ?? 0} max={maxSig}
+            on={p.withSignals.has(k)} dimmed={p.withSignals.size > 0 && !p.withSignals.has(k)} onClick={() => p.onToggleSignal(k)} />
+        );
+      })}
 
       <div className="panel-header"><span>Data quality</span></div>
       <div className="quality-switches">

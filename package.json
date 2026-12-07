@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "scrape": "node scripts/scrape.mjs"
+    "scrape": "node scripts/scrape.mjs",
+    "signals": "node scripts/build-signals.mjs",
+    "scrape:all": "node scripts/scrape.mjs && node scripts/build-signals.mjs"
   },
   "dependencies": {
     "@blueprintjs/core": "^6.24.0",
@@ -23,6 +25,8 @@
     "vite": "^8.4.1"
   },
   "devDependencies": {
-    "@types/geojson": "^7946.0.16"
+    "@types/geojson": "^7946.0.16",
+    "adm-zip": "^0.6.1",
+    "csv-parse": "^7.0.3"
   }
 }
