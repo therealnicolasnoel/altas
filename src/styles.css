@@ -153,3 +153,21 @@ body { background: var(--bg-0); color: var(--text); font-size: 13px; overflow: h
 ::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
 .kbd-hint { display: inline-block; margin: 6px 8px; padding: 0 6px; font-family: var(--mono); font-size: 10px; line-height: 18px; color: var(--text-3); border: 1px solid var(--line-2); border-radius: 2px; background: var(--bg-2); }
+
+/* ---------- v0.2: rounds, quality ---------- */
+.legend-title { color: var(--text-3); text-transform: uppercase; letter-spacing: 0.1em; font-size: 10px; }
+.quality-switches { padding: 2px 12px 4px; font-size: 12px; color: var(--text-2); }
+.quality-switches .bp6-control, .quality-switches .bp5-control { margin-bottom: 6px; }
+.quality-icon { margin-left: 6px; vertical-align: 0; }
+.quality-icon.partial { color: #C87619; }
+.quality-icon.sparse { color: #E76A6E; }
+.result-row.q-sparse .result-name { color: var(--text-2); }
+.sector-chip { display: inline-block; width: 8px; height: 8px; border-radius: 1px; margin-right: 6px; }
+.sans { font-family: inherit; font-size: 11px; }
+.tag-cell { display: flex; flex-wrap: wrap; gap: 4px; }
+.rounds { list-style: none; margin: 0; padding: 0 16px; font-size: 12px; }
+.rounds li { display: grid; grid-template-columns: 62px 1fr; gap: 8px; padding: 6px 0; border-bottom: 1px solid #1F242A; }
+.round-date { color: var(--text-3); }
+.source-link { font-size: 11px; cursor: help; }
+.evidence { max-width: 320px; font-size: 12px; line-height: 1.45; }
+.props th.inv-name { width: auto; color: var(--text); font-weight: 500; }

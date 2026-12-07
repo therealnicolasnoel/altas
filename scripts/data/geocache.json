@@ -1,0 +1,52 @@
+{
+ "Bielefeld|DE": [
+  52.0333,
+  8.5333
+ ],
+ "Birmingham|GB": [
+  52.4814,
+  -1.8998
+ ],
+ "BY|DE": null,
+ "Celje|SI": [
+  46.2309,
+  15.2604
+ ],
+ "CT|ES": null,
+ "Galway|IE": [
+  53.2724,
+  -9.051
+ ],
+ "GE|CH": null,
+ "Kristiansand|NO": [
+  58.1467,
+  7.9956
+ ],
+ "Leuven|BE": [
+  50.8796,
+  4.7009
+ ],
+ "Limerick|IE": [
+  52.6647,
+  -8.6231
+ ],
+ "Lund|SE": [
+  55.7058,
+  13.1932
+ ],
+ "Maastricht|NL": [
+  50.8483,
+  5.6889
+ ],
+ "Nottingham|GB": [
+  52.9536,
+  -1.1505
+ ],
+ "Rotherham|GB": [
+  53.4301,
+  -1.3568
+ ],
+ "Sofia City Province|BG": null,
+ "VC|ES": null,
+ "ZH|CH": null
+}

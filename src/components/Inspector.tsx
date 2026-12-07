@@ -1,35 +1,87 @@
-import { Button, Callout, NonIdealState, Tab, Tabs, Tag, Icon } from "@blueprintjs/core";
-import type { Startup } from "../types";
+import { Button, Callout, NonIdealState, Tab, Tabs, Tag, Icon, Tooltip } from "@blueprintjs/core";
+import type { Round, Startup } from "../types";
 import { sectorOf } from "../sectors";
+import { roundColor } from "../buckets";
 import { flag, fmtCoord, fmtNum, fmtUsdB } from "../format";
+
+const roundLine = (r: Round) =>
+  [r.stage === "Undisclosed" ? "Round (stage undisclosed)" : r.stage, r.amountText, r.date].filter(Boolean).join(" · ");
 
 export default function Inspector({ startup: s, onClose }: { startup: Startup; onClose: () => void }) {
   const sec = sectorOf(s.industry);
   const host = s.website?.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+  const { quality, missing, score } = s.completeness;
+  const r = s.latestRound;
 
   const overview = (
     <div className="inspector-body">
       {s.summary && <p className="summary">{s.summary}</p>}
+      {quality !== "complete" && (
+        <Callout intent="warning" icon={quality === "sparse" ? "warning-sign" : "issue"} compact className="geo-warn">
+          <b>{quality === "sparse" ? "Sparse" : "Incomplete"} profile</b> ({Math.round(score * 100)}% of fields) — missing {missing.join(", ")}.
+        </Callout>
+      )}
       {s.geoPrecision === "country" && (
-        <Callout intent="warning" icon="geosearch" compact className="geo-warn">
-          HQ coordinates unresolved — plotted near the {s.country} capital.
+        <Callout intent="none" icon="geosearch" compact className="geo-warn">
+          HQ city unknown — plotted near the {s.country} capital.
         </Callout>
       )}
       <div className="panel-header"><span>Properties</span></div>
       <table className="props">
         <tbody>
-          <tr><th>Valuation</th><td className="mono strong">{fmtUsdB(s.valuationUsdB)}</td></tr>
-          <tr><th>As of</th><td className="mono">{s.valuationDate ?? "—"}</td></tr>
-          <tr><th>Industry</th><td>{s.industry}</td></tr>
+          <tr>
+            <th>Latest round</th>
+            <td>
+              {r ? (
+                <>
+                  <span className="strong">{roundLine(r)}</span>
+                  {r.leadInvestors.length > 0 && <div className="dim">Led by {r.leadInvestors.join(", ")}</div>}
+                </>
+              ) : "—"}
+            </td>
+          </tr>
+          <tr>
+            <th>Valuation</th>
+            <td className="mono">
+              <span className="strong">{fmtUsdB(s.valuationUsdB)}</span>
+              {s.valuationDate && <span className="dim"> · {s.valuationDate}</span>}
+              {s.valuationSource && <div className="dim sans">{s.valuationSource}</div>}
+            </td>
+          </tr>
+          <tr><th>Sector</th><td><span className="sector-chip" style={{ background: sec.color }} />{sec.key}</td></tr>
+          <tr><th>Industry</th><td>{s.industry ?? "—"}</td></tr>
           <tr><th>Headquarters</th><td>{flag(s.countryCode)} {s.hqCity ? `${s.hqCity}, ` : ""}{s.country}</td></tr>
           <tr><th>Coordinates</th><td className="mono">{fmtCoord(s.lat, s.lon)} <span className="dim">[{s.geoPrecision}]</span></td></tr>
           <tr><th>Founded</th><td className="mono">{s.founded ?? "—"}</td></tr>
-          <tr><th>Employees</th><td className="mono">{fmtNum(s.employees)}</td></tr>
+          <tr><th>Team size</th><td className="mono">{fmtNum(s.employees)}</td></tr>
           <tr><th>Founders</th><td>{s.founders.length ? s.founders.join(", ") : "—"}</td></tr>
           <tr><th>Website</th><td>{s.website ? <a href={s.website} target="_blank" rel="noreferrer">{host}</a> : "—"}</td></tr>
+          {s.yc && <tr><th>Y Combinator</th><td><a href={s.yc.url} target="_blank" rel="noreferrer">{s.yc.batch}</a>{s.yc.stage && <span className="dim"> · {s.yc.stage} stage</span>}</td></tr>}
+          {s.tags.length > 0 && <tr><th>Tags</th><td className="tag-cell">{s.tags.map((t) => <Tag key={t} minimal>{t}</Tag>)}</td></tr>}
           <tr><th>Object ID</th><td className="mono dim">{s.id}{s.wikidata ? ` · ${s.wikidata}` : ""}</td></tr>
         </tbody>
       </table>
+
+      {s.rounds.length > 0 && (
+        <>
+          <div className="panel-header"><span>Funding history <span className="dim">(extracted)</span></span></div>
+          <ul className="rounds">
+            {s.rounds.map((x, i) => (
+              <li key={i}>
+                <span className="mono round-date">{x.date ?? "—"}</span>
+                <div>
+                  <div><span className="strong">{x.stage === "Undisclosed" ? "Undisclosed stage" : x.stage}</span>{x.amountText && <span className="mono"> · {x.amountText}</span>}</div>
+                  {x.leadInvestors.length > 0 && <div className="dim">Led by {x.leadInvestors.join(", ")}</div>}
+                  <Tooltip content={<div className="evidence">{x.evidence}</div>} placement="left">
+                    <span className="dim source-link"><Icon icon="citation" size={10} /> {x.source}</span>
+                  </Tooltip>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
       <div className="panel-header"><span>Provenance</span></div>
       <ul className="sources">
         {s.sources.map((src) => (
@@ -50,6 +102,17 @@ export default function Inspector({ startup: s, onClose }: { startup: Startup; o
     />
   );
 
+  const investors = s.investors.length ? (
+    <div className="inspector-body">
+      <div className="panel-header"><span>Lead investors <span className="dim">(from funding rounds)</span></span></div>
+      <table className="props">
+        <tbody>
+          {s.investors.map((i) => <tr key={i.id}><th className="inv-name">{i.name}</th><td className="dim">{i.round}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+  ) : empty("bank-account", "investors");
+
   return (
     <aside className="panel right inspector">
       <div className="inspector-head">
@@ -58,15 +121,16 @@ export default function Inspector({ startup: s, onClose }: { startup: Startup; o
       </div>
       <h2 className="inspector-title">{s.name}</h2>
       <div className="inspector-tags">
-        <Tag minimal style={{ borderLeft: `3px solid ${sec.color}` }}>{sec.key}</Tag>
+        <Tag minimal style={{ borderLeft: `3px solid ${roundColor(s)}` }}>{r ? r.stage : "No round data"}</Tag>
         <Tag minimal>{flag(s.countryCode)} {s.country}</Tag>
-        <Tag minimal intent="primary" className="mono">{fmtUsdB(s.valuationUsdB)}</Tag>
+        {s.valuationUsdB != null && <Tag minimal intent="primary" className="mono">{fmtUsdB(s.valuationUsdB)}</Tag>}
+        {quality !== "complete" && <Tag minimal intent="warning">{quality === "sparse" ? "Sparse" : "Incomplete"}</Tag>}
       </div>
       <Tabs id="inspector-tabs" className="inspector-tabs" renderActiveTabPanelOnly>
         <Tab id="overview" title="Overview" panel={overview} />
         <Tab id="signals" title={<>Signals <Tag minimal round>{s.signals.length}</Tag></>} panel={empty("pulse", "signals")} />
         <Tab id="memos" title={<>Memos <Tag minimal round>{s.memos.length}</Tag></>} panel={empty("document", "memos")} />
-        <Tab id="investors" title={<>Investors <Tag minimal round>{s.investors.length}</Tag></>} panel={empty("bank-account", "investors")} />
+        <Tab id="investors" title={<>Investors <Tag minimal round>{s.investors.length}</Tag></>} panel={investors} />
       </Tabs>
     </aside>
   );

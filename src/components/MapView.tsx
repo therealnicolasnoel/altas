@@ -6,7 +6,7 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 
 maplibregl.setWorkerUrl(workerUrl);
 import type { Startup } from "../types";
-import { sectorOf } from "../sectors";
+import { roundColor } from "../buckets";
 import { esc, fmtUsdB } from "../format";
 
 interface Props {
@@ -27,7 +27,8 @@ const toGeoJSON = (list: Startup[]): GeoJSON.FeatureCollection => ({
     type: "Feature",
     id: s.id,
     geometry: { type: "Point", coordinates: [s.lon, s.lat] },
-    properties: { id: s.id, name: s.name, v: s.valuationUsdB ?? 1, color: sectorOf(s.industry).color, approx: s.geoPrecision === "country" },
+    // Unknown valuations draw at the minimum size.
+    properties: { id: s.id, name: s.name, v: s.valuationUsdB ?? 0.3, color: roundColor(s), approx: s.geoPrecision === "country" },
   })),
 });
 
@@ -72,8 +73,8 @@ export default function MapView({ startups, selectedId, hoverId, onSelect, onHov
       // Zoom must be the outermost interpolate, so scale/offset are baked into each stop.
       const sized = (k = 1, add = 0): maplibregl.ExpressionSpecification => [
         "interpolate", ["linear"], ["zoom"],
-        3, ["interpolate", ["linear"], ["sqrt", ["get", "v"]], 1, 3.5 * k + add, 11, 16 * k + add],
-        8, ["interpolate", ["linear"], ["sqrt", ["get", "v"]], 1, 7 * k + add, 11, 30 * k + add],
+        3, ["interpolate", ["linear"], ["sqrt", ["get", "v"]], 0.5, 2.5 * k + add, 1, 3.5 * k + add, 11, 16 * k + add],
+        8, ["interpolate", ["linear"], ["sqrt", ["get", "v"]], 0.5, 5 * k + add, 1, 7 * k + add, 11, 30 * k + add],
       ];
       const radius = sized();
       map.addLayer({
@@ -113,7 +114,7 @@ export default function MapView({ startups, selectedId, hoverId, onSelect, onHov
       const s = latest.current.startups.find((x) => x.id === id);
       if (s) {
         popup.setLngLat([s.lon, s.lat])
-          .setHTML(`<b>${esc(s.name)}</b><span>${esc(s.hqCity ?? s.country)}${s.geoPrecision === "country" ? " (approx.)" : ""}</span><em>${fmtUsdB(s.valuationUsdB)} · ${esc(s.industry)}</em>`)
+          .setHTML(`<b>${esc(s.name)}</b><span>${esc(s.hqCity ?? s.country)}${s.geoPrecision === "country" ? " (approx.)" : ""}</span><em>${s.valuationUsdB != null ? fmtUsdB(s.valuationUsdB) : "Valuation n/a"} · ${esc(s.latestRound ? `${s.latestRound.stage}${s.latestRound.amountText ? " " + s.latestRound.amountText : ""}` : "No round data")}</em>`)
           .addTo(map);
       }
     });
