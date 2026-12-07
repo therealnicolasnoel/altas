@@ -1,6 +1,10 @@
 import { useEffect, useRef } from "react";
 import * as maplibregl from "maplibre-gl";
 import type { GeoJSONSource, Map as MLMap } from "maplibre-gl";
+// Bundling rewrites MapLibre's internal worker path, so ship the worker as a static asset and point at it.
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
+
+maplibregl.setWorkerUrl(workerUrl);
 import type { Startup } from "../types";
 import { sectorOf } from "../sectors";
 import { esc, fmtUsdB } from "../format";
