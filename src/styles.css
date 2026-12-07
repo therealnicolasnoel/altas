@@ -297,3 +297,7 @@ body { background: var(--bg-0); color: var(--text); font-size: 13px; overflow: h
 .lens-title { white-space: nowrap; flex-shrink: 0; }
 .lens-bar .bp6-tag { flex-shrink: 1; min-width: 0; }
 .lens-bar .clear-link { flex-shrink: 0; }
+.gate-label { display: block; font-size: 10px; letter-spacing: .12em; color: #738091; margin: 18px 0 6px; }
+.gate-miss { margin-top: 10px; font-size: 12px; }
+.gate-submit { margin-top: 14px; }
+.fund-gate-card .gate-skip { float: none; display: flex; margin: 10px auto 0; }
