@@ -1,0 +1,158 @@
+import { useEffect, useRef } from "react";
+import * as maplibregl from "maplibre-gl";
+import type { GeoJSONSource, Map as MLMap } from "maplibre-gl";
+import type { Startup } from "../types";
+import { sectorOf } from "../sectors";
+import { esc, fmtUsdB } from "../format";
+
+interface Props {
+  startups: Startup[];
+  selectedId: string | null;
+  hoverId: string | null;
+  onSelect: (id: string | null) => void;
+  onHover: (id: string | null) => void;
+  onCursor: (c: [number, number]) => void;
+}
+
+const STYLE = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
+const FONT = ["Open Sans Regular"];
+
+const toGeoJSON = (list: Startup[]): GeoJSON.FeatureCollection => ({
+  type: "FeatureCollection",
+  features: list.map((s) => ({
+    type: "Feature",
+    id: s.id,
+    geometry: { type: "Point", coordinates: [s.lon, s.lat] },
+    properties: { id: s.id, name: s.name, v: s.valuationUsdB ?? 1, color: sectorOf(s.industry).color, approx: s.geoPrecision === "country" },
+  })),
+});
+
+// Faint lat/lon graticule for the "ops console" feel.
+const graticule = (): GeoJSON.FeatureCollection => {
+  const f: GeoJSON.Feature[] = [];
+  for (let lon = -30; lon <= 50; lon += 5) f.push({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [[lon, 30], [lon, 75]] } });
+  for (let lat = 30; lat <= 75; lat += 5) f.push({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [[-30, lat], [50, lat]] } });
+  return { type: "FeatureCollection", features: f };
+};
+
+export default function MapView({ startups, selectedId, hoverId, onSelect, onHover, onCursor }: Props) {
+  const container = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<MLMap | null>(null);
+  const readyRef = useRef(false);
+  const latest = useRef({ startups, onSelect, onHover, onCursor });
+  latest.current = { startups, onSelect, onHover, onCursor };
+  const prevHover = useRef<string | null>(null);
+
+  useEffect(() => {
+    const map = new maplibregl.Map({
+      container: container.current!,
+      style: STYLE,
+      center: [10, 51],
+      zoom: 3.5,
+      minZoom: 2.5,
+      maxZoom: 14,
+      attributionControl: { compact: true },
+      dragRotate: false,
+    });
+    mapRef.current = map;
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+    map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
+
+    const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12, className: "atlas-popup" });
+
+    map.on("load", () => {
+      map.addSource("graticule", { type: "geojson", data: graticule() });
+      map.addLayer({ id: "graticule", type: "line", source: "graticule", paint: { "line-color": "#2D72D2", "line-opacity": 0.08, "line-width": 1 } });
+
+      map.addSource("startups", { type: "geojson", data: toGeoJSON(latest.current.startups), promoteId: "id" });
+      // Zoom must be the outermost interpolate, so scale/offset are baked into each stop.
+      const sized = (k = 1, add = 0): maplibregl.ExpressionSpecification => [
+        "interpolate", ["linear"], ["zoom"],
+        3, ["interpolate", ["linear"], ["sqrt", ["get", "v"]], 1, 3.5 * k + add, 11, 16 * k + add],
+        8, ["interpolate", ["linear"], ["sqrt", ["get", "v"]], 1, 7 * k + add, 11, 30 * k + add],
+      ];
+      const radius = sized();
+      map.addLayer({
+        id: "startups-glow", type: "circle", source: "startups",
+        paint: { "circle-color": ["get", "color"], "circle-radius": sized(2.2), "circle-opacity": 0.12, "circle-blur": 1 },
+      });
+      map.addLayer({
+        id: "startups", type: "circle", source: "startups",
+        paint: {
+          "circle-color": ["get", "color"],
+          "circle-radius": radius,
+          "circle-opacity": ["case", ["boolean", ["feature-state", "hover"], false], 0.95, 0.7],
+          "circle-stroke-color": ["case", ["boolean", ["feature-state", "hover"], false], "#FFFFFF", ["get", "color"]],
+          "circle-stroke-width": ["case", ["boolean", ["feature-state", "hover"], false], 2, 1],
+          "circle-stroke-opacity": 0.9,
+        },
+      });
+      map.addLayer({
+        id: "startups-selected", type: "circle", source: "startups", filter: ["==", ["get", "id"], ""],
+        paint: { "circle-color": "transparent", "circle-radius": sized(1, 6), "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 1.5, "circle-stroke-opacity": 0.9 },
+      });
+      map.addLayer({
+        id: "startups-labels", type: "symbol", source: "startups", minzoom: 5,
+        layout: { "text-field": ["get", "name"], "text-font": FONT, "text-size": 11, "text-offset": [0, 1.4], "text-anchor": "top", "text-optional": true },
+        paint: { "text-color": "#C5CBD3", "text-halo-color": "#111418", "text-halo-width": 1.5 },
+      });
+      readyRef.current = true;
+    });
+
+    map.on("mousemove", (e) => latest.current.onCursor([e.lngLat.lng, e.lngLat.lat]));
+    map.on("mousemove", "startups", (e) => {
+      const f = e.features?.[0];
+      if (!f) return;
+      map.getCanvas().style.cursor = "pointer";
+      const id = f.properties.id as string;
+      latest.current.onHover(id);
+      const s = latest.current.startups.find((x) => x.id === id);
+      if (s) {
+        popup.setLngLat([s.lon, s.lat])
+          .setHTML(`<b>${esc(s.name)}</b><span>${esc(s.hqCity ?? s.country)}${s.geoPrecision === "country" ? " (approx.)" : ""}</span><em>${fmtUsdB(s.valuationUsdB)} · ${esc(s.industry)}</em>`)
+          .addTo(map);
+      }
+    });
+    map.on("mouseleave", "startups", () => {
+      map.getCanvas().style.cursor = "";
+      latest.current.onHover(null);
+      popup.remove();
+    });
+    map.on("click", (e) => {
+      const hit = map.queryRenderedFeatures(e.point, { layers: ["startups"] })[0];
+      latest.current.onSelect(hit ? (hit.properties.id as string) : null);
+    });
+
+    return () => { readyRef.current = false; map.remove(); };
+  }, []);
+
+  // Keep data in sync with filters.
+  useEffect(() => {
+    const map = mapRef.current;
+    const apply = () => (map?.getSource("startups") as GeoJSONSource | undefined)?.setData(toGeoJSON(startups));
+    if (readyRef.current) apply(); else map?.once("load", apply);
+  }, [startups]);
+
+  // Hover highlight (driven from both map and list).
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !readyRef.current) return;
+    if (prevHover.current) map.setFeatureState({ source: "startups", id: prevHover.current }, { hover: false });
+    if (hoverId) map.setFeatureState({ source: "startups", id: hoverId }, { hover: true });
+    prevHover.current = hoverId;
+  }, [hoverId]);
+
+  // Selection ring + fly-to.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const apply = () => {
+      map.setFilter("startups-selected", ["==", ["get", "id"], selectedId ?? ""]);
+      const s = latest.current.startups.find((x) => x.id === selectedId);
+      if (s) map.flyTo({ center: [s.lon, s.lat], zoom: Math.max(map.getZoom(), 6), speed: 1.4 });
+    };
+    if (readyRef.current) apply(); else map.once("load", apply);
+  }, [selectedId]);
+
+  return <div ref={container} className="map" />;
+}

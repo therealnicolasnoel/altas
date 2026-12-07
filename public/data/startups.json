@@ -1,0 +1,3924 @@
+{
+  "generatedAt": "2026-12-07T11:12:15.905Z",
+  "source": {
+    "page": "List_of_unicorn_startup_companies",
+    "revid": 1389567116
+  },
+  "count": 130,
+  "startups": [
+    {
+      "id": "revolut",
+      "name": "Revolut",
+      "summary": "Revolut Group Holdings Ltd, known as Revolut, is a British multinational neobank and financial technology company headquartered in London, England. It was founded in July 2015 by Nik Storonsky and Vlad Yatsenko.",
+      "industry": "Financial services",
+      "country": "United Kingdom",
+      "countryCode": "GB",
+      "hqCity": "London",
+      "lat": 51.5251,
+      "lon": -0.14632,
+      "geoPrecision": "city",
+      "valuationUsdB": 115,
+      "valuationDate": "October 2026",
+      "founded": null,
+      "employees": null,
+      "website": "https://www.revolut.com",
+      "founders": [
+        "Nikolay Storonsky",
+        "Vlad Yatsenko"
+      ],
+      "wikidata": "Q22908307",
+      "wikipedia": "https://en.wikipedia.org/wiki/Revolut",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "elevenlabs",
+      "name": "ElevenLabs",
+      "summary": "ElevenLabs Inc. is a software company that specializes in developing natural-sounding speech synthesis software using deep learning.",
+      "industry": "AI Audio technologies",
+      "country": "Poland",
+      "countryCode": "PL",
+      "hqCity": "London",
+      "lat": 51.49802,
+      "lon": -0.11168,
+      "geoPrecision": "city",
+      "valuationUsdB": 22,
+      "valuationDate": "September 2026",
+      "founded": 2022,
+      "employees": 1000,
+      "website": "https://elevenlabs.io/",
+      "founders": [
+        "Mati Staniszewski",
+        "Piotr Dabkowski"
+      ],
+      "wikidata": "Q116798355",
+      "wikipedia": "https://en.wikipedia.org/wiki/ElevenLabs",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "nscale",
+      "name": "Nscale",
+      "summary": "Nscale is a British technology company that builds and operates AI-ready data centres and GPU cloud infrastructure. Headquartered in London, Nscale was founded in 2024 by Josh Payne.",
+      "industry": "Artificial Intelligence",
+      "country": "United Kingdom",
+      "countryCode": "GB",
+      "hqCity": "London",
+      "lat": 51.51238,
+      "lon": -0.1063,
+      "geoPrecision": "city",
+      "valuationUsdB": 14.6,
+      "valuationDate": "March 2026",
+      "founded": 2024,
+      "employees": null,
+      "website": "https://www.nscale.com/",
+      "founders": [
+        "Josh Payne"
+      ],
+      "wikidata": "Q132721548",
+      "wikipedia": "https://en.wikipedia.org/wiki/Nscale",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "mistral-ai",
+      "name": "Mistral AI",
+      "summary": "Mistral AI SAS (French: [mistʁal]) is a French artificial intelligence (AI) company headquartered in Paris. Founded in 2023, it develops large language models (LLMs).",
+      "industry": "Artificial Intelligence",
+      "country": "France",
+      "countryCode": "FR",
+      "hqCity": "Paris",
+      "lat": 48.85566,
+      "lon": 2.31828,
+      "geoPrecision": "address",
+      "valuationUsdB": 14,
+      "valuationDate": "September 2025",
+      "founded": 2023,
+      "employees": 350,
+      "website": "https://mistral.ai/",
+      "founders": [
+        "Arthur Mensch",
+        "Guillaume Lample",
+        "Timothée Lacroix"
+      ],
+      "wikidata": "Q119718658",
+      "wikipedia": "https://en.wikipedia.org/wiki/Mistral_AI",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "helsing",
+      "name": "Helsing",
+      "summary": "Helsing SE is a German defence technology company based in Munich. Founded in 2021 by Torsten Reil, Gundbert Scherf, and Niklas Köhler, the company develops military strike drones, underwater surveillance systems, and artificial intelligence software designed to enhance weapons systems and improve battlefield decision-making.",
+      "industry": "Defense",
+      "country": "Germany",
+      "countryCode": "DE",
+      "hqCity": "Munich",
+      "lat": 48.11648,
+      "lon": 11.63034,
+      "geoPrecision": "address",
+      "valuationUsdB": 14,
+      "valuationDate": "September 2025",
+      "founded": 2021,
+      "employees": null,
+      "website": "https://helsing.ai/de",
+      "founders": [
+        "Torsten Reil",
+        "Gundbert Scherf",
+        "Niklas Köhler"
+      ],
+      "wikidata": "Q127380521",
+      "wikipedia": "https://en.wikipedia.org/wiki/Helsing_(company)",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "lovable",
+      "name": "Lovable",
+      "summary": "Lovable is a Swedish vibe coding platform and company. Founded in Stockholm in 2023, it provides software that allows users to enter prompts to automate software development.",
+      "industry": "Artificial intelligence",
+      "country": "Sweden",
+      "countryCode": "SE",
+      "hqCity": "Stockholm",
+      "lat": 59.32184,
+      "lon": 18.08582,
+      "geoPrecision": "city",
+      "valuationUsdB": 13.3,
+      "valuationDate": "August 2026",
+      "founded": 2023,
+      "employees": null,
+      "website": "https://lovable.dev",
+      "founders": [
+        "Anton Osika",
+        "Fabian Hedin"
+      ],
+      "wikidata": "Q135998012",
+      "wikipedia": "https://en.wikipedia.org/wiki/Lovable_(company)",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "checkout-com",
+      "name": "Checkout.com",
+      "summary": "Checkout.com (legally incorporated as Checkout Ltd.) is a financial technology company headquartered in London, United Kingdom. It provides payment processing services, operating as a payment gateway, acquirer, and processor for enterprise clients in sectors such as e-commerce, technology, and media.",
+      "industry": "Financial technology",
+      "country": "United Kingdom",
+      "countryCode": "GB",
+      "hqCity": "London",
+      "lat": 51.5044,
+      "lon": -0.11308,
+      "geoPrecision": "city",
+      "valuationUsdB": 12,
+      "valuationDate": "September 2025",
+      "founded": null,
+      "employees": null,
+      "website": "https://www.checkout.com/",
+      "founders": [
+        "Guillaume Pousaz"
+      ],
+      "wikidata": "Q110815500",
+      "wikipedia": "https://en.wikipedia.org/wiki/Checkout.com",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "celonis",
+      "name": "Celonis",
+      "summary": "Celonis SE is a German data processing company that offers software as a service (SaaS) to improve business processes. It is headquartered in Munich, Germany with a secondary headquarters New York, United States.",
+      "industry": "Software",
+      "country": "Germany",
+      "countryCode": "DE",
+      "hqCity": "Munich",
+      "lat": 48.1388,
+      "lon": 11.59664,
+      "geoPrecision": "city",
+      "valuationUsdB": 11,
+      "valuationDate": "June 2021",
+      "founded": null,
+      "employees": null,
+      "website": "https://www.celonis.com/",
+      "founders": [
+        "Alex Rinke",
+        "Bastian Nominacher",
+        "Martin Klenk"
+      ],
+      "wikidata": "Q63725648",
+      "wikipedia": "https://en.wikipedia.org/wiki/Celonis",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "talkdesk",
+      "name": "Talkdesk",
+      "summary": null,
+      "industry": "Software as a service",
+      "country": "Portugal",
+      "countryCode": "PT",
+      "hqCity": null,
+      "lat": 38.92853,
+      "lon": -9.36333,
+      "geoPrecision": "country",
+      "valuationUsdB": 10,
+      "valuationDate": "August 2021",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [
+        "Cristina Fonseca",
+        "Tiago Paiva"
+      ],
+      "wikidata": null,
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "legora",
+      "name": "Legora",
+      "summary": "Legora is a Swedish legal technology company. Founded in Stockholm in 2023 under the name Leya, it makes an artificial intelligence platform used by law firms for contract review, legal research and document drafting.",
+      "industry": "Artificial intelligence",
+      "country": "Sweden",
+      "countryCode": "SE",
+      "hqCity": "Stockholm",
+      "lat": 59.33996,
+      "lon": 18.0871,
+      "geoPrecision": "city",
+      "valuationUsdB": 8.8,
+      "valuationDate": "October 2026",
+      "founded": 2023,
+      "employees": null,
+      "website": "https://legora.com",
+      "founders": [
+        "Max Junestrand",
+        "Sigge Labor",
+        "August Erséus"
+      ],
+      "wikidata": "Q138654085",
+      "wikipedia": "https://en.wikipedia.org/wiki/Legora",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "bolt",
+      "name": "Bolt",
+      "summary": "Bolt (official name Bolt Technology OÜ) is an Estonian multinational mobility company that offers ride-hailing, micromobility rental, food and grocery delivery (via the Bolt Food app), and carsharing services. The company is headquartered in Tallinn and operates in over 850 cities in more than 50 countries in Europe, Africa, Asia and Latin America.",
+      "industry": "Transportation",
+      "country": "Estonia",
+      "countryCode": "EE",
+      "hqCity": "Tallinn",
+      "lat": 59.4372,
+      "lon": 24.74499,
+      "geoPrecision": "city",
+      "valuationUsdB": 8.4,
+      "valuationDate": "January 2022",
+      "founded": 2013,
+      "employees": 4206,
+      "website": "https://bolt.eu/",
+      "founders": [
+        "Markus Villig"
+      ],
+      "wikidata": "Q20529164",
+      "wikipedia": "https://en.wikipedia.org/wiki/Bolt_(company)",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "mollie",
+      "name": "Mollie",
+      "summary": null,
+      "industry": "Financial technology",
+      "country": "Netherlands",
+      "countryCode": "NL",
+      "hqCity": null,
+      "lat": 52.45616,
+      "lon": 5.0674,
+      "geoPrecision": "country",
+      "valuationUsdB": 6.5,
+      "valuationDate": "June 2021",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [],
+      "wikidata": null,
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "personio",
+      "name": "Personio",
+      "summary": "Personio is a European software company headquartered in Munich, Germany that develops cloud-based human resource management software for small and medium-sized businesses operating internationally.\nIts platform is delivered as a human resources information system (HRIS) within the broader category of human resource management software.",
+      "industry": "Software",
+      "country": "Germany",
+      "countryCode": "DE",
+      "hqCity": "Munich",
+      "lat": 48.1362,
+      "lon": 11.57045,
+      "geoPrecision": "city",
+      "valuationUsdB": 6.3,
+      "valuationDate": "October 2021",
+      "founded": 2015,
+      "employees": null,
+      "website": "https://www.personio.de/",
+      "founders": [],
+      "wikidata": "Q110814813",
+      "wikipedia": "https://en.wikipedia.org/wiki/Personio",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "doctolib",
+      "name": "Doctolib",
+      "summary": null,
+      "industry": "Healthcare",
+      "country": "France",
+      "countryCode": "FR",
+      "hqCity": "Paris",
+      "lat": 48.86277,
+      "lon": 2.35831,
+      "geoPrecision": "city",
+      "valuationUsdB": 6.2,
+      "valuationDate": "August 2022",
+      "founded": 2013,
+      "employees": 1800,
+      "website": "https://www.doctolib.fr/",
+      "founders": [],
+      "wikidata": "Q22248343",
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "back-market",
+      "name": "Back Market",
+      "summary": null,
+      "industry": "Marketplace",
+      "country": "France",
+      "countryCode": "FR",
+      "hqCity": "Paris",
+      "lat": 48.84872,
+      "lon": 2.31908,
+      "geoPrecision": "city",
+      "valuationUsdB": 5.8,
+      "valuationDate": "August 2022",
+      "founded": 2014,
+      "employees": null,
+      "website": "https://www.backmarket.fr/",
+      "founders": [],
+      "wikidata": "Q56316472",
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "relex",
+      "name": "Relex",
+      "summary": null,
+      "industry": "Supply Chain Automation",
+      "country": "Finland",
+      "countryCode": "FI",
+      "hqCity": null,
+      "lat": 60.17288,
+      "lon": 24.94574,
+      "geoPrecision": "country",
+      "valuationUsdB": 5.68,
+      "valuationDate": "February 2022",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [
+        "Johanna Småros",
+        "Mikko Kärkkäinen",
+        "and Michael Falck"
+      ],
+      "wikidata": null,
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "contentsquare",
+      "name": "Contentsquare",
+      "summary": null,
+      "industry": "Software as a service",
+      "country": "France",
+      "countryCode": "FR",
+      "hqCity": "8th arrondissement of Paris",
+      "lat": 48.86126,
+      "lon": 2.3107,
+      "geoPrecision": "city",
+      "valuationUsdB": 5.6,
+      "valuationDate": "August 2022",
+      "founded": 2008,
+      "employees": null,
+      "website": "https://contentsquare.com",
+      "founders": [],
+      "wikidata": "Q86676634",
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "trade-republic",
+      "name": "Trade Republic",
+      "summary": "Trade Republic Bank GmbH is a German online broker and bank headquartered in Berlin. Founded in 2015, it offers brokerage services through a mobile app and initially relied in part on payment for order flow (PFOF), a practice later phased out in the European Union.",
+      "industry": "Financial technology",
+      "country": "Germany",
+      "countryCode": "DE",
+      "hqCity": "Berlin",
+      "lat": 52.51715,
+      "lon": 13.37413,
+      "geoPrecision": "city",
+      "valuationUsdB": 5.3,
+      "valuationDate": "May 2021",
+      "founded": 2015,
+      "employees": null,
+      "website": "https://traderepublic.com/",
+      "founders": [],
+      "wikidata": "Q105475811",
+      "wikipedia": "https://en.wikipedia.org/wiki/Trade_Republic",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "oura-health",
+      "name": "Oura Health",
+      "summary": "Oura Health Ltd (natively Oura Health Oy) is a consumer electronics company founded in 2013. It is headquartered in Oulu, Finland and San Francisco, US.\nThe company develops Ōura, a line of smart rings capable of monitoring heart rate, respiration, physical activity, temperature, and tracking menstrual and fertility cycles.",
+      "industry": "Wearables",
+      "country": "Finland",
+      "countryCode": "FI",
+      "hqCity": "Linnanmaa",
+      "lat": 65.05633,
+      "lon": 25.46358,
+      "geoPrecision": "city",
+      "valuationUsdB": 5.2,
+      "valuationDate": "December 2024",
+      "founded": 2013,
+      "employees": null,
+      "website": "https://ouraring.com/",
+      "founders": [
+        "Petteri Lahtela",
+        "Kari Kivelä",
+        "and Markku Koskela"
+      ],
+      "wikidata": "Q65241898",
+      "wikipedia": "https://en.wikipedia.org/wiki/Oura_Health",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "blockchain-com",
+      "name": "Blockchain.com",
+      "summary": "Blockchain.com (formerly Blockchain.info) is a cryptocurrency financial services company. The company began as the first Bitcoin blockchain explorer in 2011 and later created a cryptocurrency wallet that accounted for 28% of bitcoin transactions between 2012 and 2020.",
+      "industry": "Cryptocurrency",
+      "country": "United Kingdom",
+      "countryCode": "GB",
+      "hqCity": null,
+      "lat": 51.4512,
+      "lon": -0.10727,
+      "geoPrecision": "country",
+      "valuationUsdB": 5.2,
+      "valuationDate": "March 2021",
+      "founded": 2013,
+      "employees": null,
+      "website": "https://blockchain.com/",
+      "founders": [],
+      "wikidata": "Q15960875",
+      "wikipedia": "https://en.wikipedia.org/wiki/Blockchain.com",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "ineffable-intelligence",
+      "name": "Ineffable Intelligence",
+      "summary": null,
+      "industry": "Artificial intelligence",
+      "country": "United Kingdom",
+      "countryCode": "GB",
+      "hqCity": null,
+      "lat": 51.59982,
+      "lon": -0.23619,
+      "geoPrecision": "country",
+      "valuationUsdB": 5.1,
+      "valuationDate": "April 2026",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [
+        "David Silver"
+      ],
+      "wikidata": null,
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "collibra",
+      "name": "Collibra",
+      "summary": null,
+      "industry": "Data governance",
+      "country": "Belgium",
+      "countryCode": "BE",
+      "hqCity": null,
+      "lat": 50.77678,
+      "lon": 4.64482,
+      "geoPrecision": "country",
+      "valuationUsdB": 5,
+      "valuationDate": "January 2019",
+      "founded": 2008,
+      "employees": null,
+      "website": "https://www.collibra.com",
+      "founders": [
+        "Pieter De Leenheer",
+        "Felix Van de Maele",
+        "Stijn Christiaens"
+      ],
+      "wikidata": "Q108073344",
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "qonto",
+      "name": "Qonto",
+      "summary": "Qonto is a French financial technology company that provides financial and accounting services to freelancers and SMEs. It launched its services in 2017 and operates primarily in Europe.",
+      "industry": "Finance",
+      "country": "France",
+      "countryCode": "FR",
+      "hqCity": "Paris",
+      "lat": 48.85638,
+      "lon": 2.35155,
+      "geoPrecision": "city",
+      "valuationUsdB": 5,
+      "valuationDate": "August 2022",
+      "founded": 2016,
+      "employees": 1600,
+      "website": "https://qonto.com/",
+      "founders": [
+        "Steve Anavi",
+        "Alexandre Prot"
+      ],
+      "wikidata": "Q56319259",
+      "wikipedia": "https://en.wikipedia.org/wiki/Qonto",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "zepz",
+      "name": "Zepz",
+      "summary": "WorldRemit is a digital cross border remittance business that provides international money transfer and remittance services in more than 130 countries and over 70 currencies. It was founded in 2010 by Ismail Ahmed, Catherine Wines, and Richard Igoe.",
+      "industry": "Financial technology",
+      "country": "United Kingdom",
+      "countryCode": "GB",
+      "hqCity": "London",
+      "lat": 51.50723,
+      "lon": -0.12752,
+      "geoPrecision": "city",
+      "valuationUsdB": 5,
+      "valuationDate": "August 2021",
+      "founded": 2010,
+      "employees": null,
+      "website": "http://www.worldremit.com/",
+      "founders": [],
+      "wikidata": "Q22909828",
+      "wikipedia": "https://en.wikipedia.org/wiki/WorldRemit",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "octopus-energy",
+      "name": "Octopus Energy",
+      "summary": "Octopus Energy Group Limited (formerly Octopus Energy Limited and Octopus Energy Holdings Limited), known as Octopus Energy, is a British company operating in the fields of energy generation and supply.\nIt was founded in 2015 with the backing of Octopus Group, a British asset management company.",
+      "industry": "Energy supply",
+      "country": "United Kingdom",
+      "countryCode": "GB",
+      "hqCity": "London",
+      "lat": 51.51467,
+      "lon": -0.1141,
+      "geoPrecision": "city",
+      "valuationUsdB": 5,
+      "valuationDate": "December 2021",
+      "founded": 2015,
+      "employees": null,
+      "website": "https://www.octopusenergy.group/",
+      "founders": [],
+      "wikidata": "Q63242134",
+      "wikipedia": "https://en.wikipedia.org/wiki/Octopus_Energy",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "pleo",
+      "name": "Pleo",
+      "summary": null,
+      "industry": "Financial technology",
+      "country": "Denmark",
+      "countryCode": "DK",
+      "hqCity": null,
+      "lat": 55.68,
+      "lon": 12.5702,
+      "geoPrecision": "country",
+      "valuationUsdB": 4.7,
+      "valuationDate": "December 2021",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [],
+      "wikidata": null,
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "getblock",
+      "name": "GetBlock",
+      "summary": null,
+      "industry": "Blockchain",
+      "country": "Georgia",
+      "countryCode": "GE",
+      "hqCity": null,
+      "lat": 41.56681,
+      "lon": 44.84895,
+      "geoPrecision": "country",
+      "valuationUsdB": 4.6,
+      "valuationDate": "June 2020",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [
+        "Steven Lloyd"
+      ],
+      "wikidata": null,
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "sorare",
+      "name": "Sorare",
+      "summary": "Sorare is a controversial fantasy sport  digital trading card game centered around real-world sports data. The game allows players to build virtual teams using digital player cards representing real professional athletes and to compete in tournaments whose outcomes are based on real-world match performances.",
+      "industry": "Fantasy sports",
+      "country": "France",
+      "countryCode": "FR",
+      "hqCity": null,
+      "lat": 48.6606,
+      "lon": 2.31601,
+      "geoPrecision": "country",
+      "valuationUsdB": 4.6,
+      "valuationDate": "August 2022",
+      "founded": 2018,
+      "employees": null,
+      "website": "https://www.sorare.com/",
+      "founders": [],
+      "wikidata": "Q98097285",
+      "wikipedia": "https://en.wikipedia.org/wiki/Sorare",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "vinted",
+      "name": "Vinted",
+      "summary": "Vinted Group UAB (formerly Mano Drabužiai, meaning \"my clothing\") is a Lithuanian technology company best known for its online marketplace Vinted. Vinted is the leading second-hand fashion marketplace in Europe.",
+      "industry": "Marketplace",
+      "country": "Lithuania",
+      "countryCode": "LT",
+      "hqCity": null,
+      "lat": 54.86969,
+      "lon": 25.38639,
+      "geoPrecision": "country",
+      "valuationUsdB": 4.5,
+      "valuationDate": "May 2021",
+      "founded": 2008,
+      "employees": null,
+      "website": "https://www.vinted.com",
+      "founders": [
+        "Milda Mitkutė",
+        "Justas Janauskas"
+      ],
+      "wikidata": "Q11935495",
+      "wikipedia": "https://en.wikipedia.org/wiki/Vinted",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "bitpanda",
+      "name": "Bitpanda",
+      "summary": "Bitpanda GmbH is an Austrian company headquartered in Vienna. Bitpanda provides a cryptocurrency broker, commodities and securities trading, and ETFs via their website and mobile app.",
+      "industry": "Cryptocurrency",
+      "country": "Austria",
+      "countryCode": "AT",
+      "hqCity": "Vienna",
+      "lat": 48.21283,
+      "lon": 16.3826,
+      "geoPrecision": "city",
+      "valuationUsdB": 4.1,
+      "valuationDate": "August 2021",
+      "founded": 2014,
+      "employees": null,
+      "website": "https://www.bitpanda.com/",
+      "founders": [],
+      "wikidata": "Q109391386",
+      "wikipedia": "https://en.wikipedia.org/wiki/Bitpanda",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "mirakl",
+      "name": "Mirakl",
+      "summary": "Mirakl is a French e-commerce software company headquartered in Paris, France and Boston, Massachusetts. It provides online marketplace software to retailers, manufacturers and wholesalers.",
+      "industry": "Marketplace",
+      "country": "France",
+      "countryCode": "FR",
+      "hqCity": "Paris",
+      "lat": 48.86839,
+      "lon": 2.3702,
+      "geoPrecision": "city",
+      "valuationUsdB": 3.5,
+      "valuationDate": "September 2021",
+      "founded": 2011,
+      "employees": 450,
+      "website": "https://www.mirakl.com",
+      "founders": [],
+      "wikidata": "Q17530951",
+      "wikipedia": "https://en.wikipedia.org/wiki/Mirakl",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "n26",
+      "name": "N26",
+      "summary": "N26 Bank SE, doing business as N26, and formerly named Papayer GmbH, and Number26 GmbH, is a multinational German fintech and neobank company based in Berlin. N26 was founded in 2013 by Rocket Internet and operates in various European Union member states that are members of the Single Euro Payments Area (SEPA).",
+      "industry": "Financial services",
+      "country": "Germany",
+      "countryCode": "DE",
+      "hqCity": "Berlin",
+      "lat": 52.51667,
+      "lon": 13.38333,
+      "geoPrecision": "city",
+      "valuationUsdB": 3.5,
+      "valuationDate": "July 2019",
+      "founded": 2013,
+      "employees": 1500,
+      "website": "https://n26.com/",
+      "founders": [],
+      "wikidata": "Q27479372",
+      "wikipedia": "https://en.wikipedia.org/wiki/N26",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "cmr-surgical",
+      "name": "CMR Surgical",
+      "summary": "CMR Surgical is a British medical device company based in Cambridge. It produces a robot-assisted surgery system called Versius.",
+      "industry": "Robotics",
+      "country": "United Kingdom",
+      "countryCode": "GB",
+      "hqCity": "Cambridge",
+      "lat": 52.20155,
+      "lon": 0.12704,
+      "geoPrecision": "city",
+      "valuationUsdB": 3,
+      "valuationDate": "January 2021",
+      "founded": null,
+      "employees": null,
+      "website": "https://cmrsurgical.com/",
+      "founders": [],
+      "wikidata": "Q60775579",
+      "wikipedia": "https://en.wikipedia.org/wiki/CMR_Surgical",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "contentful",
+      "name": "Contentful",
+      "summary": "Contentful is a German-American headless content management system (CMS), founded in 2013 in Berlin, Germany, by Sascha Konietzke and Paolo Negri. The company and the platform are both called Contentful.",
+      "industry": "Content management system",
+      "country": "Germany",
+      "countryCode": "DE",
+      "hqCity": "Berlin",
+      "lat": 52.4962,
+      "lon": 13.37848,
+      "geoPrecision": "city",
+      "valuationUsdB": 3,
+      "valuationDate": "July 2021",
+      "founded": 2011,
+      "employees": null,
+      "website": "https://www.contentful.com",
+      "founders": [],
+      "wikidata": "Q18348837",
+      "wikipedia": "https://en.wikipedia.org/wiki/Contentful",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "messagebird",
+      "name": "MessageBird",
+      "summary": null,
+      "industry": "Cloud communications",
+      "country": "Netherlands",
+      "countryCode": "NL",
+      "hqCity": "Amsterdam",
+      "lat": 52.36215,
+      "lon": 4.88919,
+      "geoPrecision": "city",
+      "valuationUsdB": 3,
+      "valuationDate": "October 2020",
+      "founded": 2011,
+      "employees": 500,
+      "website": "https://bird.com",
+      "founders": [],
+      "wikidata": "Q106845206",
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "tradingview",
+      "name": "TradingView",
+      "summary": "TradingView is an American-British social media network, social trading network, financial analysis platform and mobile app for traders and investors. The company was founded in 2011 and has offices in New York, Málaga, Tbilisi and London.",
+      "industry": "Finance",
+      "country": "United Kingdom",
+      "countryCode": "GB",
+      "hqCity": "Málaga",
+      "lat": 36.74689,
+      "lon": -4.39897,
+      "geoPrecision": "city",
+      "valuationUsdB": 3,
+      "valuationDate": "October 2021",
+      "founded": 2012,
+      "employees": null,
+      "website": "https://www.tradingview.com",
+      "founders": [],
+      "wikidata": "Q24884021",
+      "wikipedia": "https://en.wikipedia.org/wiki/TradingView",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "aiven",
+      "name": "Aiven",
+      "summary": null,
+      "industry": "Data infrastructure",
+      "country": "Finland",
+      "countryCode": "FI",
+      "hqCity": "Helsinki",
+      "lat": 60.17091,
+      "lon": 24.93692,
+      "geoPrecision": "city",
+      "valuationUsdB": 3,
+      "valuationDate": "May 2022",
+      "founded": null,
+      "employees": null,
+      "website": "https://aiven.io/",
+      "founders": [
+        "Hannu Valtonen",
+        "Heikki Nousiainen",
+        "Oskari Saarenmaa"
+      ],
+      "wikidata": "Q126372818",
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "veepee",
+      "name": "Veepee",
+      "summary": "Veepee (formerly vente-privee.com until January 2019) is a French e-commerce company specializing in flash sales of discounted products from third-party brands. Founded in 2001, it offers products in categories including fashion, accessories, toys, watches, home appliances, sports equipment, technology, wine, travel and entertainment.",
+      "industry": "E-commerce",
+      "country": "France",
+      "countryCode": "FR",
+      "hqCity": "Saint-Denis",
+      "lat": 48.91647,
+      "lon": 2.33963,
+      "geoPrecision": "city",
+      "valuationUsdB": 3,
+      "valuationDate": "August 2022",
+      "founded": 2004,
+      "employees": null,
+      "website": "https://www.vente-privee.com/",
+      "founders": [],
+      "wikidata": "Q286385",
+      "wikipedia": "https://en.wikipedia.org/wiki/Veepee",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "wefox",
+      "name": "Wefox",
+      "summary": null,
+      "industry": "Insurance",
+      "country": "Germany",
+      "countryCode": "DE",
+      "hqCity": null,
+      "lat": 52.52211,
+      "lon": 13.39354,
+      "geoPrecision": "country",
+      "valuationUsdB": 3,
+      "valuationDate": "June 2021",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [],
+      "wikidata": null,
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "oaknorth",
+      "name": "OakNorth",
+      "summary": "OakNorth Bank is a British bank for scaling businesses (typically with between £1m–£100m in turnover) that provides loans and both business and personal savings accounts. The bank, which gained regulatory approval in early 2015, was founded by entrepreneurs Rishi Khosla and Joel Perlman, who had previously founded Copal Amba.",
+      "industry": "Finance",
+      "country": "United Kingdom",
+      "countryCode": "GB",
+      "hqCity": null,
+      "lat": 51.77825,
+      "lon": -0.01732,
+      "geoPrecision": "country",
+      "valuationUsdB": 2.8,
+      "valuationDate": "February 2019",
+      "founded": 2015,
+      "employees": 500,
+      "website": "http://www.oaknorth.co.uk/",
+      "founders": [],
+      "wikidata": "Q25245535",
+      "wikipedia": "https://en.wikipedia.org/wiki/OakNorth_Bank",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "dream-games",
+      "name": "Dream Games",
+      "summary": "Royal Match is a casual free-to-play tile-matching video game launched in 2021. It was developed and published by Dream Games.",
+      "industry": "Gaming",
+      "country": "Turkey",
+      "countryCode": "TR",
+      "hqCity": null,
+      "lat": 41.33405,
+      "lon": 29.04329,
+      "geoPrecision": "country",
+      "valuationUsdB": 2.75,
+      "valuationDate": "January 2022",
+      "founded": null,
+      "employees": null,
+      "website": "https://dreamgames.com/games/",
+      "founders": [],
+      "wikidata": "Q112136792",
+      "wikipedia": "https://en.wikipedia.org/wiki/Dream_Games",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "odoo",
+      "name": "Odoo",
+      "summary": "Odoo is a business management software suite developed in Belgium. It provides applications for customer relationship management, e-commerce, accounting, manufacturing, warehouse management, project management, and inventory management.",
+      "industry": "CRM",
+      "country": "Belgium",
+      "countryCode": "BE",
+      "hqCity": null,
+      "lat": 50.85008,
+      "lon": 4.34982,
+      "geoPrecision": "country",
+      "valuationUsdB": 2.63,
+      "valuationDate": "July 2021",
+      "founded": 2004,
+      "employees": null,
+      "website": "https://www.odoo.com",
+      "founders": [],
+      "wikidata": "Q832300",
+      "wikipedia": "https://en.wikipedia.org/wiki/Odoo",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "manomano",
+      "name": "ManoMano",
+      "summary": null,
+      "industry": "E-commerce",
+      "country": "France",
+      "countryCode": "FR",
+      "hqCity": "Paris",
+      "lat": 48.85491,
+      "lon": 2.35161,
+      "geoPrecision": "city",
+      "valuationUsdB": 2.6,
+      "valuationDate": "July 2021",
+      "founded": 2012,
+      "employees": null,
+      "website": "https://www.manomano.fr/",
+      "founders": [],
+      "wikidata": "Q48757787",
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "easya",
+      "name": "EasyA",
+      "summary": null,
+      "industry": "Technology",
+      "country": "United Kingdom",
+      "countryCode": "GB",
+      "hqCity": null,
+      "lat": 51.51482,
+      "lon": -0.12748,
+      "geoPrecision": "country",
+      "valuationUsdB": 2.5,
+      "valuationDate": "May 2024",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [
+        "Phil Kwok",
+        "Dom Kwok"
+      ],
+      "wikidata": null,
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "mews-company",
+      "name": "Mews (company)",
+      "summary": "Mews is a hospitality software company headquartered in Amsterdam, Netherlands. Founded in Prague in 2012, it develops cloud-based software for hotels and other accommodation businesses.",
+      "industry": "Hospitality management platform",
+      "country": "Czech Republic",
+      "countryCode": "CZ",
+      "hqCity": "Amsterdam",
+      "lat": 52.36897,
+      "lon": 4.88423,
+      "geoPrecision": "city",
+      "valuationUsdB": 2.5,
+      "valuationDate": "January 2026",
+      "founded": 2012,
+      "employees": null,
+      "website": "https://www.mews.com/en",
+      "founders": [
+        "Richard Valtr"
+      ],
+      "wikidata": "Q140700372",
+      "wikipedia": "https://en.wikipedia.org/wiki/Mews_(company)",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "monzo",
+      "name": "Monzo",
+      "summary": "Monzo Bank Limited, trading as Monzo (), is a British online bank based in London, England. Monzo launched as part of a number of app-based challenger banks entering the UK market.",
+      "industry": "Financial services",
+      "country": "United Kingdom",
+      "countryCode": "GB",
+      "hqCity": "United Kingdom",
+      "lat": 54.60066,
+      "lon": -1.99978,
+      "geoPrecision": "city",
+      "valuationUsdB": 2.5,
+      "valuationDate": "June 2019",
+      "founded": 2015,
+      "employees": null,
+      "website": "https://monzo.com",
+      "founders": [],
+      "wikidata": "Q25206290",
+      "wikipedia": "https://en.wikipedia.org/wiki/Monzo_(bank)",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "algolia",
+      "name": "Algolia",
+      "summary": "Algolia is a French proprietary search-as-a-service platform, with its headquarters in San Francisco and offices in Paris and London. Its main product is a web search platform for individual websites.",
+      "industry": "Software",
+      "country": "France",
+      "countryCode": "FR",
+      "hqCity": "Paris",
+      "lat": 48.85585,
+      "lon": 2.35915,
+      "geoPrecision": "city",
+      "valuationUsdB": 2.25,
+      "valuationDate": "June 2021",
+      "founded": 2012,
+      "employees": null,
+      "website": "http://www.algolia.com",
+      "founders": [],
+      "wikidata": "Q17150241",
+      "wikipedia": "https://en.wikipedia.org/wiki/Algolia",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "blackwall",
+      "name": "Blackwall",
+      "summary": null,
+      "industry": "Cybersecurity",
+      "country": "Estonia",
+      "countryCode": "EE",
+      "hqCity": null,
+      "lat": 59.67382,
+      "lon": 24.88889,
+      "geoPrecision": "country",
+      "valuationUsdB": 2.2,
+      "valuationDate": "October 2026",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [
+        "Nikita Rozenberg"
+      ],
+      "wikidata": null,
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "payfit",
+      "name": "PayFit",
+      "summary": null,
+      "industry": "Software",
+      "country": "France",
+      "countryCode": "FR",
+      "hqCity": "Paris",
+      "lat": 48.8365,
+      "lon": 2.34293,
+      "geoPrecision": "city",
+      "valuationUsdB": 2.1,
+      "valuationDate": "January 2022",
+      "founded": 2016,
+      "employees": 700,
+      "website": "https://payfit.com/fr/",
+      "founders": [
+        "Ghislain de Fontenay",
+        "Firmin Zoccchetto",
+        "Florian Fournier"
+      ],
+      "wikidata": "Q55835167",
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "mambu",
+      "name": "Mambu",
+      "summary": "Mambu GmbH is a German-Dutch software company headquartered in Amsterdam. Mambu provides infrastructure for banks and financial service providers as a software as a service (SaaS) model.",
+      "industry": "Financial technology",
+      "country": "Germany",
+      "countryCode": "DE",
+      "hqCity": "Berlin",
+      "lat": 52.51603,
+      "lon": 13.38359,
+      "geoPrecision": "city",
+      "valuationUsdB": 2.1,
+      "valuationDate": "January 2021",
+      "founded": 2011,
+      "employees": null,
+      "website": "https://www.mambu.com",
+      "founders": [],
+      "wikidata": "Q104774212",
+      "wikipedia": "https://en.wikipedia.org/wiki/Mambu_(company)",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "bought-by-many",
+      "name": "Bought By Many",
+      "summary": null,
+      "industry": "Insurance",
+      "country": "United Kingdom",
+      "countryCode": "GB",
+      "hqCity": null,
+      "lat": 51.83643,
+      "lon": -0.11758,
+      "geoPrecision": "country",
+      "valuationUsdB": 2,
+      "valuationDate": "June 2021",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [],
+      "wikidata": null,
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "flixmobility",
+      "name": "FlixMobility",
+      "summary": "FlixBus (German pronunciation: ['flɪksbʊs]; styled FLiXBUS) is a German brand that offers intercity bus services in 45 countries in Europe, North America, South America, Asia and Oceania, with over 300,000 daily connections. It is owned by Flix SE, which also operates FlixTrain, Kâmil Koç and Greyhound Lines.",
+      "industry": "Transportation",
+      "country": "Germany",
+      "countryCode": "DE",
+      "hqCity": "Munich",
+      "lat": 48.13686,
+      "lon": 11.5561,
+      "geoPrecision": "city",
+      "valuationUsdB": 2,
+      "valuationDate": "August 2019",
+      "founded": 2011,
+      "employees": null,
+      "website": "https://www.flixbus.com/",
+      "founders": [],
+      "wikidata": "Q1881378",
+      "wikipedia": "https://en.wikipedia.org/wiki/Flixbus",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "blablacar",
+      "name": "BlaBlaCar",
+      "summary": "BlaBlaCar is a French ridesharing company headquartered in Paris. It also operates BlaBlaCar Bus, an intercity bus service.",
+      "industry": "Transportation",
+      "country": "France",
+      "countryCode": "FR",
+      "hqCity": "Paris",
+      "lat": 48.84215,
+      "lon": 2.36913,
+      "geoPrecision": "city",
+      "valuationUsdB": 2,
+      "valuationDate": "April 2021",
+      "founded": 2006,
+      "employees": null,
+      "website": "http://www.blablacar.com",
+      "founders": [],
+      "wikidata": "Q2905238",
+      "wikipedia": "https://en.wikipedia.org/wiki/BlaBlaCar",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "exotec",
+      "name": "Exotec",
+      "summary": "Exotec is a warehouse automation company that designs and manufactures automated storage and retrieval systems powered by proprietary mobile robots, and grew into a vertical integrator of automated warehouse technologies. The company, founded in 2015, is headquartered in Wasquehal, France, with US headquarters in Atlanta.",
+      "industry": "Robotics",
+      "country": "France",
+      "countryCode": "FR",
+      "hqCity": "Wasquehal",
+      "lat": 50.66279,
+      "lon": 3.11229,
+      "geoPrecision": "address",
+      "valuationUsdB": 2,
+      "valuationDate": "August 2022",
+      "founded": 2015,
+      "employees": 1300,
+      "website": "https://www.exotec.com/",
+      "founders": [],
+      "wikidata": "Q106178442",
+      "wikipedia": "https://en.wikipedia.org/wiki/Exotec",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "kry",
+      "name": "Kry",
+      "summary": "Livi is a digital healthcare service by Kry International AB, a Swedish online healthcare company based in Stockholm. \nKry International was established in 2015 and operates as Kry in Norway and Sweden.",
+      "industry": "Healthcare",
+      "country": "Sweden",
+      "countryCode": "SE",
+      "hqCity": "Stockholm",
+      "lat": 59.329,
+      "lon": 18.069,
+      "geoPrecision": "city",
+      "valuationUsdB": 2,
+      "valuationDate": "April 2021",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [],
+      "wikidata": "Q60775851",
+      "wikipedia": "https://en.wikipedia.org/wiki/LIVI",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "sword-health",
+      "name": "Sword Health",
+      "summary": "Sword Health is a digital health company that develops physical therapy programs for musculoskeletal (MSK) conditions, pelvic health, and injury prevention. The company was founded in 2015 in Portugal by Virgílio Bento and Márcio Colunas.",
+      "industry": "Health",
+      "country": "Portugal",
+      "countryCode": "PT",
+      "hqCity": null,
+      "lat": 38.76113,
+      "lon": -9.02612,
+      "geoPrecision": "country",
+      "valuationUsdB": 2,
+      "valuationDate": "November 2021",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [
+        "Virgílio Bento",
+        "Márcio Colunas"
+      ],
+      "wikidata": "Q110264083",
+      "wikipedia": "https://en.wikipedia.org/wiki/Sword_Health",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "zilch",
+      "name": "Zilch",
+      "summary": "Zilch Technology Limited (known as Zilch) is a British multi-national direct-to-consumer payments network. Since April 2020, Zilch has been regulated by the UK's Financial Conduct Authority (FCA), obtaining a consumer credit license through the Regulatory Sandbox Programme.",
+      "industry": "Financial technology",
+      "country": "United Kingdom",
+      "countryCode": "GB",
+      "hqCity": null,
+      "lat": 51.50501,
+      "lon": -0.13496,
+      "geoPrecision": "country",
+      "valuationUsdB": 2,
+      "valuationDate": "November 2021",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [],
+      "wikidata": "Q119873148",
+      "wikipedia": "https://en.wikipedia.org/wiki/Zilch_(company)",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "ankorstore",
+      "name": "Ankorstore",
+      "summary": null,
+      "industry": "Marketplace",
+      "country": "France",
+      "countryCode": "FR",
+      "hqCity": null,
+      "lat": 49.14999,
+      "lon": 2.25122,
+      "geoPrecision": "country",
+      "valuationUsdB": 1.98,
+      "valuationDate": "August 2022",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [],
+      "wikidata": null,
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "bunq",
+      "name": "Bunq",
+      "summary": "Bunq B.V. (English: , Dutch: [bʏŋk]; stylized in all lowercase), is a fintech and neobank licensed in the Netherlands and operating within 30 European countries. It is headquartered in Amsterdam.",
+      "industry": "Financial services",
+      "country": "Netherlands",
+      "countryCode": "NL",
+      "hqCity": "Amsterdam",
+      "lat": 52.36665,
+      "lon": 4.88334,
+      "geoPrecision": "city",
+      "valuationUsdB": 1.9,
+      "valuationDate": "July 2021",
+      "founded": 2012,
+      "employees": null,
+      "website": "https://www.bunq.com",
+      "founders": [],
+      "wikidata": "Q24084541",
+      "wikipedia": "https://en.wikipedia.org/wiki/Bunq",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "dfinity",
+      "name": "Dfinity",
+      "summary": null,
+      "industry": "Cloud computing",
+      "country": "Switzerland",
+      "countryCode": "CH",
+      "hqCity": "Zurich",
+      "lat": 47.40372,
+      "lon": 8.53376,
+      "geoPrecision": "city",
+      "valuationUsdB": 1.9,
+      "valuationDate": "August 2018",
+      "founded": null,
+      "employees": null,
+      "website": "https://dfinity.org/",
+      "founders": [],
+      "wikidata": "Q55609449",
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "productboard",
+      "name": "Productboard",
+      "summary": null,
+      "industry": "Product management platform",
+      "country": "Czech Republic",
+      "countryCode": "CZ",
+      "hqCity": "Prague",
+      "lat": 50.09799,
+      "lon": 14.42472,
+      "geoPrecision": "city",
+      "valuationUsdB": 1.725,
+      "valuationDate": "February 2022",
+      "founded": 2018,
+      "employees": null,
+      "website": null,
+      "founders": [
+        "Daniel Hejl",
+        "Hubert Palan"
+      ],
+      "wikidata": "Q85817280",
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "vestiaire-collective",
+      "name": "Vestiaire Collective",
+      "summary": "Vestiaire Collective is a global platform for buying and selling pre-owned luxury and designer fashion. The platform connects buyers and sellers of secondhand luxury and designer items, with listings digitally verified and curated by an internal team supported by AI. Buyers can choose physical authentication through international hubs or opt for direct shipping.",
+      "industry": "Marketplace",
+      "country": "France",
+      "countryCode": "FR",
+      "hqCity": "Paris",
+      "lat": 48.81934,
+      "lon": 2.35071,
+      "geoPrecision": "city",
+      "valuationUsdB": 1.7,
+      "valuationDate": "September 2021",
+      "founded": 2009,
+      "employees": null,
+      "website": "http://vestiairecollective.com/",
+      "founders": [],
+      "wikidata": "Q16682468",
+      "wikipedia": "https://en.wikipedia.org/wiki/Vestiaire_Collective",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "voodoo",
+      "name": "Voodoo",
+      "summary": "Voodoo SAS (also referred to as Voodoo.io) is a French developer and publisher of mobile apps and games based in Paris. The company was founded in 2013 by Alexandre Yazdi and Laurent Ritter.",
+      "industry": "Gaming",
+      "country": "France",
+      "countryCode": "FR",
+      "hqCity": "Paris",
+      "lat": 48.85572,
+      "lon": 2.36637,
+      "geoPrecision": "address",
+      "valuationUsdB": 1.7,
+      "valuationDate": "August 2022",
+      "founded": 2013,
+      "employees": null,
+      "website": "https://www.voodoo.io/",
+      "founders": [],
+      "wikidata": "Q64814857",
+      "wikipedia": "https://en.wikipedia.org/wiki/Voodoo_(company)",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "alan",
+      "name": "Alan",
+      "summary": null,
+      "industry": "Health technology",
+      "country": "France",
+      "countryCode": "FR",
+      "hqCity": null,
+      "lat": 48.86015,
+      "lon": 2.35007,
+      "geoPrecision": "country",
+      "valuationUsdB": 1.68,
+      "valuationDate": "April 2021",
+      "founded": null,
+      "employees": null,
+      "website": "http://www.alan-village.fr",
+      "founders": [],
+      "wikidata": "Q1148538",
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "solarisbank",
+      "name": "Solarisbank",
+      "summary": "Solaris SE is a credit institution licensed in Germany. Known as Solarisbank AG until November 2022, it is headquartered in Berlin and has branches in London, Paris, Milan, Madrid and Vilnius.",
+      "industry": "Financial technology",
+      "country": "Germany",
+      "countryCode": "DE",
+      "hqCity": "Berlin",
+      "lat": 52.48723,
+      "lon": 13.43856,
+      "geoPrecision": "address",
+      "valuationUsdB": 1.65,
+      "valuationDate": "July 2021",
+      "founded": 2016,
+      "employees": 232,
+      "website": "https://www.solarisgroup.com/",
+      "founders": [],
+      "wikidata": "Q48741156",
+      "wikipedia": "https://en.wikipedia.org/wiki/Solarisbank",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "wayflyer",
+      "name": "Wayflyer",
+      "summary": null,
+      "industry": "Financial technology",
+      "country": "Ireland",
+      "countryCode": "IE",
+      "hqCity": null,
+      "lat": 53.39467,
+      "lon": -6.30241,
+      "geoPrecision": "country",
+      "valuationUsdB": 1.6,
+      "valuationDate": "Feb 2022",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [],
+      "wikidata": null,
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "cognite",
+      "name": "Cognite",
+      "summary": "Cognite AS is a Norwegian software as a service company with headquarters in Oslo, Norway and offices  in Tokyo, Houston and Austin. The company provides software and industrial internet of things (IIoT) services to industrial companies.",
+      "industry": "Software",
+      "country": "Norway",
+      "countryCode": "NO",
+      "hqCity": "Bærum Municipality",
+      "lat": 59.89202,
+      "lon": 10.50175,
+      "geoPrecision": "city",
+      "valuationUsdB": 1.6,
+      "valuationDate": "May 2021",
+      "founded": null,
+      "employees": 367,
+      "website": "https://www.cognite.com/",
+      "founders": [],
+      "wikidata": "Q56408456",
+      "wikipedia": "https://en.wikipedia.org/wiki/Cognite",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "nord-security",
+      "name": "Nord Security",
+      "summary": "NordVPN is a Lithuanian VPN service incorporated in Panama. Founded in 2012, NordVPN is developed by the Dutch company Nord Security (formerly Nordsec Ltd), a division of Cyberspace B.V. Nord Security is a cybersecurity software company operating within the broader network of Tesonet, a Lithuanian startup accelerator and business incubator.",
+      "industry": "VPN service",
+      "country": "Lithuania",
+      "countryCode": "LT",
+      "hqCity": null,
+      "lat": 54.86064,
+      "lon": 25.32699,
+      "geoPrecision": "country",
+      "valuationUsdB": 1.6,
+      "valuationDate": "April 2022",
+      "founded": 2012,
+      "employees": null,
+      "website": "https://nordvpn.com/",
+      "founders": [
+        "Tom Okman",
+        "Eimantas Sabaliauskas",
+        "Jonas Karklys"
+      ],
+      "wikidata": "Q48816099",
+      "wikipedia": "https://en.wikipedia.org/wiki/Nord_Security",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "devo-inc",
+      "name": "Devo, Inc.",
+      "summary": null,
+      "industry": "Software",
+      "country": "Spain",
+      "countryCode": "ES",
+      "hqCity": null,
+      "lat": 40.59531,
+      "lon": -3.67944,
+      "geoPrecision": "country",
+      "valuationUsdB": 1.5,
+      "valuationDate": "October 2021",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [],
+      "wikidata": null,
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "granola",
+      "name": "Granola",
+      "summary": null,
+      "industry": "Software",
+      "country": "United Kingdom",
+      "countryCode": "GB",
+      "hqCity": null,
+      "lat": 51.52292,
+      "lon": -0.28797,
+      "geoPrecision": "country",
+      "valuationUsdB": 1.5,
+      "valuationDate": "March 2026",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [
+        "Christopher Pedregal",
+        "Sam Stephenson"
+      ],
+      "wikidata": null,
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "ledger",
+      "name": "Ledger",
+      "summary": null,
+      "industry": "Cryptocurrency",
+      "country": "France",
+      "countryCode": "FR",
+      "hqCity": "Paris",
+      "lat": 48.84425,
+      "lon": 2.33508,
+      "geoPrecision": "city",
+      "valuationUsdB": 1.5,
+      "valuationDate": "June 2021",
+      "founded": 2011,
+      "employees": 700,
+      "website": "https://www.ledger.com/",
+      "founders": [],
+      "wikidata": "Q65770312",
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "matillion",
+      "name": "Matillion",
+      "summary": null,
+      "industry": "Data analytics",
+      "country": "United Kingdom",
+      "countryCode": "GB",
+      "hqCity": null,
+      "lat": 51.29756,
+      "lon": -0.21195,
+      "geoPrecision": "country",
+      "valuationUsdB": 1.5,
+      "valuationDate": "September 2021",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [],
+      "wikidata": null,
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "remote",
+      "name": "Remote",
+      "summary": null,
+      "industry": "Software",
+      "country": "Portugal",
+      "countryCode": "PT",
+      "hqCity": null,
+      "lat": 38.59517,
+      "lon": -8.98479,
+      "geoPrecision": "country",
+      "valuationUsdB": 1.5,
+      "valuationDate": "July 2021",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [
+        "Marcelo Lebre",
+        "Job van der Voort"
+      ],
+      "wikidata": null,
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "starling-bank",
+      "name": "Starling Bank",
+      "summary": "Starling Bank () is a British bank, occasionally referred to as a digital challenger bank or neobank, providing current and business bank accounts in the United Kingdom. Starling Bank is a licensed and regulated bank, founded by former Allied Irish Banks COO, Anne Boden, in January 2014.",
+      "industry": "Financial technology",
+      "country": "United Kingdom",
+      "countryCode": "GB",
+      "hqCity": "London",
+      "lat": 51.51948,
+      "lon": -0.14805,
+      "geoPrecision": "city",
+      "valuationUsdB": 1.5,
+      "valuationDate": "March 2021",
+      "founded": null,
+      "employees": 4158,
+      "website": "https://www.starlingbank.com",
+      "founders": [],
+      "wikidata": "Q19903669",
+      "wikipedia": "https://en.wikipedia.org/wiki/Starling_Bank",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "einride",
+      "name": "Einride",
+      "summary": "Einride AB is a Swedish transport company based in Stockholm, Sweden, specializing in electric and self-driving vehicles. The electric trucks are remotely controlled by drivers, and are notable for their lack of a driver's cab.",
+      "industry": "Technology",
+      "country": "Sweden",
+      "countryCode": "SE",
+      "hqCity": "Stockholm",
+      "lat": 59.3636,
+      "lon": 18.05036,
+      "geoPrecision": "city",
+      "valuationUsdB": 1.44,
+      "valuationDate": "April 2022",
+      "founded": 2016,
+      "employees": null,
+      "website": "http://www.einride.tech",
+      "founders": [],
+      "wikidata": "Q48779445",
+      "wikipedia": "https://en.wikipedia.org/wiki/Einride",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "deliverect",
+      "name": "Deliverect",
+      "summary": null,
+      "industry": "Ordering software for POS",
+      "country": "Belgium",
+      "countryCode": "BE",
+      "hqCity": null,
+      "lat": 50.77474,
+      "lon": 4.1113,
+      "geoPrecision": "country",
+      "valuationUsdB": 1.4,
+      "valuationDate": "January 2022",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [],
+      "wikidata": null,
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "cabify",
+      "name": "Cabify",
+      "summary": "Cabify is a platform to facilitate the transport of people and objects. The company operates in Spain and Latin America (Colombia, Peru, Argentina, Chile and Uruguay).",
+      "industry": "Transportation",
+      "country": "Spain",
+      "countryCode": "ES",
+      "hqCity": "calle de Pradillo",
+      "lat": 40.43017,
+      "lon": -3.67432,
+      "geoPrecision": "city",
+      "valuationUsdB": 1.4,
+      "valuationDate": "January 2018",
+      "founded": 2011,
+      "employees": 1300,
+      "website": "https://cabify.com/",
+      "founders": [],
+      "wikidata": "Q26235033",
+      "wikipedia": "https://en.wikipedia.org/wiki/Cabify",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "epidemic-sound",
+      "name": "Epidemic Sound",
+      "summary": "Epidemic Sound is a royalty-free soundtrack hosting company based in Stockholm, Sweden.\nThe company was established in 2009 by Peer Åström, David Stenmarck, Oscar Höglund, Hjalmar Winbladh and Jan Zachrisson.",
+      "industry": "Music",
+      "country": "Sweden",
+      "countryCode": "SE",
+      "hqCity": "Stockholm",
+      "lat": 59.32764,
+      "lon": 18.08243,
+      "geoPrecision": "city",
+      "valuationUsdB": 1.4,
+      "valuationDate": "March 2021",
+      "founded": 2009,
+      "employees": 439,
+      "website": "http://epidemicsound.com",
+      "founders": [
+        "Peer Åström",
+        "David Stenmarck",
+        "Oscar Höglund",
+        "Jan Zachrisson"
+      ],
+      "wikidata": "Q10486188",
+      "wikipedia": "https://en.wikipedia.org/wiki/Epidemic_Sound",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "iad",
+      "name": "IAD",
+      "summary": null,
+      "industry": "Real estate",
+      "country": "France",
+      "countryCode": "FR",
+      "hqCity": null,
+      "lat": 48.86,
+      "lon": 2.35,
+      "geoPrecision": "country",
+      "valuationUsdB": 1.4,
+      "valuationDate": "Oct 2021",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [],
+      "wikidata": null,
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "feedzai",
+      "name": "Feedzai",
+      "summary": "Feedzai is a data science company that develops real-time machine learning tools to identify fraudulent payment transactions and minimize risk in the financial services, retail, and e-commerce industries. The company has been classified as a unicorn startup since March 2021, after a Series D funding round pushed its value above $1 billion.",
+      "industry": "Artificial intelligence",
+      "country": "Portugal",
+      "countryCode": "PT",
+      "hqCity": "Coimbra",
+      "lat": 40.21749,
+      "lon": -8.4282,
+      "geoPrecision": "city",
+      "valuationUsdB": 1.3,
+      "valuationDate": "March 2021",
+      "founded": 2008,
+      "employees": null,
+      "website": "https://www.feedzai.com",
+      "founders": [
+        "Nuno Sebastião"
+      ],
+      "wikidata": "Q111920377",
+      "wikipedia": "https://en.wikipedia.org/wiki/Feedzai",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "marshmallow",
+      "name": "Marshmallow",
+      "summary": "Marshmallow (officially Marshmallow Technology Ltd.) is a British insurance company founded in 2017 by twins Alexander and Oliver Kent-Braham, and software engineer David Goate.",
+      "industry": "Insurance",
+      "country": "United Kingdom",
+      "countryCode": "GB",
+      "hqCity": null,
+      "lat": 51.59098,
+      "lon": -0.07819,
+      "geoPrecision": "country",
+      "valuationUsdB": 1.25,
+      "valuationDate": "September 2021",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [],
+      "wikidata": "Q131919745",
+      "wikipedia": "https://en.wikipedia.org/wiki/Marshmallow_(company)",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "insider",
+      "name": "Insider",
+      "summary": null,
+      "industry": "AI-powered SaaS",
+      "country": "Turkey",
+      "countryCode": "TR",
+      "hqCity": null,
+      "lat": 40.72029,
+      "lon": 29.03644,
+      "geoPrecision": "country",
+      "valuationUsdB": 1.22,
+      "valuationDate": "March 2022",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [
+        "Hande Çilingir"
+      ],
+      "wikidata": null,
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "copado",
+      "name": "Copado",
+      "summary": null,
+      "industry": "Software",
+      "country": "Spain",
+      "countryCode": "ES",
+      "hqCity": null,
+      "lat": 40.58381,
+      "lon": -3.71932,
+      "geoPrecision": "country",
+      "valuationUsdB": 1.2,
+      "valuationDate": "September 2021",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [],
+      "wikidata": null,
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "dental-monitoring",
+      "name": "Dental Monitoring",
+      "summary": null,
+      "industry": "Healthcare",
+      "country": "France",
+      "countryCode": "FR",
+      "hqCity": "Paris",
+      "lat": 48.84519,
+      "lon": 2.33568,
+      "geoPrecision": "city",
+      "valuationUsdB": 1.2,
+      "valuationDate": "October 2021",
+      "founded": 2016,
+      "employees": null,
+      "website": null,
+      "founders": [],
+      "wikidata": "Q131809548",
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "deutsche-health",
+      "name": "Deutsche Health",
+      "summary": null,
+      "industry": "Biotech/Medical",
+      "country": "Germany",
+      "countryCode": "DE",
+      "hqCity": null,
+      "lat": 52.47606,
+      "lon": 13.4355,
+      "geoPrecision": "country",
+      "valuationUsdB": 1.2,
+      "valuationDate": "August 2020",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [],
+      "wikidata": null,
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "forto",
+      "name": "Forto",
+      "summary": "Forto (Arabic: فورتو) (Tigrinya: ፎርቶ ሳዋ)is a town in Eritrea.  It is located in the Gash-Barka region and is the capital of Forto District.",
+      "industry": "Software",
+      "country": "Germany",
+      "countryCode": "DE",
+      "hqCity": null,
+      "lat": 52.51639,
+      "lon": 13.39579,
+      "geoPrecision": "country",
+      "valuationUsdB": 1.2,
+      "valuationDate": "June 2021",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [],
+      "wikidata": "Q5472696",
+      "wikipedia": "https://en.wikipedia.org/wiki/Forto",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "kyriba",
+      "name": "Kyriba",
+      "summary": null,
+      "industry": "Cloud software",
+      "country": "France",
+      "countryCode": "FR",
+      "hqCity": null,
+      "lat": 48.83864,
+      "lon": 2.53312,
+      "geoPrecision": "country",
+      "valuationUsdB": 1.2,
+      "valuationDate": "October 2021",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [],
+      "wikidata": null,
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "rohlik",
+      "name": "Rohlik",
+      "summary": null,
+      "industry": "Retail",
+      "country": "Czech Republic",
+      "countryCode": "CZ",
+      "hqCity": null,
+      "lat": 50.09464,
+      "lon": 14.24061,
+      "geoPrecision": "country",
+      "valuationUsdB": 1.2,
+      "valuationDate": "June 2021",
+      "founded": 2014,
+      "employees": null,
+      "website": "https://www.rohlik.cz/",
+      "founders": [],
+      "wikidata": "Q28734634",
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "workhuman",
+      "name": "Workhuman",
+      "summary": "Workhuman is an American-Irish multinational company co-headquartered in Dublin and Framingham, Massachusetts, providing cloud-based (software as a service), human capital management (HCM) software solutions.  Its social recognition solutions are designed for employees to recognize and reward each other.",
+      "industry": "Software",
+      "country": "Ireland",
+      "countryCode": "IE",
+      "hqCity": "Dublin",
+      "lat": 53.35212,
+      "lon": -6.28908,
+      "geoPrecision": "city",
+      "valuationUsdB": 1.2,
+      "valuationDate": "June 2020",
+      "founded": 1999,
+      "employees": null,
+      "website": "http://www.globoforce.com//",
+      "founders": [],
+      "wikidata": "Q17144511",
+      "wikipedia": "https://en.wikipedia.org/wiki/Workhuman",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "nexthink",
+      "name": "Nexthink",
+      "summary": "Nexthink is a Swiss software company specializing in digital employee experience (DEX) management. Founded in 2004, the company provides IT teams with real-time analytics, automation, and employee feedback tools to monitor and enhance the digital workplace experience.",
+      "industry": "Technology",
+      "country": "Switzerland",
+      "countryCode": "CH",
+      "hqCity": null,
+      "lat": 47.02716,
+      "lon": 7.54371,
+      "geoPrecision": "country",
+      "valuationUsdB": 1.1,
+      "valuationDate": "February 2021",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [],
+      "wikidata": "Q134444379",
+      "wikipedia": "https://en.wikipedia.org/wiki/Nexthink",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "younited",
+      "name": "YouniteD",
+      "summary": null,
+      "industry": "Financial services",
+      "country": "France",
+      "countryCode": "FR",
+      "hqCity": "Paris",
+      "lat": 48.83231,
+      "lon": 2.37626,
+      "geoPrecision": "city",
+      "valuationUsdB": 1.1,
+      "valuationDate": "December 2022",
+      "founded": 2011,
+      "employees": null,
+      "website": "https://younited.com/en/investor-relations/",
+      "founders": [
+        "Charles Égly",
+        "Geoffroy Guigou"
+      ],
+      "wikidata": "Q3409356",
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "zego",
+      "name": "Zego",
+      "summary": "The ZEGO (\"Zest to go\") is a rackmount server platform built by Sony, targeted for the video post-production and broadcast markets. The platform is based on Sony's PlayStation 3 as it features both the Cell Processor as well as the RSX 'Reality Synthesizer'.",
+      "industry": "Insurance",
+      "country": "United Kingdom",
+      "countryCode": "GB",
+      "hqCity": null,
+      "lat": 51.51008,
+      "lon": -0.13021,
+      "geoPrecision": "country",
+      "valuationUsdB": 1.1,
+      "valuationDate": "March 2021",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [],
+      "wikidata": "Q8068507",
+      "wikipedia": "https://en.wikipedia.org/wiki/Zego",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "staffbase",
+      "name": "Staffbase",
+      "summary": null,
+      "industry": "Software as a service",
+      "country": "Germany",
+      "countryCode": "DE",
+      "hqCity": null,
+      "lat": 52.56885,
+      "lon": 13.09309,
+      "geoPrecision": "country",
+      "valuationUsdB": 1.1,
+      "valuationDate": "March 2022",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [
+        "Frank Wolf",
+        "Lutz Gerlach",
+        "Martin Böhringer"
+      ],
+      "wikidata": null,
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "aikido-security",
+      "name": "Aikido Security",
+      "summary": "Aikido Security BV is a cybersecurity company based in Ghent, Belgium and founded in 2022. The company develops application security software.",
+      "industry": "Cybersecurity",
+      "country": "Belgium",
+      "countryCode": "BE",
+      "hqCity": "Ghent",
+      "lat": 51.04856,
+      "lon": 3.7199,
+      "geoPrecision": "city",
+      "valuationUsdB": 1,
+      "valuationDate": "January 2026",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [
+        "Willem Delbare"
+      ],
+      "wikidata": "Q139587498",
+      "wikipedia": "https://en.wikipedia.org/wiki/Aikido_Security",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "gymshark",
+      "name": "Gymshark",
+      "summary": "Gymshark Ltd is a British multinational athletic apparel retailer with head office in Solihull, England. Founded in June 2012 by Ben Francis and Lewis Morgan, the company was initially operating from a garage, using basic equipment such as a sewing machine and screen printer to produce garments.",
+      "industry": "Sportswear",
+      "country": "United Kingdom",
+      "countryCode": "GB",
+      "hqCity": "Solihull",
+      "lat": 52.41254,
+      "lon": -1.74938,
+      "geoPrecision": "city",
+      "valuationUsdB": 1,
+      "valuationDate": "August 2020",
+      "founded": 2012,
+      "employees": null,
+      "website": "https://www.gymshark.com/",
+      "founders": [
+        "Ben Francis",
+        "Lewis Morgan"
+      ],
+      "wikidata": "Q56246099",
+      "wikipedia": "https://en.wikipedia.org/wiki/Gymshark",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "aircall",
+      "name": "Aircall",
+      "summary": null,
+      "industry": "Cloud",
+      "country": "France",
+      "countryCode": "FR",
+      "hqCity": null,
+      "lat": 48.81337,
+      "lon": 2.37879,
+      "geoPrecision": "country",
+      "valuationUsdB": 1,
+      "valuationDate": "October 2021",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [],
+      "wikidata": null,
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "gelato",
+      "name": "Gelato",
+      "summary": "Gelato (Italian: [dʒeˈlaːto]; lit. 'frozen') refers to a specific type of ice cream of Italian origin. In Italian, gelato is the common word for all types of ice cream.",
+      "industry": "Other",
+      "country": "Norway",
+      "countryCode": "NO",
+      "hqCity": null,
+      "lat": 59.83078,
+      "lon": 10.90437,
+      "geoPrecision": "country",
+      "valuationUsdB": 1,
+      "valuationDate": "August 2021",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [],
+      "wikidata": "Q1362405",
+      "wikipedia": "https://en.wikipedia.org/wiki/Gelato",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "getyourguide",
+      "name": "GetYourGuide",
+      "summary": "GetYourGuide is a German online marketplace for tour guides, excursions, travel-related activities, and tickets to tourist attractions. It offers more than 150,000 'experiences' from more than 20,000 supply partners worldwide, some of which use the GetYourGuide branding.",
+      "industry": "Travel",
+      "country": "Germany",
+      "countryCode": "DE",
+      "hqCity": "Berlin",
+      "lat": 52.51582,
+      "lon": 13.37903,
+      "geoPrecision": "city",
+      "valuationUsdB": 1,
+      "valuationDate": "May 2019",
+      "founded": 2009,
+      "employees": 1000,
+      "website": "https://www.getyourguide.com/",
+      "founders": [],
+      "wikidata": "Q16839994",
+      "wikipedia": "https://en.wikipedia.org/wiki/GetYourGuide",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "gousto",
+      "name": "Gousto",
+      "summary": "Gousto, a trading name of SCA Investments Limited, is a British meal kit retailer, headquartered in Shepherd's Bush, London, founded by Timo Boldt and James Carter. Gousto supplies subscribers with recipe kit boxes which include ready-measured, fresh ingredients and easily followed recipes.",
+      "industry": "Meal kit",
+      "country": "United Kingdom",
+      "countryCode": "GB",
+      "hqCity": "Shepherd's Bush",
+      "lat": 51.52306,
+      "lon": -0.21428,
+      "geoPrecision": "city",
+      "valuationUsdB": 1,
+      "valuationDate": "November 2020",
+      "founded": 2012,
+      "employees": null,
+      "website": "https://www.gousto.co.uk/",
+      "founders": [],
+      "wikidata": "Q5588477",
+      "wikipedia": "https://en.wikipedia.org/wiki/Gousto",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "grover",
+      "name": "Grover",
+      "summary": "Grover is a Muppet character on the PBS/Netflix children's television show Sesame Street. Self-described as small, cute, and lovable, he is a blue monster who rarely uses contractions when he speaks or sings.",
+      "industry": "E-commerce",
+      "country": "Germany",
+      "countryCode": "DE",
+      "hqCity": null,
+      "lat": 52.34917,
+      "lon": 13.43561,
+      "geoPrecision": "country",
+      "valuationUsdB": 1,
+      "valuationDate": "April 2022",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [
+        "Michael Cassau"
+      ],
+      "wikidata": "Q2914465",
+      "wikipedia": "https://en.wikipedia.org/wiki/Grover",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "flo-health",
+      "name": "Flo Health",
+      "summary": "Flo is a period-tracking app that provides menstrual cycle, ovulation and pregnancy tracking as well as perimenopause symptom tracking that was developed by Flo Health, Inc. It has over 380 million downloads worldwide and over 70 million monthly active users as of November 2024.",
+      "industry": "Health Technology",
+      "country": "Lithuania",
+      "countryCode": "LT",
+      "hqCity": null,
+      "lat": 54.62978,
+      "lon": 25.11428,
+      "geoPrecision": "country",
+      "valuationUsdB": 1,
+      "valuationDate": "July 2024",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [
+        "Dmitry Gurski",
+        "Yuri Gurski"
+      ],
+      "wikidata": "Q60761955",
+      "wikipedia": "https://en.wikipedia.org/wiki/Flo_(app)",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "improbable",
+      "name": "Improbable",
+      "summary": "Improbable Worlds Limited, commonly known as Improbable, is a British technology company headquartered in London, England. It makes metaverse infrastructure and applications, as well as simulation software for video games and corporate use.",
+      "industry": "Cloud computing",
+      "country": "United Kingdom",
+      "countryCode": "GB",
+      "hqCity": "London",
+      "lat": 51.51338,
+      "lon": -0.10617,
+      "geoPrecision": "city",
+      "valuationUsdB": 1,
+      "valuationDate": "May 2017",
+      "founded": 2012,
+      "employees": 3,
+      "website": "https://www.improbable.io/",
+      "founders": [],
+      "wikidata": "Q50079115",
+      "wikipedia": "https://en.wikipedia.org/wiki/Improbable_(company)",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "infobip",
+      "name": "Infobip",
+      "summary": "Infobip is a Croatian IT and telecommunications company founded in 2006.",
+      "industry": "Cloud communications",
+      "country": "Croatia",
+      "countryCode": "HR",
+      "hqCity": "London",
+      "lat": 51.55357,
+      "lon": -0.11398,
+      "geoPrecision": "address",
+      "valuationUsdB": 1,
+      "valuationDate": "July 2020",
+      "founded": 2006,
+      "employees": null,
+      "website": "https://www.infobip.com",
+      "founders": [
+        "Silvio Kutić",
+        "Izabel Jelenić",
+        "Roberto Kutić"
+      ],
+      "wikidata": "Q17142365",
+      "wikipedia": "https://en.wikipedia.org/wiki/Infobip",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "ivalua",
+      "name": "Ivalua",
+      "summary": null,
+      "industry": "Other",
+      "country": "France",
+      "countryCode": "FR",
+      "hqCity": "Massy",
+      "lat": 48.74794,
+      "lon": 2.26552,
+      "geoPrecision": "city",
+      "valuationUsdB": 1,
+      "valuationDate": "May 2020",
+      "founded": 2000,
+      "employees": 1105,
+      "website": "https://www.ivalua.com/",
+      "founders": [],
+      "wikidata": "Q64540901",
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "letsgetchecked",
+      "name": "LetsGetChecked",
+      "summary": null,
+      "industry": "Healthcare",
+      "country": "Ireland",
+      "countryCode": "IE",
+      "hqCity": null,
+      "lat": 53.29767,
+      "lon": -6.39167,
+      "geoPrecision": "country",
+      "valuationUsdB": 1,
+      "valuationDate": "June 2021",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [],
+      "wikidata": null,
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "lydia",
+      "name": "Lydia",
+      "summary": "Lydia (Ancient Greek: Λυδία, romanized: Ludía; Latin: Lȳdia) was a powerful Iron Age civilization prominent in western Anatolia in the 8th to 6th centuries BCE. Its capital and only city was Sardis. They are known in part for the world's first coinage, and rapid expansion based on their immense wealth in gold.",
+      "industry": "Finance",
+      "country": "France",
+      "countryCode": "FR",
+      "hqCity": null,
+      "lat": 48.86005,
+      "lon": 2.34398,
+      "geoPrecision": "country",
+      "valuationUsdB": 1,
+      "valuationDate": "August 2022",
+      "founded": 1200,
+      "employees": null,
+      "website": null,
+      "founders": [],
+      "wikidata": "Q620765",
+      "wikipedia": "https://en.wikipedia.org/wiki/Lydia",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "lmax-group",
+      "name": "LMAX Group",
+      "summary": "LMAX Group is a financial betting company based in London, UK.",
+      "industry": "Financial technology",
+      "country": "United Kingdom",
+      "countryCode": "GB",
+      "hqCity": "London",
+      "lat": 51.47594,
+      "lon": -0.10905,
+      "geoPrecision": "city",
+      "valuationUsdB": 1,
+      "valuationDate": "July 2021",
+      "founded": 2010,
+      "employees": null,
+      "website": "http://www.lmax.com/",
+      "founders": [],
+      "wikidata": "Q16257801",
+      "wikipedia": "https://en.wikipedia.org/wiki/LMAX_Group",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "lunar",
+      "name": "Lunar",
+      "summary": null,
+      "industry": "Financial technology",
+      "country": "Denmark",
+      "countryCode": "DK",
+      "hqCity": null,
+      "lat": 55.67462,
+      "lon": 12.57268,
+      "geoPrecision": "country",
+      "valuationUsdB": 1,
+      "valuationDate": "July 2021",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [],
+      "wikidata": null,
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "meero",
+      "name": "Meero",
+      "summary": "Dedra Meero is a fictional character in the Star Wars franchise portrayed by Denise Gough. The character was first introduced as the main antagonist in the television series Andor (2022-2025), the prequel to the feature film Rogue One (2016).",
+      "industry": "Internet",
+      "country": "France",
+      "countryCode": "FR",
+      "hqCity": null,
+      "lat": 48.85931,
+      "lon": 2.34399,
+      "geoPrecision": "country",
+      "valuationUsdB": 1,
+      "valuationDate": "June 2019",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [],
+      "wikidata": "Q141273338",
+      "wikipedia": "https://en.wikipedia.org/wiki/Meero",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "mindmaze",
+      "name": "MindMaze",
+      "summary": null,
+      "industry": "Other",
+      "country": "Switzerland",
+      "countryCode": "CH",
+      "hqCity": "Switzerland",
+      "lat": 46.79091,
+      "lon": 8.20515,
+      "geoPrecision": "city",
+      "valuationUsdB": 1,
+      "valuationDate": "February 2016",
+      "founded": 2012,
+      "employees": null,
+      "website": "https://mindmaze.com",
+      "founders": [],
+      "wikidata": "Q123364869",
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "ocsial",
+      "name": "OCSiAl",
+      "summary": "OCSiAl is a Luxembourgish nanotechnology company based in Leudelange. It specializes in the production of graphene nanotubes, also known as single-walled carbon nanotubes (SWCNTs), and graphene nanotube-based products, and is considered the largest producer in the world.",
+      "industry": "Nanotechnology",
+      "country": "Luxembourg",
+      "countryCode": "LU",
+      "hqCity": "Luxembourg",
+      "lat": 49.79056,
+      "lon": 6.12316,
+      "geoPrecision": "city",
+      "valuationUsdB": 1,
+      "valuationDate": "March 2019",
+      "founded": 2009,
+      "employees": null,
+      "website": "http://ocsial.com",
+      "founders": [],
+      "wikidata": "Q25245184",
+      "wikipedia": "https://en.wikipedia.org/wiki/OCSiAl",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "sennder",
+      "name": "Sennder",
+      "summary": null,
+      "industry": "Logistics",
+      "country": "Germany",
+      "countryCode": "DE",
+      "hqCity": null,
+      "lat": 52.80603,
+      "lon": 13.31992,
+      "geoPrecision": "country",
+      "valuationUsdB": 1,
+      "valuationDate": "January 2021",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [],
+      "wikidata": null,
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "shift-technology",
+      "name": "Shift Technology",
+      "summary": null,
+      "industry": "Artificial intelligence",
+      "country": "France",
+      "countryCode": "FR",
+      "hqCity": "Paris",
+      "lat": 48.86211,
+      "lon": 2.37072,
+      "geoPrecision": "city",
+      "valuationUsdB": 1,
+      "valuationDate": "May 2021",
+      "founded": 2014,
+      "employees": null,
+      "website": "https://en.shift-technology.com/",
+      "founders": [],
+      "wikidata": "Q68414326",
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "spendesk",
+      "name": "Spendesk",
+      "summary": null,
+      "industry": "Financial software",
+      "country": "France",
+      "countryCode": "FR",
+      "hqCity": "Paris",
+      "lat": 48.86048,
+      "lon": 2.3727,
+      "geoPrecision": "city",
+      "valuationUsdB": 1,
+      "valuationDate": "August 2022",
+      "founded": 2016,
+      "employees": null,
+      "website": "https://www.spendesk.com",
+      "founders": [],
+      "wikidata": "Q111211716",
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "swile",
+      "name": "Swile",
+      "summary": null,
+      "industry": "Financial services",
+      "country": "France",
+      "countryCode": "FR",
+      "hqCity": "Montpellier",
+      "lat": 43.61162,
+      "lon": 3.87697,
+      "geoPrecision": "city",
+      "valuationUsdB": 1,
+      "valuationDate": "October 2021",
+      "founded": 2016,
+      "employees": null,
+      "website": "https://www.swile.co/",
+      "founders": [],
+      "wikidata": "Q97368566",
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "synthesia",
+      "name": "Synthesia",
+      "summary": "Synthesia Limited is a British multinational artificial intelligence company based in London, United Kingdom. It is a synthetic media-generation software developer and creator of AI-generated video content, including audio-visual agents and cloned avatars.",
+      "industry": "Artificial intelligence",
+      "country": "United Kingdom",
+      "countryCode": "GB",
+      "hqCity": "London",
+      "lat": 51.50953,
+      "lon": -0.09972,
+      "geoPrecision": "city",
+      "valuationUsdB": 1,
+      "valuationDate": "June 2023",
+      "founded": 2017,
+      "employees": null,
+      "website": "https://www.synthesia.io",
+      "founders": [
+        "Lourdes Agapito",
+        "Matthias Niessner",
+        "Victor Riparbelli",
+        "Steffen Tjerrild"
+      ],
+      "wikidata": "Q117322900",
+      "wikipedia": "https://en.wikipedia.org/wiki/Synthesia_(company)",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "taxfix",
+      "name": "Taxfix",
+      "summary": null,
+      "industry": "Fintech / Tax software",
+      "country": "Germany",
+      "countryCode": "DE",
+      "hqCity": "Berlin",
+      "lat": 52.52797,
+      "lon": 13.40367,
+      "geoPrecision": "city",
+      "valuationUsdB": 1,
+      "valuationDate": "April 2022",
+      "founded": null,
+      "employees": null,
+      "website": "https://taxfix.de/ueber-uns/",
+      "founders": [
+        "Mathis Büchi",
+        "Lino Teuteberg"
+      ],
+      "wikidata": "Q139893039",
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "tractable",
+      "name": "Tractable",
+      "summary": "Tractable is a technology company specializing in the development of Artificial Intelligence (AI) to assess damage to property and vehicles. The AI allows users to appraise damage digitally.",
+      "industry": "Artificial intelligence",
+      "country": "United Kingdom",
+      "countryCode": "GB",
+      "hqCity": null,
+      "lat": 51.3392,
+      "lon": 0.01413,
+      "geoPrecision": "country",
+      "valuationUsdB": 1,
+      "valuationDate": "June 2021",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [],
+      "wikidata": "Q109284447",
+      "wikipedia": "https://en.wikipedia.org/wiki/Tractable_(company)",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "truelayer",
+      "name": "TrueLayer",
+      "summary": null,
+      "industry": "Financial technology",
+      "country": "United Kingdom",
+      "countryCode": "GB",
+      "hqCity": null,
+      "lat": 51.28515,
+      "lon": 0.02236,
+      "geoPrecision": "country",
+      "valuationUsdB": 1,
+      "valuationDate": "September 2021",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [],
+      "wikidata": null,
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "trustly",
+      "name": "Trustly",
+      "summary": "Trustly AB (publ), known as Trustly, is a Swedish fintech company founded in 2008 that specializes in open banking payment solutions. Trustly enables customers to conduct transactions directly from their bank accounts, offering an alternative to traditional card-based payment systems.",
+      "industry": "Financial technology",
+      "country": "Sweden",
+      "countryCode": "SE",
+      "hqCity": "Stockholm",
+      "lat": 59.32427,
+      "lon": 18.06613,
+      "geoPrecision": "city",
+      "valuationUsdB": 1,
+      "valuationDate": "June 2020",
+      "founded": 2008,
+      "employees": null,
+      "website": "https://www.trustly.com",
+      "founders": [],
+      "wikidata": "Q18449475",
+      "wikipedia": "https://en.wikipedia.org/wiki/Trustly",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "volocopter",
+      "name": "volocopter",
+      "summary": "Volocopter Technologies GmbH (formerly called E-Volo GmbH then Volocopter GmbH) is a German aircraft manufacturer based in Bruchsal (near Karlsruhe) and founded by Alexander Zosel and Stephan Wolf. The company specializes in the design of electric multirotor helicopters in the form of personal air vehicles, designed for air taxi use.",
+      "industry": "Transportation",
+      "country": "Germany",
+      "countryCode": "DE",
+      "hqCity": "Bruchsal",
+      "lat": 49.13166,
+      "lon": 8.58673,
+      "geoPrecision": "city",
+      "valuationUsdB": 1,
+      "valuationDate": "March 2021",
+      "founded": 2011,
+      "employees": null,
+      "website": "https://www.volocopter.com",
+      "founders": [],
+      "wikidata": "Q5321557",
+      "wikipedia": "https://en.wikipedia.org/wiki/Volocopter",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "ecovadis",
+      "name": "Ecovadis",
+      "summary": null,
+      "industry": "Environmental, social, and corporate governance",
+      "country": "France",
+      "countryCode": "FR",
+      "hqCity": "Paris",
+      "lat": 48.86276,
+      "lon": 2.34576,
+      "geoPrecision": "city",
+      "valuationUsdB": 1,
+      "valuationDate": "August 2022",
+      "founded": 2007,
+      "employees": null,
+      "website": "https://ecovadis.com/",
+      "founders": [],
+      "wikidata": "Q112112465",
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "scandit",
+      "name": "Scandit",
+      "summary": "Scandit AG, commonly referred to as Scandit, is a Swiss technology company that provides smart data capture software. Their technology allows any smart device equipped with a camera to scan barcodes, IDs and text and to perform additional functions using augmented reality and advanced analytics.",
+      "industry": "Software",
+      "country": "Switzerland",
+      "countryCode": "CH",
+      "hqCity": null,
+      "lat": 47.10696,
+      "lon": 7.20451,
+      "geoPrecision": "country",
+      "valuationUsdB": 1,
+      "valuationDate": "February 2022",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [
+        "Samuel Mueller",
+        "Christian Floerkemeier",
+        "Christof Roduner"
+      ],
+      "wikidata": "Q114352710",
+      "wikipedia": "https://en.wikipedia.org/wiki/Scandit",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "payhawk",
+      "name": "Payhawk",
+      "summary": null,
+      "industry": "Financial technology",
+      "country": "Bulgaria",
+      "countryCode": "BG",
+      "hqCity": null,
+      "lat": 42.71724,
+      "lon": 23.25058,
+      "geoPrecision": "country",
+      "valuationUsdB": 1,
+      "valuationDate": "March 2022",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [],
+      "wikidata": null,
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "voi",
+      "name": "Voi",
+      "summary": "Voi is the largest town in Taita-Taveta County, Kenya, in the former Coast Province. It is located at the western edge of Taru Desert, south and west of Tsavo East National Park, with the Sagala Hills to the south.",
+      "industry": "Other",
+      "country": "Sweden",
+      "countryCode": "SE",
+      "hqCity": null,
+      "lat": 59.33,
+      "lon": 18.07,
+      "geoPrecision": "country",
+      "valuationUsdB": 1,
+      "valuationDate": "April 2022",
+      "founded": 1932,
+      "employees": null,
+      "website": null,
+      "founders": [],
+      "wikidata": "Q1552910",
+      "wikipedia": "https://en.wikipedia.org/wiki/Voi",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "epassi",
+      "name": "Epassi",
+      "summary": null,
+      "industry": "Employee benefits platform",
+      "country": "Finland",
+      "countryCode": "FI",
+      "hqCity": "Helsinki",
+      "lat": 60.1702,
+      "lon": 24.91812,
+      "geoPrecision": "city",
+      "valuationUsdB": 1,
+      "valuationDate": "December 2023",
+      "founded": 2007,
+      "employees": 134,
+      "website": "https://www.epassi.com/",
+      "founders": [
+        "Risto Virkkala"
+      ],
+      "wikidata": "Q120967873",
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "hmd-global",
+      "name": "HMD Global",
+      "summary": "HMD Global Oy (Human Mobile Devices) is a Finnish independent mobile phone manufacturer. The company is made up of the mobile phone business that the Nokia Corporation sold to Microsoft in 2014, then bought back in 2016 by former executives who formed HMD Global.",
+      "industry": "Mobile Devices",
+      "country": "Finland",
+      "countryCode": "FI",
+      "hqCity": "Espoo",
+      "lat": 60.20559,
+      "lon": 24.65538,
+      "geoPrecision": "city",
+      "valuationUsdB": 1,
+      "valuationDate": "August 2020",
+      "founded": 2015,
+      "employees": null,
+      "website": "https://www.hmd.com",
+      "founders": [
+        "Jean-Francois Baril"
+      ],
+      "wikidata": "Q24090301",
+      "wikipedia": "https://en.wikipedia.org/wiki/HMD_Global",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "iqm",
+      "name": "IQM",
+      "summary": null,
+      "industry": "Quantum Computing",
+      "country": "Finland",
+      "countryCode": "FI",
+      "hqCity": "Espoo",
+      "lat": 60.20556,
+      "lon": 24.65556,
+      "geoPrecision": "city",
+      "valuationUsdB": 1,
+      "valuationDate": "July 2022",
+      "founded": 2018,
+      "employees": null,
+      "website": "https://iqm.tech",
+      "founders": [
+        "Jan Goetz",
+        "Mikko Möttönen",
+        "Kuan Yen Tan",
+        "Juha Vartiainen"
+      ],
+      "wikidata": "Q78055037",
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "hostaway",
+      "name": "Hostaway",
+      "summary": null,
+      "industry": "Vacation rental software platform",
+      "country": "Finland",
+      "countryCode": "FI",
+      "hqCity": null,
+      "lat": 60.44823,
+      "lon": 25.11896,
+      "geoPrecision": "country",
+      "valuationUsdB": 1,
+      "valuationDate": "December 2024",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [
+        "Marcus Räder",
+        "Saber Kordestanchi",
+        "Mikko Nurminen"
+      ],
+      "wikidata": null,
+      "wikipedia": null,
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    },
+    {
+      "id": "papara",
+      "name": "Papara",
+      "summary": "Paparā is a commune of French Polynesia, an overseas territory of France in the Pacific Ocean. Paparā is located on the island of Tahiti, in the administrative subdivision of the Windward Islands, themselves part of the Society Islands.",
+      "industry": "Fintech",
+      "country": "Turkey",
+      "countryCode": "TR",
+      "hqCity": null,
+      "lat": 40.99783,
+      "lon": 29.17384,
+      "geoPrecision": "country",
+      "valuationUsdB": 1,
+      "valuationDate": "July 2023",
+      "founded": null,
+      "employees": null,
+      "website": null,
+      "founders": [
+        "Ahmed Faruk Karslı"
+      ],
+      "wikidata": "Q1970268",
+      "wikipedia": "https://en.wikipedia.org/wiki/Papara",
+      "sources": [
+        {
+          "name": "Wikipedia — List of unicorn startup companies",
+          "url": "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies?oldid=1389567116"
+        }
+      ],
+      "signals": [],
+      "memos": [],
+      "investors": []
+    }
+  ]
+}
