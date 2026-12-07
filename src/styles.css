@@ -301,3 +301,61 @@ body { background: var(--bg-0); color: var(--text); font-size: 13px; overflow: h
 .gate-miss { margin-top: 10px; font-size: 12px; }
 .gate-submit { margin-top: 14px; }
 .fund-gate-card .gate-skip { float: none; display: flex; margin: 10px auto 0; }
+
+/* ── v0.5 admin sections + memos ──────────────────────────── */
+.admin-side { width: 230px; }
+.admin-side > .spacer { flex: 1; }
+.admin-kicker { font-size: 10px; letter-spacing: .14em; color: #738091; padding: 14px 14px 8px; }
+.admin-nav { display: flex; align-items: center; gap: 10px; padding: 9px 14px; cursor: pointer; border-left: 2px solid transparent; font-size: 13px; }
+.admin-nav span:nth-child(2) { flex: 1; }
+.admin-nav:hover { background: #252A31; }
+.admin-nav.selected { background: #252A31; border-left-color: #4C90F0; color: #F6F7F9; }
+.admin-changes { margin: 0; padding-left: 16px; font-size: 11px; color: #ABB3BF; max-height: 120px; overflow-y: auto; }
+.admin-section { flex: 1; display: flex; min-width: 0; }
+.admin-list { width: 280px; flex-shrink: 0; border-right: 1px solid #2F343C; display: flex; flex-direction: column; background: #161A1F; }
+.admin-list .panel-header { display: flex; justify-content: space-between; align-items: center; }
+.admin-scroll { flex: 1; overflow-y: auto; }
+.admin-list > .admin-item, .admin-scroll > .admin-item { }
+.admin-item { padding: 8px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; border-left: 2px solid transparent; font-size: 13px; }
+.admin-item b { display: flex; align-items: center; gap: 6px; font-weight: 500; }
+.admin-item span { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.admin-item:hover { background: #252A31; }
+.admin-item.selected { background: #252A31; border-left-color: #4C90F0; }
+.admin-item.is-hidden { opacity: .45; }
+.admin-pad-sm { padding: 6px 10px; }
+.admin-switch { margin: 8px 0 2px; font-size: 12px; }
+.admin-cols.three { grid-template-columns: 1fr 1fr 1fr; }
+.admin-row.nowrap { flex-wrap: nowrap; }
+.edited-dot { color: #FBB360; }
+.admin-hint { margin: -4px 0 12px; }
+.admin-round { display: grid; grid-template-columns: 1.1fr .9fr .9fr .8fr 1.6fr auto; gap: 6px; margin-bottom: 6px; }
+.admin-form.wide { max-width: 1200px; }
+.memo-title-input { flex: 1; }
+.memo-title-input input { font-size: 18px !important; font-weight: 600; }
+.memo-companies { margin-bottom: 6px; }
+.memo-toolbar { display: flex; align-items: center; gap: 4px; margin: 14px 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #738091; }
+.memo-toolbar .spacer { flex: 1; }
+.memo-editor { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-height: 420px; }
+.memo-editor.write, .memo-editor.preview { grid-template-columns: 1fr; }
+.memo-source { width: 100%; min-height: 420px; resize: vertical; font-size: 12.5px !important; line-height: 1.55 !important; }
+.memo-preview { background: #1C2127; padding: 12px 16px; border: 1px solid #2F343C; overflow-y: auto; max-height: 70vh; }
+.memo-body { line-height: 1.6; color: #D3D8DE; font-size: 13.5px; }
+.memo-body h1, .memo-body h2, .memo-body h3 { color: #F6F7F9; margin: 1.1em 0 .4em; line-height: 1.3; }
+.memo-body h1 { font-size: 20px; } .memo-body h2 { font-size: 16px; } .memo-body h3 { font-size: 14px; }
+.memo-body p, .memo-body ul, .memo-body ol { margin: 0 0 .8em; }
+.memo-body a { color: #8ABBFF; }
+.memo-body code { background: #252A31; padding: 1px 4px; font-size: 12px; }
+.memo-body pre { background: #1C2127; padding: 10px; overflow-x: auto; }
+.memo-body blockquote { border-left: 3px solid #404854; margin: 0 0 .8em; padding-left: 10px; color: #ABB3BF; }
+.memo-body table { border-collapse: collapse; margin-bottom: .8em; }
+.memo-body th, .memo-body td { border: 1px solid #2F343C; padding: 4px 8px; }
+.memo-body img { max-width: 100%; }
+.memos-view { display: flex; width: 100%; height: 100%; }
+.memos-list { width: 300px; }
+.memos-reader { flex: 1; overflow-y: auto; }
+.memo-article { max-width: 760px; margin: 0 auto; padding: 24px 28px 60px; }
+.memo-article h1 { font-size: 24px; color: #F6F7F9; margin: 6px 0 10px; }
+.memo-article > .chips { margin-bottom: 18px; }
+.inspector-memos .memo-article { padding: 8px 0 18px; border-bottom: 1px solid #2F343C; }
+.inspector-memos .memo-article h1 { font-size: 16px; }
+.draft-link { color: #FBB360; cursor: pointer; }

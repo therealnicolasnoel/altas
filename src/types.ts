@@ -76,6 +76,7 @@ export interface Startup {
   signals: Signal[];
   memos: Memo[];
   investors: InvestorRef[];
+  manual?: boolean; // has admin edits (overrides.json)
 }
 
 export interface Dataset {

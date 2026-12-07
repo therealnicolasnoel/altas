@@ -12,7 +12,19 @@ A Palantir-style (Blueprint dark theme) map of European startups. Live: https://
 
 Visitors are asked **which VC fund they represent** on arrival and get a view curated for that fund: a brief (thesis note, hand-picked companies with notes, their portfolio found in the data, the latest signals in their focus and the fund in the news), and the map opens with the fund's focus applied as filters, with picks ringed in gold. Each fund has a direct link, `?fund=<id>`, which skips the question.
 
-Curate in **`#/admin`** (link in the status bar): create a view per fund, set its focus (rounds, valuation, countries, signals, keywords), aliases for matching, a thesis note and picks. Drafts are kept in your browser; **Publish to site** commits `public/data/funds.json` through the GitHub API with a fine-grained token (Contents: read & write on this repo), which triggers a redeploy. `funds.json` is public, so curations are readable by anyone who looks for the file.
+## Admin (`#/admin`)
+
+Linked from the status bar. Three sections share one **Publish to site** button, which commits every change in a single commit through the GitHub API (fine-grained token with *Contents: read & write* on this repo, pasted in Publishing settings; stored only in that browser). The push redeploys the site in about 2 minutes. Until then, drafts live in your browser and are previewed live on the map ("Previewing N unpublished admin changes").
+
+| Section | What you do | Stored in |
+| --- | --- | --- |
+| Fund views | Focus, aliases, thesis note, curated list of companies with notes; preview as the fund; copy its share link | `public/data/funds.json` |
+| Companies | Correct any field (description, HQ + geocoding, round, valuation, founders, investors…), add rounds, hide a company, or add one the scrapers missed | `public/data/overrides.json` (applied on top of the scraped data, so re-scrapes never overwrite it) |
+| Memos | Write Markdown with live preview, link companies, optionally limit to specific funds; import or download `.md` | `content/memos/<slug>.md` |
+
+Memos are plain Markdown with a front-matter block (`title`, `date`, `author`, `companies`, `funds`) and can also be written in any editor and pushed; `npm run memos` (run automatically before `dev` and `build`) bundles them into `public/data/memos.json`. Files starting with `_` are ignored.
+
+Everything published is public (repo and site), including notes addressed to a specific fund.
 
 ## Data pipeline
 

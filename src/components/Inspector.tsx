@@ -1,6 +1,8 @@
 import { Button, Callout, NonIdealState, Tab, Tabs, Tag, Icon, Tooltip } from "@blueprintjs/core";
 import type { Round, Signal, Startup } from "../types";
 import SignalCard from "./SignalCard";
+import type { Memo } from "../memos";
+import { MemoArticle } from "./MemosView";
 import { sectorOf } from "../sectors";
 import { roundColor } from "../buckets";
 import { flag, fmtCoord, fmtNum, fmtUsdB } from "../format";
@@ -8,10 +10,15 @@ import { flag, fmtCoord, fmtNum, fmtUsdB } from "../format";
 const roundLine = (r: Round) =>
   [r.stage === "Undisclosed" ? "Round (stage undisclosed)" : r.stage, r.amountText, r.date].filter(Boolean).join(" · ");
 
-export default function Inspector({ startup: s, signals, onOpenSignal, onClose }: {
-  startup: Startup; signals: Signal[]; onOpenSignal: (id: string) => void; onClose: () => void;
+export default function Inspector({ startup: s, signals, memos, onOpenSignal, onClose }: {
+  startup: Startup; signals: Signal[]; memos: Memo[]; onOpenSignal: (id: string) => void; onClose: () => void;
 }) {
   const selfMap = new Map([[s.id, s]]);
+  const memoPanel = memos.length ? (
+    <div className="inspector-body inspector-memos">
+      {memos.map((m) => <MemoArticle key={m.slug} memo={m} startupsById={selfMap} />)}
+    </div>
+  ) : <NonIdealState icon="document" title="No memos yet" description="Memos about this company appear here." />;
   const signalPanel = signals.length ? (
     <div className="linked-signals">
       {signals.map((sig) => <SignalCard key={sig.id} signal={sig} startupsById={selfMap} onOpenSignal={onOpenSignal} compact />)}
@@ -97,7 +104,9 @@ export default function Inspector({ startup: s, signals, onOpenSignal, onClose }
       <div className="panel-header"><span>Provenance</span></div>
       <ul className="sources">
         {s.sources.map((src) => (
-          <li key={src.url}><Icon icon="link" size={12} /> <a href={src.url} target="_blank" rel="noreferrer">{src.name}</a></li>
+          <li key={src.name + src.url}>{src.url
+            ? <><Icon icon="link" size={12} /> <a href={src.url} target="_blank" rel="noreferrer">{src.name}</a></>
+            : <><Icon icon="edit" size={12} /> {src.name}</>}</li>
         ))}
         {s.wikipedia && <li><Icon icon="link" size={12} /> <a href={s.wikipedia} target="_blank" rel="noreferrer">Wikipedia article</a></li>}
         {s.wikidata && <li><Icon icon="link" size={12} /> <a href={`https://www.wikidata.org/wiki/${s.wikidata}`} target="_blank" rel="noreferrer">Wikidata {s.wikidata}</a></li>}
@@ -136,12 +145,13 @@ export default function Inspector({ startup: s, signals, onOpenSignal, onClose }
         <Tag minimal style={{ borderLeft: `3px solid ${roundColor(s)}` }}>{r ? r.stage : "No round data"}</Tag>
         <Tag minimal>{flag(s.countryCode)} {s.country}</Tag>
         {s.valuationUsdB != null && <Tag minimal intent="primary" className="mono">{fmtUsdB(s.valuationUsdB)}</Tag>}
+        {s.manual && <Tooltip content="Some data on this profile was entered or corrected by hand"><Tag minimal intent="success" icon="edit">Curated</Tag></Tooltip>}
         {quality !== "complete" && <Tag minimal intent="warning">{quality === "sparse" ? "Sparse" : "Incomplete"}</Tag>}
       </div>
       <Tabs id="inspector-tabs" className="inspector-tabs" renderActiveTabPanelOnly>
         <Tab id="overview" title="Overview" panel={overview} />
         <Tab id="signals" title={<>Signals <Tag minimal round>{signals.length}</Tag></>} panel={signalPanel} />
-        <Tab id="memos" title={<>Memos <Tag minimal round>{s.memos.length}</Tag></>} panel={empty("document", "memos")} />
+        <Tab id="memos" title={<>Memos <Tag minimal round>{memos.length}</Tag></>} panel={memoPanel} />
         <Tab id="investors" title={<>Investors <Tag minimal round>{s.investors.length}</Tag></>} panel={investors} />
       </Tabs>
     </aside>

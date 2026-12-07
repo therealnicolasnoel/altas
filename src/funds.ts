@@ -64,39 +64,3 @@ export function fundNews(f: FundView, signals: Signal[]) {
   const re = new RegExp(`\\b(${names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})\\b`, "i");
   return signals.filter((s) => s.category === "news" && (re.test(s.fund ?? "") || re.test(s.title)));
 }
-
-// ── Admin drafts + publishing ───────────────────────────────────
-const DRAFT_KEY = "atlas.admin.drafts";
-const GH_KEY = "atlas.admin.github";
-export const loadDrafts = (): FundView[] | null => { try { return JSON.parse(localStorage.getItem(DRAFT_KEY) ?? "null"); } catch { return null; } };
-export const saveDrafts = (f: FundView[] | null) => (f ? localStorage.setItem(DRAFT_KEY, JSON.stringify(f)) : localStorage.removeItem(DRAFT_KEY));
-
-export interface GitHubTarget { repo: string; branch: string; token: string; }
-export function loadGitHub(): GitHubTarget {
-  const saved = (() => { try { return JSON.parse(localStorage.getItem(GH_KEY) ?? "{}"); } catch { return {}; } })();
-  // Default from the Pages URL: <owner>.github.io/<repo>/
-  const owner = location.hostname.endsWith(".github.io") ? location.hostname.split(".")[0] : "";
-  const repo = import.meta.env.BASE_URL.replace(/\//g, "");
-  return { repo: owner && repo ? `${owner}/${repo}` : "", branch: "main", token: "", ...saved };
-}
-export const saveGitHub = (t: GitHubTarget) => localStorage.setItem(GH_KEY, JSON.stringify(t));
-
-export const FUNDS_PATH = "public/data/funds.json";
-const b64 = (s: string) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
-
-/** Commit funds.json to the repo; the push triggers the Pages deploy. */
-export async function publishFunds(file: FundsFile, gh: GitHubTarget) {
-  if (!gh.repo || !gh.token) throw new Error("Set the repository and a GitHub token first.");
-  const url = `https://api.github.com/repos/${gh.repo}/contents/${FUNDS_PATH}`;
-  const headers = { Authorization: `Bearer ${gh.token}`, Accept: "application/vnd.github+json" };
-  const cur = await fetch(`${url}?ref=${encodeURIComponent(gh.branch)}`, { headers, cache: "no-store" });
-  if (!cur.ok && cur.status !== 404) throw new Error(`GitHub ${cur.status}: ${(await cur.json().catch(() => ({}))).message ?? "read failed"}`);
-  const sha = cur.ok ? (await cur.json()).sha : undefined;
-  const res = await fetch(url, {
-    method: "PUT",
-    headers,
-    body: JSON.stringify({ message: `funds: update curated fund views (${file.funds.length})`, content: b64(JSON.stringify(file, null, 2) + "\n"), branch: gh.branch, sha }),
-  });
-  if (!res.ok) throw new Error(`GitHub ${res.status}: ${(await res.json().catch(() => ({}))).message ?? "write failed"}`);
-  return (await res.json()).commit?.html_url as string | undefined;
-}

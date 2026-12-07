@@ -6,6 +6,7 @@ import { roundColor } from "../buckets";
 import { categoryOf } from "../signals";
 import { flag, fmtUsdB } from "../format";
 import SignalCard from "./SignalCard";
+import type { Memo } from "../memos";
 
 interface Props {
   fund: FundView;
@@ -18,6 +19,8 @@ interface Props {
   onOpenStartup: (id: string) => void;
   onOpenSignal: (id: string) => void;
   onShowMap: () => void;
+  memos: Memo[]; // memos visible to this fund
+  onOpenMemos: () => void;
 }
 
 function CompanyRow({ s, note, nSig, onOpen }: { s: Startup; note?: string; nSig: number; onOpen: () => void }) {
@@ -54,6 +57,8 @@ export default function FundBrief(p: Props) {
       .filter((s) => s.category !== "news" && s.startupIds.some((id) => ids.has(id)) && (!cats.length || cats.includes(s.category)))
       .slice(0, 30);
   }, [f, p.inFocus, p.signals]);
+  const pickSet = new Set(f.picks.map((x) => x.startupId));
+  const fundMemos = p.memos.filter((m) => m.funds.includes(f.id) || m.companies.some((id) => pickSet.has(id))).slice(0, 6);
   const nSig = (id: string) => p.signalsByStartup.get(id)?.length ?? 0;
   const focusTags = [
     ...f.focus.rounds, ...f.focus.valuations, ...f.focus.countries,
@@ -87,6 +92,22 @@ export default function FundBrief(p: Props) {
             {picks.length ? picks.map((x) => (
               <CompanyRow key={x.s.id} s={x.s} note={x.note} nSig={nSig(x.s.id)} onOpen={() => p.onOpenStartup(x.s.id)} />
             )) : <div className="brief-empty dim">No hand-picked companies yet.</div>}
+
+            {fundMemos.length > 0 && (
+              <>
+                <div className="panel-header"><span>Memos for you <span className="mono dim">({fundMemos.length})</span></span></div>
+                {fundMemos.map((m) => (
+                  <div key={m.slug} className="brief-company" onClick={p.onOpenMemos}>
+                    <Icon icon="document" className="dim" />
+                    <div className="brief-company-main">
+                      <div className="result-name">{m.title}</div>
+                      <div className="result-meta mono">{m.date}{m.author ? ` · ${m.author}` : ""}</div>
+                    </div>
+                    <Icon icon="chevron-right" className="dim" />
+                  </div>
+                ))}
+              </>
+            )}
 
             {portfolio.length > 0 && (
               <>

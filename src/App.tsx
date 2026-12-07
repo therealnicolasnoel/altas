@@ -11,7 +11,11 @@ import SignalsFeed from "./components/SignalsFeed";
 import FacetPanel from "./components/FacetPanel";
 import FundGate from "./components/FundGate";
 import FundBrief from "./components/FundBrief";
-import Admin from "./components/Admin";
+import AdminShell from "./admin/AdminShell";
+import MemosView from "./components/MemosView";
+import { useAdminStore, type Published } from "./admin/store";
+import { applyOverrides, emptyOverrides, type Overrides } from "./overrides";
+import { visibleMemos, type Memo, type MemosFile } from "./memos";
 import { NO_FUND, matchesKeywords, readFundChoice, saveFundChoice, type FundView, type FundsFile } from "./funds";
 
 type SortKey = "valuation" | "recent" | "signals" | "name" | "completeness";
@@ -48,6 +52,8 @@ export default function App() {
   const [funds, setFunds] = useState<FundView[] | null>(null);
   const [fundChoice, setFundChoice] = useState<string | null>(readFundChoice);
   const [previewFund, setPreviewFund] = useState<FundView | null>(null);
+  const [overridesPub, setOverridesPub] = useState<Overrides | null>(null);
+  const [memosPub, setMemosPub] = useState<Memo[] | null>(null);
   // Map signals layer
   const [layerOn, setLayerOn] = useState(true);
   const [layerCats, setLayerCats] = useState<Set<SignalCategory>>(new Set(MAP_CATEGORIES));
@@ -57,6 +63,9 @@ export default function App() {
     getJson<Dataset>("data/startups.json").then(setData).catch((e) => setError(String(e.message ?? e)));
     // Signals are optional: the map works without them.
     getJson<FundsFile>(`data/funds.json?t=${Date.now()}`).then((f) => setFunds(f.funds ?? [])).catch(() => setFunds([]));
+    // Curated content changes often: skip the HTTP cache.
+    getJson<Overrides>(`data/overrides.json?t=${Date.now()}`).then((o) => setOverridesPub({ ...emptyOverrides(), ...o })).catch(() => setOverridesPub(emptyOverrides()));
+    getJson<MemosFile>(`data/memos.json?t=${Date.now()}`).then((m) => setMemosPub(m.memos ?? [])).catch(() => setMemosPub([]));
     getJson<SignalDataset>("data/signals.json").then(setSignalData).catch(() => setSignalData({ generatedAt: "", counts: {}, signals: [] }));
   }, []);
 
@@ -98,7 +107,17 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const all = data?.startups ?? [];
+  const published = useMemo<Published | null>(() => (funds && overridesPub && memosPub ? { funds, overrides: overridesPub, memos: memosPub } : null), [funds, overridesPub, memosPub]);
+  // Admin drafts (this browser only) are previewed live; everyone else sees what is published.
+  const admin = useAdminStore(published);
+  const scraped = data?.startups ?? [];
+  const all = useMemo(() => applyOverrides(scraped, admin.overrides), [scraped, admin.overrides]);
+  const memos = useMemo(() => visibleMemos(admin.memos, fund?.id ?? null), [admin.memos, fund]);
+  const memosByStartup = useMemo(() => {
+    const m = new Map<string, Memo[]>();
+    for (const x of memos) for (const id of x.companies) m.set(id, [...(m.get(id) ?? []), x]);
+    return m;
+  }, [memos]);
   const signals = signalData?.signals ?? [];
   const startupsById = useMemo(() => new Map(all.map((s) => [s.id, s])), [all]);
   const signalsByStartup = useMemo(() => {
@@ -189,7 +208,8 @@ export default function App() {
               text={m[0].toUpperCase() + m.slice(1)}
               onClick={() => setModule(m)}
               rightIcon={m === "signals" && signals.length ? <Tag minimal round className="soon-tag">{signals.length}</Tag>
-                : m !== "map" && m !== "signals" ? <Tag minimal className="soon-tag">SOON</Tag> : undefined}
+                : m === "memos" && memos.length ? <Tag minimal round className="soon-tag">{memos.length}</Tag>
+                : m === "investors" ? <Tag minimal className="soon-tag">SOON</Tag> : undefined}
             />
           ))}
         </Navbar.Group>
@@ -335,14 +355,15 @@ export default function App() {
                 <div className="module-overlay solid">
                   <FundBrief fund={fund} preview={Boolean(previewFund)} all={all} inFocus={inFocus} signals={signals}
                     signalsByStartup={signalsByStartup} startupsById={startupsById}
-                    onOpenStartup={openStartup} onOpenSignal={openSignal} onShowMap={() => setModule("map")} />
+                    onOpenStartup={openStartup} onOpenSignal={openSignal} onShowMap={() => setModule("map")}
+                    memos={memos} onOpenMemos={() => setModule("memos")} />
                 </div>
               )}
               {module === "admin" && (
                 <div className="module-overlay solid admin-overlay">
-                  <Admin startups={all} published={funds ?? []}
+                  {published && <AdminShell store={admin} published={published} scraped={scraped} merged={all}
                     onPreview={(f) => { setPreviewFund(f); location.hash = ""; setModule("brief"); }}
-                    onExit={() => { location.hash = ""; }} />
+                    onExit={() => { location.hash = ""; }} />}
                 </div>
               )}
               {module === "signals" && (
@@ -350,7 +371,12 @@ export default function App() {
                   <SignalsFeed signals={signals} startupsById={startupsById} onOpenStartup={openStartup} onOpenSignal={openSignal} />
                 </div>
               )}
-              {(module === "memos" || module === "investors") && (
+              {module === "memos" && (
+                <div className="module-overlay solid">
+                  <MemosView memos={memos} startupsById={startupsById} onOpenStartup={openStartup} />
+                </div>
+              )}
+              {module === "investors" && (
                 <div className="module-overlay">
                   <NonIdealState
                     icon={{ memos: "document", investors: "bank-account" }[module] as never}
@@ -367,7 +393,7 @@ export default function App() {
         {selectedSignal ? (
           <SignalInspector signal={selectedSignal} startupsById={startupsById} onOpenStartup={openStartup} onClose={() => setSelectedSignalId(null)} />
         ) : selected ? (
-          <Inspector startup={selected} signals={signalsByStartup.get(selected.id) ?? []} onOpenSignal={openSignal} onClose={() => setSelectedId(null)} />
+          <Inspector startup={selected} signals={signalsByStartup.get(selected.id) ?? []} memos={memosByStartup.get(selected.id) ?? []} onOpenSignal={openSignal} onClose={() => setSelectedId(null)} />
         ) : null}
       </div>
 
@@ -383,6 +409,7 @@ export default function App() {
           </Tooltip>
         )}
         <span className="spacer" />
+        {admin.hasDrafts && module !== "admin" && <a className="draft-link" href="#/admin">PREVIEWING {admin.changes.length} UNPUBLISHED ADMIN CHANGE{admin.changes.length > 1 ? "S" : ""}</a>}
         <a className="admin-link" href="#/admin">ADMIN</a>
         {cursor && <span>{fmtCoord(cursor[1], cursor[0])}</span>}
         {data && <span>SRC: {data.sources.map((s) => `${s.name.toUpperCase()} ${s.count}`).join(" · ")}</span>}
