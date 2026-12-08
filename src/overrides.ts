@@ -6,7 +6,7 @@ import type { Round, Startup } from "./types";
  */
 export interface CompanyPatch {
   isNew?: boolean; // company added by hand (not in the scraped data)
-  hidden?: boolean; // remove from the atlas
+  hidden?: boolean; // remove from the map
   name?: string;
   summary?: string | null;
   industry?: string | null;

@@ -197,12 +197,12 @@ export default function App() {
   const clearFilters = () => { setRounds(new Set()); setValuations(new Set()); setCountries(new Set()); setWithSignals(new Set()); setKeywords([]); setQuery(""); setCoveredOnly(false); };
 
   return (
-    <div className="atlas">
-      <Navbar className="atlas-nav">
+    <div className="app">
+      <Navbar className="app-nav">
         <Navbar.Group align={Alignment.LEFT}>
-          <div className="atlas-logo"><span className="atlas-logo-mark">◆</span> ATLAS</div>
+          <div className="app-logo"><span className="app-logo-mark">◆</span> STARTUP MAP</div>
           <Navbar.Divider />
-          <span className="atlas-crumb">Europe <span>/</span> Startups</span>
+          <span className="app-crumb">Europe <span>/</span> Startups</span>
           <Navbar.Divider />
           {fund && (
             <Button minimal small active={module === "brief"} icon="bookmark" className="fund-tab"
@@ -244,7 +244,7 @@ export default function App() {
         </Navbar.Group>
       </Navbar>
 
-      <div className="atlas-body">
+      <div className="app-body">
         <aside className="panel left">
           {fund && (
             <div className="lens-bar">

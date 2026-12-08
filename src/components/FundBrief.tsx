@@ -111,7 +111,7 @@ export default function FundBrief(p: Props) {
 
             {portfolio.length > 0 && (
               <>
-                <div className="panel-header"><span>Your portfolio in Atlas <span className="mono dim">({portfolio.length})</span></span></div>
+                <div className="panel-header"><span>Your portfolio on the map <span className="mono dim">({portfolio.length})</span></span></div>
                 {portfolio.slice(0, 20).map((s) => <CompanyRow key={s.id} s={s} nSig={nSig(s.id)} onOpen={() => p.onOpenStartup(s.id)} />)}
               </>
             )}

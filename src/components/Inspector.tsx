@@ -155,7 +155,7 @@ export default function Inspector({ startup: s, signals, memos, coverage, onOpen
         )}
         {s.valuationUsdB != null && <Tag minimal intent="primary" className="mono">{fmtUsdB(s.valuationUsdB)}</Tag>}
         {s.tier === "candidate" && <Tooltip content="Found in the trade register; not yet confirmed as a startup"><Tag minimal intent="warning" icon="search-template">Register candidate</Tag></Tooltip>}
-        {s.reviewed && <Tooltip content="Checked by an ATLAS admin"><Tag minimal intent="success" icon="tick">Reviewed</Tag></Tooltip>}
+        {s.reviewed && <Tooltip content="Checked by an admin"><Tag minimal intent="success" icon="tick">Reviewed</Tag></Tooltip>}
         {s.manual && <Tooltip content="Some data on this profile was entered or corrected by hand"><Tag minimal intent="success" icon="edit">Curated</Tag></Tooltip>}
         {quality !== "complete" && <Tag minimal intent="warning">{quality === "sparse" ? "Sparse" : "Incomplete"}</Tag>}
       </div>

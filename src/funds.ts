@@ -1,7 +1,7 @@
 import type { Signal, SignalCategory, Startup } from "./types";
 import type { RoundBucket, ValuationBucket } from "./buckets";
 
-/** Curated, per-fund view of the atlas. Edited in #/admin, published to public/data/funds.json. */
+/** Curated, per-fund view of the map. Edited in #/admin, published to public/data/funds.json. */
 export interface FundFocus {
   rounds: RoundBucket[];
   valuations: ValuationBucket[];

@@ -1,6 +1,6 @@
-# ATLAS — European Startup Intelligence
+# European Startup Map
 
-A Palantir-style (Blueprint dark theme) map of European startups. Live: https://therealnicolasnoel.github.io/altas/
+A dark-themed (Blueprint) map of European startups. Live: https://therealnicolasnoel.github.io/altas/
 
 - **Map**: MapLibre GL on a CARTO dark basemap; points coloured by **latest funding round**, sized by valuation.
 - **Filters**: latest round, valuation band, country, search (`/`) across names, founders, tags and investors.

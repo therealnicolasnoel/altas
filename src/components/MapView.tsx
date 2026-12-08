@@ -79,7 +79,7 @@ export default function MapView({ startups, selectedId, hoverId, onSelect, onHov
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
     map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
 
-    const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12, className: "atlas-popup" });
+    const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12, className: "app-popup" });
 
     map.on("load", () => {
       map.addSource("graticule", { type: "geojson", data: graticule() });

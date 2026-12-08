@@ -184,7 +184,7 @@ export default function CompaniesAdmin({ store, scraped, countries }: {
             <div className="admin-form-head">
               <h2>{view.name} {patch?.isNew && <Tag minimal intent="success">Added by hand</Tag>}</h2>
               <div className="admin-row">
-                <Switch checked={Boolean(patch?.hidden)} label={patch?.isNew ? "Hide" : "Hide from atlas"} onChange={(e) => set("hidden", e.currentTarget.checked || undefined)} />
+                <Switch checked={Boolean(patch?.hidden)} label={patch?.isNew ? "Hide" : "Hide from map"} onChange={(e) => set("hidden", e.currentTarget.checked || undefined)} />
                 {patch && <Button small minimal intent="danger" icon="undo" text={patch.isNew ? "Delete" : "Revert all edits"}
                   onClick={() => confirm(patch.isNew ? `Delete ${view.name}?` : `Revert all manual edits to ${view.name}?`) && setPatch(activeId, () => null)} />}
               </div>

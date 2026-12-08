@@ -28,7 +28,7 @@ export default function FundGate({ funds, loading, onChoose }: Props) {
   return (
     <div className="fund-gate">
       <form className="fund-gate-card" onSubmit={submit}>
-        <div className="atlas-logo gate-logo"><span className="atlas-logo-mark">◆</span> ATLAS</div>
+        <div className="app-logo gate-logo"><span className="app-logo-mark">◆</span> STARTUP MAP</div>
         <div className="gate-kicker mono">EUROPEAN STARTUP INTELLIGENCE</div>
         <h1>Which fund do you represent?</h1>
         <p className="dim">Enter your fund's name to open the view curated for you.</p>

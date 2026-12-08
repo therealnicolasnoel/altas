@@ -1,4 +1,4 @@
-/* ATLAS — Gotham/Foundry-inspired dark ops console, built on Blueprint (Palantir's open-source UI kit). */
+/* Dark ops-console theme, built on Blueprint. */
 :root {
   --bg-0: #0E1116;
   --bg-1: #161A1F;
@@ -20,25 +20,25 @@ body { background: var(--bg-0); color: var(--text); font-size: 13px; overflow: h
 .dim { color: var(--text-3); }
 .strong { color: var(--text); font-weight: 600; }
 
-.atlas { display: grid; grid-template-rows: 44px 1fr 24px; height: 100%; }
+.app { display: grid; grid-template-rows: 44px 1fr 24px; height: 100%; }
 
 /* ---------- Top bar ---------- */
-.atlas-nav.bp5-navbar, .atlas-nav.bp6-navbar, .atlas-nav {
+.app-nav.bp5-navbar, .app-nav.bp6-navbar, .app-nav {
   height: 44px; padding: 0 12px; background: var(--bg-1) !important;
   border-bottom: 1px solid var(--line); box-shadow: none !important; display: flex; align-items: center;
 }
-.atlas-nav > div { height: 44px; }
-.atlas-logo { font-weight: 700; letter-spacing: 0.22em; font-size: 13px; color: var(--text); display: flex; align-items: center; gap: 8px; }
-.atlas-logo-mark { color: var(--blue-2); font-size: 15px; }
-.atlas-crumb { color: var(--text-2); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
-.atlas-crumb span { color: var(--text-3); margin: 0 6px; }
+.app-nav > div { height: 44px; }
+.app-logo { white-space: nowrap; font-weight: 700; letter-spacing: 0.22em; font-size: 13px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+.app-logo-mark { color: var(--blue-2); font-size: 15px; }
+.app-crumb { color: var(--text-2); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+.app-crumb span { color: var(--text-3); margin: 0 6px; }
 .soon-tag { font-size: 9px !important; min-height: 14px !important; padding: 0 4px !important; letter-spacing: 0.08em; opacity: 0.7; }
 .omnisearch { width: 340px; }
 .omnisearch input { background: var(--bg-0) !important; font-size: 12px; }
 .omnisearch kbd { margin: 5px 6px; }
 
 /* ---------- Layout ---------- */
-.atlas-body { display: flex; min-height: 0; position: relative; }
+.app-body { display: flex; min-height: 0; position: relative; }
 .panel { background: var(--bg-1); display: flex; flex-direction: column; min-height: 0; }
 .panel.left { width: 320px; border-right: 1px solid var(--line); flex-shrink: 0; }
 .panel.right { width: 380px; border-left: 1px solid var(--line); flex-shrink: 0; }
@@ -110,13 +110,13 @@ body { background: var(--bg-0); color: var(--text); font-size: 13px; overflow: h
 .maplibregl-ctrl-attrib a { color: var(--text-3) !important; }
 .maplibregl-ctrl-attrib-button { filter: invert(1); }
 
-.atlas-popup .maplibregl-popup-content {
+.app-popup .maplibregl-popup-content {
   background: var(--bg-2); color: var(--text); border: 1px solid var(--line-2); border-radius: 2px;
   padding: 8px 10px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5); display: flex; flex-direction: column; gap: 2px; font-size: 12px;
 }
-.atlas-popup .maplibregl-popup-content span { color: var(--text-2); font-size: 11px; }
-.atlas-popup .maplibregl-popup-content em { font-style: normal; font-family: var(--mono); color: var(--blue-2); font-size: 11px; }
-.atlas-popup .maplibregl-popup-tip { display: none; }
+.app-popup .maplibregl-popup-content span { color: var(--text-2); font-size: 11px; }
+.app-popup .maplibregl-popup-content em { font-style: normal; font-family: var(--mono); color: var(--blue-2); font-size: 11px; }
+.app-popup .maplibregl-popup-tip { display: none; }
 
 /* ---------- Inspector ---------- */
 .inspector { overflow: hidden; animation: slide-in 140ms ease-out; }
