@@ -60,6 +60,8 @@ export default function App() {
   const [coveredOnly, setCoveredOnly] = useState(false);
   // Map signals layer
   const [layerOn, setLayerOn] = useState(true);
+  const [layerOpen, setLayerOpen] = useState(() => localStorage.getItem("ui.layerOpen") !== "0");
+  useEffect(() => { localStorage.setItem("ui.layerOpen", layerOpen ? "1" : "0"); }, [layerOpen]);
   const [layerCats, setLayerCats] = useState<Set<SignalCategory>>(new Set(MAP_CATEGORIES));
   const [layerPeriod, setLayerPeriod] = useState<PeriodKey>("1y");
 
@@ -253,6 +255,30 @@ export default function App() {
             </div>
           )}
           <FacetPanel
+            top={<div className={`signal-layer-panel ${layerOpen ? "" : "collapsed"}`}>
+              <div className="panel-header slp-toggle" onClick={() => setLayerOpen((v) => !v)}>
+                <span><Icon icon={layerOpen ? "chevron-down" : "chevron-right"} size={12} /> Signals layer</span>
+                <span className="mono dim">{layerOn ? mapSignals.length : "off"}</span>
+              </div>
+              {layerOpen && (
+                <div className="slp-body">
+                  <div className="slp-head">
+                    <Switch checked={layerOn} onChange={(e) => setLayerOn(e.currentTarget.checked)} label="Show on map" />
+                    <HTMLSelect minimal value={layerPeriod} onChange={(e) => setLayerPeriod(e.target.value as PeriodKey)}
+                      options={PERIODS.map((p) => ({ value: p.key, label: p.label }))} />
+                  </div>
+                  {layerOn && SIGNAL_CATEGORIES.filter((c) => c.onMap).map((c) => (
+                    <Tooltip key={c.key} content={<div className="evidence">{c.help}</div>} placement="right">
+                      <div className={`slp-row ${layerCats.has(c.key) ? "" : "off"}`} onClick={() => setLayerCats((s) => toggle(s, c.key))}>
+                        <i style={{ borderColor: c.color }} />
+                        <span>{c.label}</span>
+                        <span className="mono dim">{layerCounts.get(c.key) ?? 0}</span>
+                      </div>
+                    </Tooltip>
+                  ))}
+                </div>
+              )}
+            </div>}
             pool={pool}
             filtered={filtered}
             rounds={rounds}
@@ -345,22 +371,6 @@ export default function App() {
                 highlightIds={pickIds}
                 coveredIsos={coveredIsos}
               />
-              <div className="signal-layer-panel">
-                <div className="slp-head">
-                  <Switch checked={layerOn} onChange={(e) => setLayerOn(e.currentTarget.checked)} label="Signals layer" />
-                  <HTMLSelect minimal value={layerPeriod} onChange={(e) => setLayerPeriod(e.target.value as PeriodKey)}
-                    options={PERIODS.map((p) => ({ value: p.key, label: p.label }))} />
-                </div>
-                {layerOn && SIGNAL_CATEGORIES.filter((c) => c.onMap).map((c) => (
-                  <Tooltip key={c.key} content={<div className="evidence">{c.help}</div>} placement="right">
-                    <div className={`slp-row ${layerCats.has(c.key) ? "" : "off"}`} onClick={() => setLayerCats((s) => toggle(s, c.key))}>
-                      <i style={{ borderColor: c.color }} />
-                      <span>{c.label}</span>
-                      <span className="mono dim">{layerCounts.get(c.key) ?? 0}</span>
-                    </div>
-                  </Tooltip>
-                ))}
-              </div>
               <div className="map-legend">
                 <span className="legend-title">Latest round</span>
                 {ROUND_BUCKETS.map((b) => <span key={b.key}><i style={{ background: b.color }} />{b.key}</span>)}

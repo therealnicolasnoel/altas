@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Switch, Tooltip } from "@blueprintjs/core";
 import { COVERAGE_HELP, type CountryCoverage } from "../coverage";
 import type { Signal, SignalCategory, Startup } from "../types";
@@ -26,6 +26,7 @@ interface Props {
   sparseCount: number;
   onShowSparse: (v: boolean) => void;
   onOnlyComplete: (v: boolean) => void;
+  top?: ReactNode; // rendered above the facets (signals layer control)
   showCandidates: boolean;
   candidateCount: number;
   onShowCandidates: (v: boolean) => void;
@@ -69,22 +70,13 @@ export default function FacetPanel(p: Props) {
     return m;
   }, [p.pool, p.signalsByStartup]);
   const maxSig = Math.max(...sigCounts.values(), 1);
-  const known = p.filtered.map((s) => s.valuationUsdB).filter((v): v is number => v != null).sort((a, b) => a - b);
-  const total = known.reduce((a, v) => a + v, 0);
-  const median = known.length ? known[Math.floor(known.length / 2)] : null;
-  const funded = p.filtered.filter((s) => s.latestRound).length;
   const maxRound = Math.max(...roundCounts.values(), 1);
   const maxVal = Math.max(...valCounts.values(), 1);
   const maxCountry = countryCounts[0]?.n ?? 1;
 
   return (
     <div className="facets">
-      <div className="kpis">
-        <div className="kpi"><label>Companies</label><b className="mono">{p.filtered.length}</b></div>
-        <div className="kpi"><label>Known value</label><b className="mono">{fmtUsdB(total)}</b></div>
-        <div className="kpi"><label>Median val.</label><b className="mono">{fmtUsdB(median)}</b></div>
-        <div className="kpi"><label>With round data</label><b className="mono">{funded}</b></div>
-      </div>
+      {p.top}
 
       <div className="panel-header"><span>Latest round</span></div>
       {ROUND_BUCKETS.filter((b) => roundCounts.get(b.key)).map((b) => (
