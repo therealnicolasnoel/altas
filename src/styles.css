@@ -359,3 +359,15 @@ body { background: var(--bg-0); color: var(--text); font-size: 13px; overflow: h
 .inspector-memos .memo-article { padding: 8px 0 18px; border-bottom: 1px solid #2F343C; }
 .inspector-memos .memo-article h1 { font-size: 16px; }
 .draft-link { color: #FBB360; cursor: pointer; }
+
+/* ── v0.6 country coverage ────────────────────────────────── */
+.legend-coverage { background: rgba(46,230,214,.18) !important; border: 1px solid #2EE6D6; border-radius: 0 !important; }
+.covered-badge { margin-left: 6px; font-size: 8.5px; letter-spacing: .08em; color: #2EE6D6; border: 1px solid rgba(46,230,214,.5); padding: 0 3px; vertical-align: 1px; font-family: var(--mono, monospace); }
+.covered-toggle { font-size: 11px; color: #ABB3BF; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; text-transform: none; letter-spacing: 0; }
+.coverage-tag { color: #2EE6D6 !important; }
+.coverage-table { margin-top: 10px; border-top: 1px solid #2F343C; }
+.coverage-row { display: grid; grid-template-columns: 1.4fr .6fr 1fr .8fr 2.2fr; gap: 10px; align-items: center; padding: 6px 4px; border-bottom: 1px solid #2F343C; font-size: 13px; }
+.coverage-row.head { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #738091; }
+.coverage-row.on { background: rgba(46,230,214,.06); }
+.coverage-row.on > span:first-child { color: #2EE6D6; }
+.coverage-switch { margin: 0; }

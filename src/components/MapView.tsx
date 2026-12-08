@@ -9,6 +9,7 @@ import type { Signal, Startup } from "../types";
 import { categoryOf } from "../signals";
 import { roundColor } from "../buckets";
 import { esc, fmtUsdB } from "../format";
+import { COVERAGE_COLOR } from "../coverage";
 
 interface Props {
   startups: Startup[];
@@ -21,6 +22,7 @@ interface Props {
   selectedSignalId: string | null;
   onSelectSignal: (id: string | null) => void;
   highlightIds?: string[]; // curated picks: gold ring
+  coveredIsos?: string[]; // countries highlighted as actively covered
 }
 
 const STYLE = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
@@ -54,7 +56,7 @@ const graticule = (): GeoJSON.FeatureCollection => {
   return { type: "FeatureCollection", features: f };
 };
 
-export default function MapView({ startups, selectedId, hoverId, onSelect, onHover, onCursor, signals, selectedSignalId, onSelectSignal, highlightIds = [] }: Props) {
+export default function MapView({ startups, selectedId, hoverId, onSelect, onHover, onCursor, signals, selectedSignalId, onSelectSignal, highlightIds = [], coveredIsos = [] }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
   const readyRef = useRef(false);
@@ -82,6 +84,16 @@ export default function MapView({ startups, selectedId, hoverId, onSelect, onHov
     map.on("load", () => {
       map.addSource("graticule", { type: "geojson", data: graticule() });
       map.addLayer({ id: "graticule", type: "line", source: "graticule", paint: { "line-color": "#2D72D2", "line-opacity": 0.08, "line-width": 1 } });
+
+      // Country coverage: actively covered countries get a tinted fill and a bright border.
+      map.addSource("countries", { type: "geojson", data: `${import.meta.env.BASE_URL}data/countries.geojson` });
+      const none: maplibregl.FilterSpecification = ["in", ["get", "iso"], ["literal", []]];
+      map.addLayer({ id: "coverage-fill", type: "fill", source: "countries", filter: none,
+        paint: { "fill-color": COVERAGE_COLOR, "fill-opacity": ["interpolate", ["linear"], ["zoom"], 3, 0.1, 7, 0.05] } });
+      map.addLayer({ id: "coverage-glow", type: "line", source: "countries", filter: none,
+        paint: { "line-color": COVERAGE_COLOR, "line-width": 6, "line-opacity": 0.12, "line-blur": 4 } });
+      map.addLayer({ id: "coverage-line", type: "line", source: "countries", filter: none,
+        paint: { "line-color": COVERAGE_COLOR, "line-width": 1.2, "line-opacity": 0.85 } });
 
       // Signals: hollow rings beneath the company dots, so companies stay clickable.
       map.addSource("signals", { type: "geojson", data: signalsGeoJSON(latest.current.signals) });
@@ -206,6 +218,17 @@ export default function MapView({ startups, selectedId, hoverId, onSelect, onHov
     };
     if (readyRef.current) apply(); else map.once("load", apply);
   }, [selectedSignalId]);
+
+  const coveredKey = coveredIsos.join("|");
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const apply = () => {
+      const f: maplibregl.FilterSpecification = ["in", ["get", "iso"], ["literal", coveredIsos]];
+      for (const id of ["coverage-fill", "coverage-glow", "coverage-line"]) map.setFilter(id, f);
+    };
+    if (readyRef.current) apply(); else map.once("load", apply);
+  }, [coveredKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const highlightKey = highlightIds.join("|");
   useEffect(() => {

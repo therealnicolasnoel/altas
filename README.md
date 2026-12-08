@@ -20,6 +20,7 @@ Linked from the status bar. Three sections share one **Publish to site** button,
 | --- | --- | --- |
 | Fund views | Focus, aliases, thesis note, curated list of companies with notes; preview as the fund; copy its share link | `public/data/funds.json` |
 | Companies | Correct any field (description, HQ + geocoding, round, valuation, founders, investors…), add rounds, hide a company, or add one the scrapers missed | `public/data/overrides.json` (applied on top of the scraped data, so re-scrapes never overwrite it) |
+| Coverage | Toggle each country between **Actively covered** (dedicated scrapers / AI analysis) and **Scraped** (Europe-wide sources only), with a public note and start date. Covered countries are outlined on the map, pinned in the country filter (with an "Actively covered only" switch) and tagged on profiles | `public/data/coverage.json` |
 | Memos | Write Markdown with live preview, link companies, optionally limit to specific funds; import or download `.md` | `content/memos/<slug>.md` |
 
 Memos are plain Markdown with a front-matter block (`title`, `date`, `author`, `companies`, `funds`) and can also be written in any editor and pushed; `npm run memos` (run automatically before `dev` and `build`) bundles them into `public/data/memos.json`. Files starting with `_` are ignored.
@@ -80,3 +81,5 @@ npm run dev
 - **Signals** — add hiring velocity and web traffic.
 - **Memos** — per-company investment memos.
 - **Investors** — investor entities linked to companies (lead investors are already extracted per round).
+
+Country boundaries (`public/data/countries.geojson`) are Natural Earth 1:50m admin-0 countries (public domain), cut to Europe.

@@ -7,8 +7,9 @@ import type { AdminStore, Published } from "./store";
 import FundsAdmin from "./FundsAdmin";
 import CompaniesAdmin from "./CompaniesAdmin";
 import MemosAdmin from "./MemosAdmin";
+import CoverageAdmin from "./CoverageAdmin";
 
-type Section = "funds" | "companies" | "memos";
+type Section = "funds" | "companies" | "memos" | "coverage";
 
 interface Props {
   store: AdminStore;
@@ -41,10 +42,11 @@ export default function AdminShell({ store, published, scraped, merged, onPrevie
     }
   };
   const updateGh = (patch: Partial<GitHubTarget>) => { const n = { ...gh, ...patch }; setGh(n); saveGitHub(n); };
-  const nav: { key: Section; icon: "bookmark" | "office" | "document"; label: string; count: number }[] = [
+  const nav: { key: Section; icon: "bookmark" | "office" | "document" | "map"; label: string; count: number }[] = [
     { key: "funds", icon: "bookmark", label: "Fund views", count: store.funds.length },
     { key: "companies", icon: "office", label: "Companies", count: Object.keys(store.overrides.companies).length },
     { key: "memos", icon: "document", label: "Memos", count: store.memos.length },
+    { key: "coverage", icon: "map", label: "Coverage", count: Object.values(store.coverage.countries).filter((c) => c.status === "active").length },
   ];
 
   return (
@@ -92,6 +94,7 @@ export default function AdminShell({ store, published, scraped, merged, onPrevie
 
       {section === "funds" && <FundsAdmin store={store} published={published.funds} startups={merged} onPreview={onPreview} />}
       {section === "companies" && <CompaniesAdmin store={store} scraped={scraped} countries={countries} />}
+      {section === "coverage" && <CoverageAdmin store={store} startups={merged} />}
       {section === "memos" && <MemosAdmin store={store} published={published.memos} startups={merged} funds={store.funds} />}
     </div>
   );

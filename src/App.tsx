@@ -16,6 +16,7 @@ import MemosView from "./components/MemosView";
 import { useAdminStore, type Published } from "./admin/store";
 import { applyOverrides, emptyOverrides, type Overrides } from "./overrides";
 import { visibleMemos, type Memo, type MemosFile } from "./memos";
+import { activeIsos, emptyCoverage, type Coverage } from "./coverage";
 import { NO_FUND, matchesKeywords, readFundChoice, saveFundChoice, type FundView, type FundsFile } from "./funds";
 
 type SortKey = "valuation" | "recent" | "signals" | "name" | "completeness";
@@ -54,6 +55,8 @@ export default function App() {
   const [previewFund, setPreviewFund] = useState<FundView | null>(null);
   const [overridesPub, setOverridesPub] = useState<Overrides | null>(null);
   const [memosPub, setMemosPub] = useState<Memo[] | null>(null);
+  const [coveragePub, setCoveragePub] = useState<Coverage | null>(null);
+  const [coveredOnly, setCoveredOnly] = useState(false);
   // Map signals layer
   const [layerOn, setLayerOn] = useState(true);
   const [layerCats, setLayerCats] = useState<Set<SignalCategory>>(new Set(MAP_CATEGORIES));
@@ -65,6 +68,7 @@ export default function App() {
     getJson<FundsFile>(`data/funds.json?t=${Date.now()}`).then((f) => setFunds(f.funds ?? [])).catch(() => setFunds([]));
     // Curated content changes often: skip the HTTP cache.
     getJson<Overrides>(`data/overrides.json?t=${Date.now()}`).then((o) => setOverridesPub({ ...emptyOverrides(), ...o })).catch(() => setOverridesPub(emptyOverrides()));
+    getJson<Coverage>(`data/coverage.json?t=${Date.now()}`).then((c) => setCoveragePub({ ...emptyCoverage(), ...c })).catch(() => setCoveragePub(emptyCoverage()));
     getJson<MemosFile>(`data/memos.json?t=${Date.now()}`).then((m) => setMemosPub(m.memos ?? [])).catch(() => setMemosPub([]));
     getJson<SignalDataset>("data/signals.json").then(setSignalData).catch(() => setSignalData({ generatedAt: "", counts: {}, signals: [] }));
   }, []);
@@ -107,11 +111,13 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const published = useMemo<Published | null>(() => (funds && overridesPub && memosPub ? { funds, overrides: overridesPub, memos: memosPub } : null), [funds, overridesPub, memosPub]);
+  const published = useMemo<Published | null>(() => (funds && overridesPub && memosPub && coveragePub ? { funds, overrides: overridesPub, memos: memosPub, coverage: coveragePub } : null), [funds, overridesPub, memosPub, coveragePub]);
   // Admin drafts (this browser only) are previewed live; everyone else sees what is published.
   const admin = useAdminStore(published);
   const scraped = data?.startups ?? [];
   const all = useMemo(() => applyOverrides(scraped, admin.overrides), [scraped, admin.overrides]);
+  const coverage = admin.coverage.countries;
+  const coveredIsos = useMemo(() => activeIsos(admin.coverage), [admin.coverage]);
   const memos = useMemo(() => visibleMemos(admin.memos, fund?.id ?? null), [admin.memos, fund]);
   const memosByStartup = useMemo(() => {
     const m = new Map<string, Memo[]>();
@@ -139,6 +145,7 @@ export default function App() {
       if (rounds.size && !rounds.has(roundBucket(s))) return false;
       if (valuations.size && !valuations.has(valuationBucket(s))) return false;
       if (countries.size && !countries.has(s.country)) return false;
+      if (coveredOnly && !coveredIsos.includes(s.countryCode)) return false;
       if (keywords.length && !matchesKeywords(s, keywords)) return false;
       if (withSignals.size && !(signalsByStartup.get(s.id) ?? []).some((x) => withSignals.has(x.category))) return false;
       if (!q) return true;
@@ -156,7 +163,7 @@ export default function App() {
     // Curated picks always stay visible in a fund view.
     if (fund && !q) for (const p of fund.picks) { const s = all.find((x) => x.id === p.startupId); if (s && !list.includes(s)) list.push(s); }
     return [...list].sort(cmp[sort]);
-  }, [pool, all, fund, query, rounds, valuations, countries, keywords, withSignals, signalsByStartup, sort]);
+  }, [pool, all, fund, query, rounds, valuations, countries, coveredOnly, coveredIsos, keywords, withSignals, signalsByStartup, sort]);
   const pickIds = useMemo(() => fund?.picks.map((p) => p.startupId) ?? [], [fund]);
   // Companies matching the fund's focus, for the brief (ignores the visitor's later filter changes).
   const inFocus = useMemo(() => {
@@ -183,8 +190,8 @@ export default function App() {
   const selectedSignal = selectedSignalId ? signals.find((s) => s.id === selectedSignalId) ?? null : null;
   const openStartup = (id: string | null) => { setSelectedSignalId(null); setSelectedId(id); if (id) setModule("map"); };
   const openSignal = (id: string | null) => { setSelectedId(null); setSelectedSignalId(id); if (id) setModule("map"); };
-  const filtersActive = rounds.size + valuations.size + countries.size + withSignals.size + keywords.length + (query ? 1 : 0);
-  const clearFilters = () => { setRounds(new Set()); setValuations(new Set()); setCountries(new Set()); setWithSignals(new Set()); setKeywords([]); setQuery(""); };
+  const filtersActive = rounds.size + valuations.size + countries.size + withSignals.size + keywords.length + (query ? 1 : 0) + (coveredOnly ? 1 : 0);
+  const clearFilters = () => { setRounds(new Set()); setValuations(new Set()); setCountries(new Set()); setWithSignals(new Set()); setKeywords([]); setQuery(""); setCoveredOnly(false); };
 
   return (
     <div className="atlas">
@@ -253,6 +260,9 @@ export default function App() {
             onToggleRound={(k) => setRounds((s) => toggle(s, k))}
             onToggleValuation={(k) => setValuations((s) => toggle(s, k))}
             onToggleCountry={(c) => setCountries((s) => toggle(s, c))}
+            coverage={coverage}
+            coveredOnly={coveredOnly}
+            onCoveredOnly={setCoveredOnly}
             signalsByStartup={signalsByStartup}
             withSignals={withSignals}
             onToggleSignal={(k) => setWithSignals((s) => toggle(s, k))}
@@ -329,6 +339,7 @@ export default function App() {
                 selectedSignalId={selectedSignalId}
                 onSelectSignal={openSignal}
                 highlightIds={pickIds}
+                coveredIsos={coveredIsos}
               />
               <div className="signal-layer-panel">
                 <div className="slp-head">
@@ -349,6 +360,7 @@ export default function App() {
               <div className="map-legend">
                 <span className="legend-title">Latest round</span>
                 {ROUND_BUCKETS.map((b) => <span key={b.key}><i style={{ background: b.color }} />{b.key}</span>)}
+                {coveredIsos.length > 0 && <span><i className="legend-coverage" />Actively covered</span>}
                 <span className="dim">● size = valuation · ○ signal</span>
               </div>
               {module === "brief" && fund && (
@@ -393,7 +405,7 @@ export default function App() {
         {selectedSignal ? (
           <SignalInspector signal={selectedSignal} startupsById={startupsById} onOpenStartup={openStartup} onClose={() => setSelectedSignalId(null)} />
         ) : selected ? (
-          <Inspector startup={selected} signals={signalsByStartup.get(selected.id) ?? []} memos={memosByStartup.get(selected.id) ?? []} onOpenSignal={openSignal} onClose={() => setSelectedId(null)} />
+          <Inspector startup={selected} signals={signalsByStartup.get(selected.id) ?? []} memos={memosByStartup.get(selected.id) ?? []} coverage={coverage[selected.countryCode]} onOpenSignal={openSignal} onClose={() => setSelectedId(null)} />
         ) : null}
       </div>
 

@@ -2,6 +2,7 @@ import { Button, Callout, NonIdealState, Tab, Tabs, Tag, Icon, Tooltip } from "@
 import type { Round, Signal, Startup } from "../types";
 import SignalCard from "./SignalCard";
 import type { Memo } from "../memos";
+import { COVERAGE_HELP, type CountryCoverage } from "../coverage";
 import { MemoArticle } from "./MemosView";
 import { sectorOf } from "../sectors";
 import { roundColor } from "../buckets";
@@ -10,8 +11,8 @@ import { flag, fmtCoord, fmtNum, fmtUsdB } from "../format";
 const roundLine = (r: Round) =>
   [r.stage === "Undisclosed" ? "Round (stage undisclosed)" : r.stage, r.amountText, r.date].filter(Boolean).join(" · ");
 
-export default function Inspector({ startup: s, signals, memos, onOpenSignal, onClose }: {
-  startup: Startup; signals: Signal[]; memos: Memo[]; onOpenSignal: (id: string) => void; onClose: () => void;
+export default function Inspector({ startup: s, signals, memos, coverage, onOpenSignal, onClose }: {
+  startup: Startup; signals: Signal[]; memos: Memo[]; coverage?: CountryCoverage; onOpenSignal: (id: string) => void; onClose: () => void;
 }) {
   const selfMap = new Map([[s.id, s]]);
   const memoPanel = memos.length ? (
@@ -144,6 +145,11 @@ export default function Inspector({ startup: s, signals, memos, onOpenSignal, on
       <div className="inspector-tags">
         <Tag minimal style={{ borderLeft: `3px solid ${roundColor(s)}` }}>{r ? r.stage : "No round data"}</Tag>
         <Tag minimal>{flag(s.countryCode)} {s.country}</Tag>
+        {coverage?.status === "active" && (
+          <Tooltip content={<div className="evidence">{coverage.note || COVERAGE_HELP.active}{coverage.since ? ` (since ${coverage.since})` : ""}</div>}>
+            <Tag minimal className="coverage-tag" icon="satellite">Actively covered</Tag>
+          </Tooltip>
+        )}
         {s.valuationUsdB != null && <Tag minimal intent="primary" className="mono">{fmtUsdB(s.valuationUsdB)}</Tag>}
         {s.manual && <Tooltip content="Some data on this profile was entered or corrected by hand"><Tag minimal intent="success" icon="edit">Curated</Tag></Tooltip>}
         {quality !== "complete" && <Tag minimal intent="warning">{quality === "sparse" ? "Sparse" : "Incomplete"}</Tag>}

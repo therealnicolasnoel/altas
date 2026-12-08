@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { Switch } from "@blueprintjs/core";
+import { Switch, Tooltip } from "@blueprintjs/core";
+import { COVERAGE_HELP, type CountryCoverage } from "../coverage";
 import type { Signal, SignalCategory, Startup } from "../types";
 import { MAP_CATEGORIES, categoryOf } from "../signals";
 import { ROUND_BUCKETS, VALUATION_BUCKETS, roundBucket, valuationBucket, type RoundBucket, type ValuationBucket } from "../buckets";
@@ -17,6 +18,9 @@ interface Props {
   signalsByStartup: Map<string, Signal[]>;
   withSignals: Set<SignalCategory>;
   onToggleSignal: (k: SignalCategory) => void;
+  coverage: Record<string, CountryCoverage>;
+  coveredOnly: boolean;
+  onCoveredOnly: (v: boolean) => void;
   showSparse: boolean;
   onlyComplete: boolean;
   sparseCount: number;
@@ -48,8 +52,10 @@ export default function FacetPanel(p: Props) {
   const valCounts = useMemo(() => count(p.pool, valuationBucket), [p.pool]);
   const countryCounts = useMemo(() => {
     const iso = new Map(p.pool.map((s) => [s.country, s.countryCode]));
-    return [...count(p.pool, (s) => s.country).entries()].sort((a, b) => b[1] - a[1]).map(([c, n]) => ({ c, n, iso: iso.get(c)! }));
-  }, [p.pool]);
+    const active = (c: string) => (p.coverage[iso.get(c)!]?.status === "active" ? 1 : 0);
+    // Actively covered countries are pinned to the top.
+    return [...count(p.pool, (s) => s.country).entries()].sort((a, b) => active(b[0]) - active(a[0]) || b[1] - a[1]).map(([c, n]) => ({ c, n, iso: iso.get(c)! }));
+  }, [p.pool, p.coverage]);
 
   const sigCounts = useMemo(() => {
     const m = new Map<SignalCategory, number>();
@@ -89,9 +95,18 @@ export default function FacetPanel(p: Props) {
           on={p.valuations.has(b.key)} dimmed={p.valuations.size > 0 && !p.valuations.has(b.key)} onClick={() => p.onToggleValuation(b.key)} />
       ))}
 
-      <div className="panel-header"><span>Country</span></div>
+      <div className="panel-header"><span>Country</span>
+        {Object.values(p.coverage).some((x) => x.status === "active") && (
+          <Tooltip content={COVERAGE_HELP.active}>
+            <label className="covered-toggle">
+              <input type="checkbox" checked={p.coveredOnly} onChange={(e) => p.onCoveredOnly(e.target.checked)} /> Actively covered only
+            </label>
+          </Tooltip>
+        )}
+      </div>
       {(showAllCountries ? countryCounts : countryCounts.slice(0, 8)).map(({ c, n, iso }) => (
-        <FacetRow key={c} label={`${flag(iso)} ${c}`} n={n} max={maxCountry}
+        <FacetRow key={c} n={n} max={maxCountry}
+          label={<>{flag(iso)} {c}{p.coverage[iso]?.status === "active" && <span className="covered-badge" title={p.coverage[iso].note || COVERAGE_HELP.active}>ACTIVE</span>}</>}
           on={p.countries.has(c)} dimmed={p.countries.size > 0 && !p.countries.has(c)} onClick={() => p.onToggleCountry(c)} />
       ))}
       {countryCounts.length > 8 && (
