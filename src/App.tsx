@@ -9,6 +9,8 @@ import Inspector from "./components/Inspector";
 import SignalInspector from "./components/SignalInspector";
 import SignalsFeed from "./components/SignalsFeed";
 import FacetPanel from "./components/FacetPanel";
+import HeatPanel from "./components/HeatPanel";
+import { buildHeat, lensOf } from "./heatmap";
 import FundGate from "./components/FundGate";
 import FundBrief from "./components/FundBrief";
 import AdminShell from "./admin/AdminShell";
@@ -121,6 +123,14 @@ export default function App() {
   const all = useMemo(() => applyOverrides(scraped, admin.overrides), [scraped, admin.overrides]);
   const coverage = admin.coverage.countries;
   const coveredIsos = useMemo(() => activeIsos(admin.coverage), [admin.coverage]);
+
+  // Trend heatmap over actively covered countries (scales with Admin → Coverage).
+  const [heatOpen, setHeatOpen] = useState(() => localStorage.getItem("ui.heatOpen") !== "0");
+  const [heatLens, setHeatLens] = useState<string | null>(null);
+  const [lastLens, setLastLens] = useState("momentum");
+  const [heatCandidates, setHeatCandidates] = useState(true);
+  useEffect(() => { localStorage.setItem("ui.heatOpen", heatOpen ? "1" : "0"); }, [heatOpen]);
+  const chooseLens = (k: string | null) => { setHeatLens(k); if (k) setLastLens(k); };
   const memos = useMemo(() => visibleMemos(admin.memos, fund?.id ?? null), [admin.memos, fund]);
   const memosByStartup = useMemo(() => {
     const m = new Map<string, Memo[]>();
@@ -134,6 +144,12 @@ export default function App() {
     for (const sig of signals) for (const id of sig.startupIds) m.set(id, [...(m.get(id) ?? []), sig]);
     return m;
   }, [signals]);
+  const heatScope = useMemo(() => coveredIsos.map((iso) => ({ iso, name: all.find((s) => s.countryCode === iso)?.country ?? iso })), [coveredIsos, all]);
+  const heat = useMemo(() => {
+    if (!heatLens || !coveredIsos.length) return null;
+    const scope = all.filter((s) => coveredIsos.includes(s.countryCode) && (heatCandidates || s.tier !== "candidate"));
+    return buildHeat(lensOf(heatLens), scope, signalsByStartup);
+  }, [heatLens, coveredIsos, all, heatCandidates, signalsByStartup]);
   const sparseCount = useMemo(() => all.filter((s) => s.completeness.quality === "sparse").length, [all]);
 
   const candidateCount = useMemo(() => all.filter((s) => s.tier === "candidate").length, [all]);
@@ -255,7 +271,9 @@ export default function App() {
             </div>
           )}
           <FacetPanel
-            top={<div className={`signal-layer-panel ${layerOpen ? "" : "collapsed"}`}>
+            top={<><HeatPanel open={heatOpen} onOpen={setHeatOpen} lens={heatLens} onLens={chooseLens} lastLens={lastLens}
+              scope={heatScope} includeCandidates={heatCandidates} onIncludeCandidates={setHeatCandidates} result={heat} />
+            <div className={`signal-layer-panel ${layerOpen ? "" : "collapsed"}`}>
               <div className="panel-header slp-toggle" onClick={() => setLayerOpen((v) => !v)}>
                 <span><Icon icon={layerOpen ? "chevron-down" : "chevron-right"} size={12} /> Signals layer</span>
                 <span className="mono dim">{layerOn ? mapSignals.length : "off"}</span>
@@ -278,7 +296,7 @@ export default function App() {
                   ))}
                 </div>
               )}
-            </div>}
+            </div></>}
             pool={pool}
             filtered={filtered}
             rounds={rounds}
@@ -370,6 +388,7 @@ export default function App() {
                 onSelectSignal={openSignal}
                 highlightIds={pickIds}
                 coveredIsos={coveredIsos}
+                heat={heat?.points ?? null}
               />
               <div className="map-legend">
                 <span className="legend-title">Latest round</span>

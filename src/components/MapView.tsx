@@ -23,6 +23,7 @@ interface Props {
   onSelectSignal: (id: string | null) => void;
   highlightIds?: string[]; // curated picks: gold ring
   coveredIsos?: string[]; // countries highlighted as actively covered
+  heat?: GeoJSON.FeatureCollection | null; // trend heatmap points (weight in properties.w)
 }
 
 const STYLE = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
@@ -56,7 +57,7 @@ const graticule = (): GeoJSON.FeatureCollection => {
   return { type: "FeatureCollection", features: f };
 };
 
-export default function MapView({ startups, selectedId, hoverId, onSelect, onHover, onCursor, signals, selectedSignalId, onSelectSignal, highlightIds = [], coveredIsos = [] }: Props) {
+export default function MapView({ startups, selectedId, hoverId, onSelect, onHover, onCursor, signals, selectedSignalId, onSelectSignal, highlightIds = [], coveredIsos = [], heat = null }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
   const readyRef = useRef(false);
@@ -94,6 +95,21 @@ export default function MapView({ startups, selectedId, hoverId, onSelect, onHov
         paint: { "line-color": COVERAGE_COLOR, "line-width": 6, "line-opacity": 0.12, "line-blur": 4 } });
       map.addLayer({ id: "coverage-line", type: "line", source: "countries", filter: none,
         paint: { "line-color": COVERAGE_COLOR, "line-width": 1.2, "line-opacity": 0.85 } });
+
+      // Trend heatmap: under signals and companies so dots stay readable and clickable.
+      map.addSource("heat", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+      map.addLayer({
+        id: "heat", type: "heatmap", source: "heat", layout: { visibility: "none" },
+        paint: {
+          "heatmap-weight": ["get", "w"],
+          "heatmap-intensity": ["interpolate", ["linear"], ["zoom"], 3, 1, 6, 1.6, 10, 2.5],
+          "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 3, 16, 5, 26, 7, 40, 10, 60],
+          "heatmap-opacity": 0.9,
+          "heatmap-color": ["interpolate", ["linear"], ["heatmap-density"],
+            0, "rgba(0,0,0,0)", 0.1, "rgba(45,114,210,0.35)", 0.3, "rgba(46,230,214,0.6)",
+            0.55, "rgba(209,242,109,0.75)", 0.8, "rgba(255,201,64,0.85)", 1, "rgba(255,102,90,0.95)"],
+        },
+      });
 
       // Signals: hollow rings beneath the company dots, so companies stay clickable.
       map.addSource("signals", { type: "geojson", data: signalsGeoJSON(latest.current.signals) });
@@ -218,6 +234,32 @@ export default function MapView({ startups, selectedId, hoverId, onSelect, onHov
     };
     if (readyRef.current) apply(); else map.once("load", apply);
   }, [selectedSignalId]);
+
+  // Heatmap data; zoom to it when it is switched on.
+  const heatOn = heat != null;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const apply = () => { try {
+      (map.getSource("heat") as GeoJSONSource | undefined)?.setData(heat ?? { type: "FeatureCollection", features: [] });
+      map.setLayoutProperty("heat", "visibility", heat ? "visible" : "none");
+      // With a heatmap on, companies and signals step back so the trend reads first.
+      map.setPaintProperty("startups", "circle-opacity", ["case", ["boolean", ["feature-state", "hover"], false], 0.95, heat ? 0.35 : 0.7]);
+      map.setPaintProperty("startups", "circle-stroke-opacity", heat ? 0.4 : 0.9);
+      map.setPaintProperty("startups-glow", "circle-opacity", heat ? 0 : 0.12);
+      map.setPaintProperty("signals", "circle-stroke-opacity", heat ? 0.25 : 0.85);
+      map.setPaintProperty("signals", "circle-opacity", heat ? 0.2 : 0.6);
+    } catch (e) { console.error("heat apply", e); } };
+    if (readyRef.current) apply(); else map.once("load", apply);
+  }, [heat]);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !heat?.features.length) return;
+    const b = new maplibregl.LngLatBounds();
+    for (const f of heat.features) b.extend((f.geometry as GeoJSON.Point).coordinates as [number, number]);
+    const fit = () => map.fitBounds(b, { padding: 60, maxZoom: 6.5, duration: 900 });
+    if (readyRef.current) fit(); else map.once("load", fit);
+  }, [heatOn]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const coveredKey = coveredIsos.join("|");
   useEffect(() => {

@@ -1,4 +1,10 @@
 {
-  "updatedAt": "",
-  "countries": {}
+  "updatedAt": "2026-12-08T14:00:00.000Z",
+  "countries": {
+    "FI": {
+      "status": "active",
+      "note": "Dedicated scraper: PRH trade register, CORDIS, share issues and AI research",
+      "since": "2026-12"
+    }
+  }
 }

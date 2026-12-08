@@ -48,6 +48,20 @@ Then:
 
 Round extraction is heuristic: every extracted round keeps the sentence it came from (hover the source in the profile).
 
+## Trend heatmap
+
+The **Trend heatmap** section at the top of the left panel draws a heatmap over every **actively covered** country. Finland is the first; marking another country active in Admin → Coverage adds it automatically. Each lens ([`src/heatmap.ts`](src/heatmap.ts)) turns a company into a weight:
+
+| Lens | Weight | Trend readout |
+| --- | --- | --- |
+| Startup density | 1 per company | — |
+| Funding momentum | Rounds and registered share issues in the last 24 months, scaled up by round size | Last 12 months vs the 12 before, overall and per city |
+| New companies | Founded in the last 4 years | Last 2 years vs the 2 before |
+| IP & EU research | Patents, EU research and EIC grants linked to the company (3 years) | — |
+| Deep tech, Software & AI, Gaming, Health, Climate & energy | Sector match on industry / tags / description | The sector's share of companies founded in the last 4 years vs older ones |
+
+The panel lists the cities that concentrate each trend. Companies located only to country level are left out, so they don't create a fake hotspot on the capital. Register candidates can be included or excluded. To add a lens, add an entry to `TREND_LENSES`.
+
 ## Finland scraper (actively covered)
 
 `npm run finland` runs [`scripts/finland/build.mjs`](scripts/finland/build.mjs) after the main scrape and adds every Finnish startup it can find to `startups.json`:
