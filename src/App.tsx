@@ -200,9 +200,7 @@ export default function App() {
     <div className="app">
       <Navbar className="app-nav">
         <Navbar.Group align={Alignment.LEFT}>
-          <div className="app-logo"><span className="app-logo-mark">◆</span> STARTUP MAP</div>
-          <Navbar.Divider />
-          <span className="app-crumb">Europe <span>/</span> Startups</span>
+          <div className="app-logo"><span className="app-logo-mark">◆</span></div>
           <Navbar.Divider />
           {fund && (
             <Button minimal small active={module === "brief"} icon="bookmark" className="fund-tab"

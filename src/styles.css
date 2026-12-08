@@ -29,9 +29,7 @@ body { background: var(--bg-0); color: var(--text); font-size: 13px; overflow: h
 }
 .app-nav > div { height: 44px; }
 .app-logo { white-space: nowrap; font-weight: 700; letter-spacing: 0.22em; font-size: 13px; color: var(--text); display: flex; align-items: center; gap: 8px; }
-.app-logo-mark { color: var(--blue-2); font-size: 15px; }
-.app-crumb { color: var(--text-2); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
-.app-crumb span { color: var(--text-3); margin: 0 6px; }
+.app-logo-mark { color: #FFFFFF; font-size: 15px; }
 .soon-tag { font-size: 9px !important; min-height: 14px !important; padding: 0 4px !important; letter-spacing: 0.08em; opacity: 0.7; }
 .omnisearch { width: 340px; }
 .omnisearch input { background: var(--bg-0) !important; font-size: 12px; }
