@@ -26,6 +26,9 @@ interface Props {
   sparseCount: number;
   onShowSparse: (v: boolean) => void;
   onOnlyComplete: (v: boolean) => void;
+  showCandidates: boolean;
+  candidateCount: number;
+  onShowCandidates: (v: boolean) => void;
 }
 
 function count<K>(list: Startup[], key: (s: Startup) => K) {
@@ -129,6 +132,12 @@ export default function FacetPanel(p: Props) {
         <Switch checked={p.onlyComplete} onChange={(e) => p.onOnlyComplete(e.currentTarget.checked)} label="Only complete profiles" />
         <Switch checked={p.showSparse} onChange={(e) => p.onShowSparse(e.currentTarget.checked)}
           label={`Show sparse profiles (${p.sparseCount})`} />
+        {p.candidateCount > 0 && (
+          <Tooltip content="Companies found in a national trade register (young, tech/R&D business line, website or English trade name) that nobody has confirmed as a startup yet. Clean them up in Admin → Companies." placement="right">
+            <Switch checked={p.showCandidates} onChange={(e) => p.onShowCandidates(e.currentTarget.checked)}
+              label={`Show register candidates (${p.candidateCount})`} />
+          </Tooltip>
+        )}
       </div>
     </div>
   );

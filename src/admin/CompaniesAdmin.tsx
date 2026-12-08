@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
-import { Button, Callout, FormGroup, HTMLSelect, InputGroup, NonIdealState, Switch, Tag, TextArea } from "@blueprintjs/core";
+import { Button, Callout, Checkbox, FormGroup, HTMLSelect, InputGroup, NonIdealState, Switch, Tag, TextArea } from "@blueprintjs/core";
 import type { Round, Startup } from "../types";
 import { roundColor } from "../buckets";
 import { flag } from "../format";
-import { applyPatch, type CompanyPatch } from "../overrides";
+import { applyPatch, isDataEdit, type CompanyPatch } from "../overrides";
 import { slugify } from "../funds";
 import { ListInput } from "./FundsAdmin";
 import type { AdminStore } from "./store";
@@ -27,7 +27,8 @@ export default function CompaniesAdmin({ store, scraped, countries }: {
 }) {
   const patches = store.overrides.companies;
   const [q, setQ] = useState("");
-  const [onlyEdited, setOnlyEdited] = useState(false);
+  const [f, setF] = useState({ country: "", tier: "", status: "", quality: "", missing: "", source: "" });
+  const [picked, setPicked] = useState<Set<string>>(new Set());
   const [activeId, setActiveId] = useState<string | null>(null);
   const [geoMsg, setGeoMsg] = useState<string | null>(null);
   const byId = useMemo(() => new Map(scraped.map((s) => [s.id, s])), [scraped]);
@@ -37,12 +38,53 @@ export default function CompaniesAdmin({ store, scraped, countries }: {
     const added = Object.entries(patches).filter(([id, p]) => p.isNew && !byId.has(id)).map(([id, p]) => applyPatch(undefined, id, { ...p, hidden: false })!);
     return [...added, ...scraped];
   }, [scraped, patches, byId]);
-  const list = useMemo(() => {
+  // Effective review state = scraped values with the draft patch on top.
+  const tierOf = (c: Startup) => patches[c.id]?.tier ?? c.tier ?? "confirmed";
+  const reviewedOf = (c: Startup) => patches[c.id]?.reviewed ?? c.reviewed ?? false;
+  const sourceOf = (n: string) => n.split(" — ")[0].replace(/ \(.*\)$/, "");
+  const sources = useMemo(() => [...new Set(all.flatMap((c) => c.sources.map((x) => sourceOf(x.name))))].filter((x) => x !== "Manual edit").sort(), [all]);
+  const MISSING = ["HQ location", "Website", "Description", "Founded", "Industry", "Latest round", "Valuation", "Team size", "Founders"];
+  const matches = useMemo(() => {
     const s = q.trim().toLowerCase();
-    return all.filter((c) => (!onlyEdited || patches[c.id]) && (!s || c.name.toLowerCase().includes(s) || c.id.includes(s)))
-      .sort((a, b) => Number(Boolean(patches[b.id])) - Number(Boolean(patches[a.id])) || a.name.localeCompare(b.name))
-      .slice(0, 200);
-  }, [all, q, onlyEdited, patches]);
+    return all.filter((c) => {
+      const p = patches[c.id];
+      if (s && !(c.name.toLowerCase().includes(s) || c.id.includes(s) || (c.businessId ?? "").includes(s) || (c.legalName ?? "").toLowerCase().includes(s))) return false;
+      if (f.country && c.countryCode !== f.country) return false;
+      if (f.tier && tierOf(c) !== f.tier) return false;
+      if (f.status === "unreviewed" && (reviewedOf(c) || p?.hidden)) return false;
+      if (f.status === "reviewed" && !reviewedOf(c)) return false;
+      if (f.status === "edited" && !(p && isDataEdit(p))) return false;
+      if (f.status === "hidden" && !p?.hidden) return false;
+      if (f.status === "visible" && p?.hidden) return false;
+      if (f.status === "issues" && c.rounds.filter((r) => r.source === "PRH trade register").length < 2) return false;
+      if (f.quality && c.completeness.quality !== f.quality) return false;
+      if (f.missing && !c.completeness.missing.includes(f.missing)) return false;
+      if (f.source && !c.sources.some((x) => sourceOf(x.name) === f.source)) return false;
+      return true;
+    });
+  }, [all, q, f, patches]); // eslint-disable-line react-hooks/exhaustive-deps
+  const list = useMemo(() => [...matches]
+    .sort((a, b) => Number(Boolean(patches[b.id])) - Number(Boolean(patches[a.id])) || a.name.localeCompare(b.name))
+    .slice(0, 300), [matches, patches]);
+  const setFilter = (k: keyof typeof f, v: string) => { setF((x) => ({ ...x, [k]: v })); setPicked(new Set()); };
+  const bulk = (fn: (p: CompanyPatch) => CompanyPatch) => {
+    const ids = picked.size ? [...picked] : matches.map((c) => c.id);
+    if (ids.length > 50 && !confirm(`Apply to ${ids.length} companies?`)) return;
+    store.setOverrides((o) => {
+      const companies = { ...o.companies };
+      const now = new Date().toISOString();
+      for (const id of ids) {
+        const next = fn(companies[id] ?? {});
+        // Drop patches that no longer say anything.
+        if (Object.keys(next).filter((k) => k !== "editedAt" && (next as Record<string, unknown>)[k] !== undefined).length) companies[id] = { ...next, editedAt: now };
+        else delete companies[id];
+      }
+      return { ...o, companies };
+    });
+    setPicked(new Set());
+  };
+  const togglePick = (id: string) => setPicked((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
+  const scope = picked.size ? `${picked.size} selected` : `all ${matches.length} matching`;
 
   const patch = activeId ? patches[activeId] : undefined;
   const base = activeId ? byId.get(activeId) : undefined;
@@ -90,16 +132,42 @@ export default function CompaniesAdmin({ store, scraped, countries }: {
           <Button small minimal icon="plus" text="New" onClick={addCompany} />
         </div>
         <div className="admin-pad-sm">
-          <InputGroup small leftIcon="search" placeholder="Find a company…" value={q} onChange={(e) => setQ(e.target.value)} />
-          <Switch checked={onlyEdited} label="Edited only" onChange={(e) => setOnlyEdited(e.currentTarget.checked)} className="admin-switch" />
+          <InputGroup small leftIcon="search" placeholder="Name, legal name or business ID…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <div className="admin-filters">
+            <HTMLSelect minimal value={f.country} onChange={(e) => setFilter("country", e.target.value)}
+              options={[{ value: "", label: "All countries" }, ...countries.map((c) => ({ value: c.iso, label: `${flag(c.iso)} ${c.name}` }))]} />
+            <HTMLSelect minimal value={f.tier} onChange={(e) => setFilter("tier", e.target.value)}
+              options={[{ value: "", label: "Confirmed + candidates" }, { value: "confirmed", label: "Confirmed" }, { value: "candidate", label: "Register candidates" }]} />
+            <HTMLSelect minimal value={f.status} onChange={(e) => setFilter("status", e.target.value)}
+              options={[{ value: "", label: "Any status" }, { value: "unreviewed", label: "Not reviewed" }, { value: "reviewed", label: "Reviewed" }, { value: "edited", label: "Data edited" }, { value: "hidden", label: "Hidden" }, { value: "visible", label: "Not hidden" }, { value: "issues", label: "2+ share issues (likely VC-backed)" }]} />
+            <HTMLSelect minimal value={f.quality} onChange={(e) => setFilter("quality", e.target.value)}
+              options={[{ value: "", label: "Any quality" }, { value: "complete", label: "Complete" }, { value: "partial", label: "Partial" }, { value: "sparse", label: "Sparse" }]} />
+            <HTMLSelect minimal value={f.missing} onChange={(e) => setFilter("missing", e.target.value)}
+              options={[{ value: "", label: "Missing: any" }, ...MISSING.map((m) => ({ value: m, label: `Missing ${m.toLowerCase()}` }))]} />
+            <HTMLSelect minimal value={f.source} onChange={(e) => setFilter("source", e.target.value)}
+              options={[{ value: "", label: "Any source" }, ...sources.map((x) => ({ value: x, label: x }))]} />
+          </div>
+        </div>
+        <div className="admin-bulk">
+          <Checkbox checked={picked.size > 0 && picked.size === list.length} indeterminate={picked.size > 0 && picked.size < list.length}
+            onChange={() => setPicked(picked.size ? new Set() : new Set(list.map((c) => c.id)))} />
+          <span className="mono dim admin-bulk-label">{matches.length} match{matches.length === 1 ? "" : "es"}{list.length < matches.length ? ` (first ${list.length} listed)` : ""} · actions apply to {scope}</span>
+          <Button small minimal icon="tick" title={`Mark ${scope} as reviewed`} onClick={() => bulk((p) => ({ ...p, reviewed: true }))} />
+          <Button small minimal icon="endorsed" title={`Confirm ${scope} as startups`} onClick={() => bulk((p) => ({ ...p, tier: "confirmed", reviewed: true }))} />
+          <Button small minimal icon="eye-off" title={`Hide ${scope}`} onClick={() => bulk((p) => ({ ...p, hidden: true, reviewed: true }))} />
+          <Button small minimal icon="eye-open" title={`Unhide ${scope}`} onClick={() => bulk((p) => ({ ...p, hidden: undefined }))} />
+          <Button small minimal icon="undo" title={`Clear review state of ${scope}`} onClick={() => bulk((p) => ({ ...p, reviewed: undefined, tier: undefined, hidden: undefined }))} />
         </div>
         <div className="admin-scroll">
           {list.map((c) => {
             const p = patches[c.id];
             return (
               <div key={c.id} className={`admin-item ${c.id === activeId ? "selected" : ""} ${p?.hidden ? "is-hidden" : ""}`} onClick={() => { setActiveId(c.id); setGeoMsg(null); }}>
-                <b><span className="sector-dot" style={{ background: roundColor(c) }} /> {c.name}</b>
-                <span className="mono dim">{flag(c.countryCode || "EU")} {c.hqCity ?? c.country}{p ? (p.isNew ? " · added" : p.hidden ? " · hidden" : " · edited") : ""}</span>
+                <b><span className="sector-dot" style={{ background: roundColor(c) }} /> {c.name}
+                  {tierOf(c) === "candidate" && <span className="tier-chip candidate mono">CAND</span>}
+                  {reviewedOf(c) && <span className="tier-chip reviewed mono">✓</span>}</b>
+                <span className="mono dim">{flag(c.countryCode || "EU")} {c.hqCity ?? c.country}{p ? (p.isNew ? " · added" : p.hidden ? " · hidden" : isDataEdit(p) ? " · edited" : "") : ""}</span>
+                <span className="admin-pick" onClick={(e) => e.stopPropagation()}><Checkbox checked={picked.has(c.id)} onChange={() => togglePick(c.id)} /></span>
               </div>
             );
           })}
@@ -121,6 +189,20 @@ export default function CompaniesAdmin({ store, scraped, countries }: {
                   onClick={() => confirm(patch.isNew ? `Delete ${view.name}?` : `Revert all manual edits to ${view.name}?`) && setPatch(activeId, () => null)} />}
               </div>
             </div>
+            <div className="admin-row">
+              {view.businessId && <Tag minimal className="mono">{view.countryCode === "FI"
+                ? <a href={`https://tietopalvelu.ytj.fi/yritys/${view.businessId}`} target="_blank" rel="noreferrer">Y-tunnus {view.businessId}</a> : view.businessId}</Tag>}
+              {view.legalName && <span className="dim">{view.legalName}</span>}
+              <span className="spacer" />
+              <Switch checked={tierOf(view) === "confirmed"} innerLabel="Candidate" innerLabelChecked="Confirmed startup"
+                onChange={(e) => set("tier", e.currentTarget.checked ? (view.tier === "candidate" ? "confirmed" : undefined) : "candidate")} />
+              <Switch checked={reviewedOf(view)} label="Reviewed" onChange={(e) => set("reviewed", e.currentTarget.checked || undefined)} />
+            </div>
+            {view.evidence && view.evidence.length > 0 && (
+              <Callout compact icon="search-template" className="admin-evidence"><b>Why it was listed</b>
+                <ul className="evidence-list">{view.evidence.map((e, i) => <li key={i}>{e}</li>)}</ul>
+              </Callout>
+            )}
             {!patch?.isNew && <div className="dim admin-hint">Fields marked ● are edited; everything else shows the scraped value. Clearing a field sets it empty.</div>}
 
             <div className="admin-cols">

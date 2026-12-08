@@ -33,6 +33,23 @@ jobs:
         if: github.event_name != 'push'
         run: npm run scrape
 
+      # Finland (actively covered): PRH trade register + CORDIS + AI research list.
+      # The PRH notices cache (share issues) persists between runs; the API is throttled,
+      # so each run fetches what fits in its time box and the cache fills up over weeks.
+      - name: Restore PRH cache
+        if: github.event_name != 'push'
+        uses: actions/cache@v4
+        with:
+          path: .scrape-cache/prh/notices.json
+          key: prh-notices-${{ github.run_id }}
+          restore-keys: prh-notices-
+      - name: Scrape Finland
+        if: github.event_name != 'push'
+        run: npm run finland
+        env:
+          FI_NOTICES_MINUTES: 25
+        continue-on-error: true
+
       # Grants, patents, public contracts and news. Each source falls back to the
       # previously committed signals if it is unreachable.
       - name: Scrape signals

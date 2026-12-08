@@ -11,7 +11,7 @@ export interface Round {
   evidence: string; // sentence the round was extracted from
 }
 
-export type SignalCategory = "pre-inception" | "research" | "grant" | "patent" | "contract" | "news";
+export type SignalCategory = "pre-inception" | "research" | "grant" | "funding" | "patent" | "contract" | "news";
 
 export interface Signal {
   id: string;
@@ -77,6 +77,10 @@ export interface Startup {
   memos: Memo[];
   investors: InvestorRef[];
   manual?: boolean; // has admin edits (overrides.json)
+  businessId?: string | null; // national company id (Finland: Y-tunnus)
+  tier?: "confirmed" | "candidate"; // candidate = found in a register, not yet confirmed as a startup
+  evidence?: string[]; // why a dedicated country scraper included it
+  reviewed?: boolean; // checked by an admin
 }
 
 export interface Dataset {

@@ -24,8 +24,13 @@ export interface CompanyPatch {
   founders?: string[];
   investors?: string[];
   rounds?: Round[]; // manual rounds, merged with scraped ones
+  reviewed?: boolean; // checked in the admin clean-up
+  tier?: "confirmed" | "candidate"; // promote a register candidate
   editedAt?: string;
 }
+/** Patch fields that are review bookkeeping, not data edits. */
+const META = new Set(["reviewed", "tier", "editedAt", "hidden"]);
+export const isDataEdit = (p: CompanyPatch) => Object.keys(p).some((k) => !META.has(k));
 export interface Overrides { updatedAt: string; companies: Record<string, CompanyPatch>; }
 export const OVERRIDES_PATH = "public/data/overrides.json";
 export const emptyOverrides = (): Overrides => ({ updatedAt: "", companies: {} });
@@ -69,9 +74,11 @@ export function applyPatch(base: Startup | undefined, id: string, p: CompanyPatc
     s.rounds = [...rounds, ...s.rounds].sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
     s.latestRound = s.rounds[0];
   }
-  s.sources = [...s.sources.filter((x) => x.name !== "Manual edit"), { name: "Manual edit", url: "" }];
+  if (isDataEdit(p)) {
+    s.sources = [...s.sources.filter((x) => x.name !== "Manual edit"), { name: "Manual edit", url: "" }];
+    s.manual = true;
+  }
   s.completeness = completeness(s);
-  s.manual = true;
   return s;
 }
 

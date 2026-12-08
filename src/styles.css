@@ -371,3 +371,19 @@ body { background: var(--bg-0); color: var(--text); font-size: 13px; overflow: h
 .coverage-row.on { background: rgba(46,230,214,.06); }
 .coverage-row.on > span:first-child { color: #2EE6D6; }
 .coverage-switch { margin: 0; }
+
+/* ── v0.7 Finland scraper + admin clean-up ───────────────────────────── */
+.evidence-list { margin: 0; padding-left: 14px; }
+.evidence-list li { margin: 1px 0; }
+.admin-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 6px; }
+.admin-filters .bp6-html-select select { font-size: 11px; }
+.admin-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px 10px; border-bottom: 1px solid var(--line, #2a2f36); background: rgba(45, 114, 210, 0.08); }
+.admin-bulk .bp6-checkbox { margin: 0 6px 0 0; }
+.admin-item { position: relative; }
+.admin-item .admin-pick { position: absolute; right: 6px; top: 8px; }
+.admin-item .admin-pick .bp6-checkbox { margin: 0; }
+.admin-bulk-label { flex: 1 1 0; min-width: 0; font-size: 10px; }
+.admin-item .tier-chip { font-size: 9px; letter-spacing: 0.05em; padding: 0 4px; border-radius: 2px; margin-left: 4px; }
+.admin-item .tier-chip.candidate { background: rgba(255, 201, 64, 0.15); color: #FFC940; }
+.admin-item .tier-chip.reviewed { background: rgba(50, 164, 103, 0.18); color: #72CA9B; }
+.admin-evidence { margin: 4px 0 10px; }

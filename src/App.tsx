@@ -41,6 +41,7 @@ export default function App() {
   const [countries, setCountries] = useState<Set<string>>(new Set());
   const [withSignals, setWithSignals] = useState<Set<SignalCategory>>(new Set());
   const [showSparse, setShowSparse] = useState(false);
+  const [showCandidates, setShowCandidates] = useState(false);
   const [onlyComplete, setOnlyComplete] = useState(false);
   const [sort, setSort] = useState<SortKey>("valuation");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -133,11 +134,13 @@ export default function App() {
   }, [signals]);
   const sparseCount = useMemo(() => all.filter((s) => s.completeness.quality === "sparse").length, [all]);
 
+  const candidateCount = useMemo(() => all.filter((s) => s.tier === "candidate").length, [all]);
   const pool = useMemo(() => all.filter((s) => {
+    if (s.tier === "candidate" && !showCandidates) return false;
     if (s.completeness.quality === "sparse" && !showSparse) return false;
     if (onlyComplete && s.completeness.quality !== "complete") return false;
     return true;
-  }), [all, showSparse, onlyComplete]);
+  }), [all, showSparse, showCandidates, onlyComplete]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -270,6 +273,9 @@ export default function App() {
             onlyComplete={onlyComplete}
             sparseCount={sparseCount}
             onShowSparse={setShowSparse}
+            showCandidates={showCandidates}
+            candidateCount={candidateCount}
+            onShowCandidates={setShowCandidates}
             onOnlyComplete={setOnlyComplete}
           />
           <div className="panel-header">
@@ -415,6 +421,7 @@ export default function App() {
         <span>{filtered.length}/{all.length} OBJECTS</span>
         <span>{mapSignals.length} SIGNALS ON MAP</span>
         {!showSparse && sparseCount > 0 && <span>{sparseCount} SPARSE HIDDEN</span>}
+        {!showCandidates && candidateCount > 0 && <span>{candidateCount} REGISTER CANDIDATES HIDDEN</span>}
         {filtersActive > 0 && (
           <Tooltip content="Clear all filters">
             <a className="clear-link" onClick={clearFilters}>{filtersActive} FILTER{filtersActive > 1 ? "S" : ""} ✕</a>

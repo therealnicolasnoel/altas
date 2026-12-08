@@ -7,6 +7,8 @@ export const SIGNAL_CATEGORIES: { key: SignalCategory; label: string; color: str
     help: "EIC Pathfinder / Transition projects: deep-tech research consortia moving technology towards market." },
   { key: "grant", label: "EIC Accelerator win", color: "#D1F26D", onMap: true,
     help: "Startups selected by the European Innovation Council for grant (+ equity) funding." },
+  { key: "funding", label: "Share issue", color: "#C87619", onMap: true,
+    help: "New shares issued, as registered in a national trade register (Finland: PRH). Young companies issue shares when they raise equity, so this is an early, official funding signal; the amount isn't published." },
   { key: "patent", label: "Patent / IP", color: "#FF66A1", onMap: true,
     help: "European patent applications and grants where a tracked startup is the applicant." },
   { key: "contract", label: "Public contract", color: "#FFC940", onMap: true,

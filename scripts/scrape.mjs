@@ -24,6 +24,7 @@ import { domainOf, europeanCountry, EUROPE, inEurope, jitter, nameKey, sleep, sl
 import { articleText, enrichFromWikidata, resolveTitles } from "./lib/wikidata.mjs";
 import { extractFunding } from "./lib/rounds.mjs";
 import { geocodeCity, HUB_NAMES, HUBS, saveGeoCache } from "./lib/geo.mjs";
+import { completeness } from "./lib/quality.mjs";
 import { fromUnicornList } from "./sources/unicorns.mjs";
 import { fromYC } from "./sources/yc.mjs";
 import { fromWikidataStartups } from "./sources/wikidata.mjs";
@@ -62,27 +63,6 @@ const hubFromText = (() => {
   const any = new RegExp(`\\b(${names})\\b`);
   return (text) => (text ? (text.match(hq) ?? text.match(any))?.[1] ?? null : null);
 })();
-
-function completeness(s) {
-  const checks = {
-    "HQ location": s.geoPrecision !== "country",
-    Website: !empty(s.website),
-    Description: !empty(s.summary),
-    Founded: s.founded != null,
-    Industry: !empty(s.industry),
-    "Latest round": s.latestRound != null,
-    Valuation: s.valuationUsdB != null,
-    "Team size": s.employees != null,
-    Founders: !empty(s.founders),
-  };
-  const missing = Object.keys(checks).filter((k) => !checks[k]);
-  const have = Object.keys(checks).length - missing.length;
-  const score = +(have / Object.keys(checks).length).toFixed(2);
-  // complete: ≥7/9 fields; sparse (hidden by default in the UI): ≤3/9 and no valuation.
-  // A known valuation (curated list or article) is enough to never count as "sparse".
-  const quality = have >= 7 ? "complete" : have >= 4 || checks.Valuation ? "partial" : "sparse";
-  return { score, quality, missing };
-}
 
 async function main() {
   console.log("› Wikipedia unicorn list…");

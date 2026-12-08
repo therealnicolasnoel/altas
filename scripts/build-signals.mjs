@@ -5,6 +5,7 @@
  *   pre-inception  ERC Proof of Concept grants (research testing commercial potential)   CORDIS
  *   research       EIC Pathfinder / Transition (deep tech moving to market)               CORDIS
  *   grant          EIC Accelerator awards (startup grant + equity)                        CORDIS
+ *   funding        Share issues registered in national trade registers (Finland: PRH)   startups.json rounds
  *   patent         European patent publications by tracked startups                       EPO Linked Data
  *   contract       EU public-contract awards won by tracked startups                      TED
  *   news           Startup, funding and VC-fund news                                      RSS + Google News
@@ -43,6 +44,29 @@ async function step(label, fn, key) {
   }
 }
 
+/** Share issues the Finland scraper stored as rounds (source "PRH trade register"), last 3 years. */
+function registerSignals(startups) {
+  const since = `${new Date().getFullYear() - 3}`;
+  return startups.flatMap((s) => s.rounds
+    .filter((r) => r.source === "PRH trade register" && r.date >= since)
+    .map((r) => {
+      const day = r.evidence.match(/\d{4}-\d{2}-\d{2}/)?.[0] ?? `${r.date}-01`;
+      return {
+        id: `prh-${s.businessId}-${day}`,
+        category: "funding",
+        type: "Share issue registered",
+        title: `${s.name} issued new shares`,
+        summary: `${r.evidence}. Trade-register filing; the amount and investors are not public.`,
+        date: day,
+        url: `https://tietopalvelu.ytj.fi/yritys/${s.businessId}`,
+        source: "PRH trade register",
+        lat: s.lat, lon: s.lon, place: s.hqCity ?? s.country, countryCode: s.countryCode,
+        org: s.legalName ?? s.name,
+        startupIds: [s.id],
+      };
+    }));
+}
+
 async function main() {
   const { startups } = JSON.parse(await readFile(STARTUPS, "utf8"));
   const index = buildIndex(startups);
@@ -62,6 +86,7 @@ async function main() {
 
   const parts = {
     cordis: await step("CORDIS grants (ERC PoC, EIC)", () => cordisSignals(index), "cordis"),
+    funding: await step("Share issues (trade registers)", async () => registerSignals(startups), "funding"),
     patents: await step("EPO patents", () => patentSignals(startups, index), "patents"),
     contracts: await step("TED public contracts", () => contractSignals(startups, index), "contracts"),
     news: await step(`News (${companyQueries.length} companies, ${fundQueries.length} funds)`, () => newsSignals(index, { companyQueries, fundQueries }), "news"),
@@ -77,6 +102,7 @@ async function main() {
   });
   const all = [
     ...(parts.cordis ?? prevBy((s) => s.source === "CORDIS")),
+    ...(parts.funding ?? prevBy((s) => s.category === "funding")),
     ...(parts.patents ?? prevBy((s) => s.category === "patent")),
     ...(parts.contracts ?? prevBy((s) => s.category === "contract")),
     ...(parts.news ?? prevBy((s) => s.category === "news")),

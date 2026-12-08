@@ -11,8 +11,9 @@ const FEEDS = [
   { name: "EU-Startups", url: "https://www.eu-startups.com/feed/" },
   { name: "Tech.eu", url: "https://tech.eu/feed/" },
   { name: "TechCrunch Europe", url: "https://techcrunch.com/tag/europe/feed/" },
+  { name: "ArcticStartup", url: "https://arcticstartup.com/feed/" },
 ];
-const gnews = (q) => `https://news.google.com/rss/search?${new URLSearchParams({ q: `${q} when:${DAYS}d`, hl: "en-GB", gl: "GB", ceid: "GB:en" })}`;
+const gnews = (q, fi = false) => `https://news.google.com/rss/search?${new URLSearchParams({ q: `${q} when:${DAYS}d`, ...(fi ? { hl: "fi", gl: "FI", ceid: "FI:fi" } : { hl: "en-GB", gl: "GB", ceid: "GB:en" }) })}`;
 const TOPIC_QUERIES = [
   { q: "European startup raises seed round", kind: "funding" },
   { q: "European startup Series A funding", kind: "funding" },
@@ -21,7 +22,14 @@ const TOPIC_QUERIES = [
   { q: "VC firm launches new fund Europe", kind: "fund" },
   { q: "European startup acquired", kind: "startup" },
   { q: "university spinout raises", kind: "funding" },
+  // Finland (actively covered): English and Finnish-language press.
+  { q: "Finnish startup raises", kind: "funding" },
+  { q: "Helsinki startup funding", kind: "funding" },
+  { q: "suomalainen startup keräsi rahoitusta", kind: "funding", fi: true },
+  { q: "suomalainen kasvuyritys rahoituskierros", kind: "funding", fi: true },
+  { q: "suomalainen pääomasijoittaja rahasto", kind: "fund", fi: true },
 ];
+const FI_FUNDING = /\b(keräsi|kerää|rahoitus\w*|sijoitus\w*|miljoonan)\b/i;
 
 const FUND_RE = /\b(closes?|closed|launch(?:es|ed)?|raises?|raised|hits|announces?|unveils?|debuts?)\b[^.]{0,60}\b(fund|funds|vehicle)\b|\b(fund (?:I{1,3}|IV|V|VI{0,3}|\d))\b|\bfirst close\b|\bfinal close\b/i;
 const FUNDING_RE = /\b(raises?|raised|secures?|secured|lands?|bags?|funding|investment|Series [A-H]|seed round|pre-seed)\b/i;
@@ -47,7 +55,7 @@ async function fetchFeed(url) {
 function classify(title, hint) {
   if (FUND_RE.test(title)) return "fund";
   if (hint === "fund" && /\bfund\b/i.test(title)) return "fund";
-  if (FUNDING_RE.test(title)) return "funding";
+  if (FUNDING_RE.test(title) || FI_FUNDING.test(title)) return "funding";
   return hint === "funding" ? "startup" : hint ?? "startup";
 }
 
@@ -58,7 +66,7 @@ function classify(title, hint) {
 export async function newsSignals(index, { companyQueries = [], fundQueries = [] } = {}) {
   const jobs = [
     ...FEEDS.map((f) => ({ url: f.url, label: f.name, kind: null })),
-    ...TOPIC_QUERIES.map((t) => ({ url: gnews(t.q), label: "Google News", kind: t.kind })),
+    ...TOPIC_QUERIES.map((t) => ({ url: gnews(t.q, t.fi), label: "Google News", kind: t.kind })),
     ...companyQueries.map((n) => ({ url: gnews(`"${n}"`), label: "Google News", kind: "startup", must: n })),
     ...fundQueries.map((n) => ({ url: gnews(`"${n}" fund OR invests OR portfolio`), label: "Google News", kind: "fund", must: n })),
   ];

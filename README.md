@@ -48,6 +48,28 @@ Then:
 
 Round extraction is heuristic: every extracted round keeps the sentence it came from (hover the source in the profile).
 
+## Finland scraper (actively covered)
+
+`npm run finland` runs [`scripts/finland/build.mjs`](scripts/finland/build.mjs) after the main scrape and adds every Finnish startup it can find to `startups.json`:
+
+| Source | What it adds |
+| --- | --- |
+| [PRH open data](https://avoindata.prh.fi/) bulk register (CC BY 4.0) | Backbone: every active Oy/Oyj, with business ID (Y-tunnus), legal name, address, website, business line and registration date |
+| AI research ([`scripts/data/finland/research.json`](scripts/data/finland/research.json)) | About 1,000 companies compiled by web research. Sources: funding trackers (tech.eu, Dealroom, FVCA), VC portfolios, VTT and university spinout lists, and sector directories (Neogames, Healthtech Finland, Helsinki Fintech, Education Finland, Sitra). Every entry cites its source page |
+| CORDIS Horizon Europe | Finnish SMEs in any Horizon Europe project, joined to the register by VAT number |
+| PRH registered notices | Share issues (`ANTIP`), shown as *Share issue* rounds and funding signals. The notices API is throttled, so it is time-boxed and cached in `.scrape-cache/prh` |
+
+Each company gets a **tier** and a list of **evidence** (shown on the profile as *Why listed*):
+
+- **Confirmed:** found by the main scraper or by the research list.
+- **Register candidate:** found only in the register. It is a young company in a tech or R&D business line with a website or an English trade name ("… Ltd"), or a Horizon Europe SME. Candidates are hidden on the map until *Show register candidates* is switched on.
+
+Clean-up happens in **Admin → Companies**:
+
+- Filter by country, tier, review status, quality, missing field and source.
+- Select rows, or act on everything shown, to confirm, mark reviewed, hide or unhide.
+- Review state lives in `overrides.json` like any other edit, so it survives re-scrapes.
+
 ## Signals pipeline
 
 `npm run signals` runs [`scripts/build-signals.mjs`](scripts/build-signals.mjs) after the startup scrape and writes `public/data/signals.json`:
@@ -57,9 +79,10 @@ Round extraction is heuristic: every extracted round keeps the sentence it came 
 | Pre-inception | CORDIS: ERC Proof of Concept grants | Academic research being taken toward a product, often before a company exists |
 | Research commercialisation | CORDIS: EIC Pathfinder / Transition | Lab-to-market deep-tech projects and their spin-out partners |
 | Grant | CORDIS: EIC Accelerator | Non-dilutive grant (and EIC Fund equity) to a startup |
+| Share issue | PRH trade register (Finland) | New shares registered, usually an equity round; amounts are not public |
 | Patent | EPO Linked Data (SPARQL) | European patent applications and grants by tracked startups |
 | Public contract | TED (EU tenders) API | Public procurement contracts awarded to tracked startups |
-| News | Sifted, EU-Startups, Tech.eu, TechCrunch, Google News | Startup, funding round and fund news (feed only, not on the map) |
+| News | Sifted, EU-Startups, Tech.eu, TechCrunch, ArcticStartup, Google News (incl. Finnish-language) | Startup, funding round and fund news (feed only, not on the map) |
 
 Patents and contracts are matched on exact legal-name variants; grants on CORDIS organisation id, domain or name; news on case-sensitive company names in headlines. If a source is unreachable the previous signals for it are kept.
 
@@ -83,3 +106,5 @@ npm run dev
 - **Investors** — investor entities linked to companies (lead investors are already extracted per round).
 
 Country boundaries (`public/data/countries.geojson`) are Natural Earth 1:50m admin-0 countries (public domain), cut to Europe.
+
+Finnish company data © Finnish Patent and Registration Office (PRH), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
