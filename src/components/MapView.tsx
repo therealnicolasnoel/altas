@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as maplibregl from "maplibre-gl";
 import type { GeoJSONSource, Map as MLMap } from "maplibre-gl";
 // Bundling rewrites MapLibre's internal worker path, so ship the worker as a static asset and point at it.
@@ -10,15 +10,13 @@ import { categoryOf } from "../signals";
 import { roundColor } from "../buckets";
 import { esc, fmtUsdB } from "../format";
 import { COVERAGE_COLOR } from "../coverage";
+import { cursorStore, hoverStore } from "../live";
 import { CHALLENGER_DEEP, TRENCH_ARC, WRECKS } from "../graveyard";
 
 interface Props {
   startups: Startup[];
   selectedId: string | null;
-  hoverId: string | null;
   onSelect: (id: string | null) => void;
-  onHover: (id: string | null) => void;
-  onCursor: (c: [number, number]) => void;
   signals: Signal[]; // geolocated signals to draw
   selectedSignalId: string | null;
   onSelectSignal: (id: string | null) => void;
@@ -59,12 +57,14 @@ const graticule = (): GeoJSON.FeatureCollection => {
   return { type: "FeatureCollection", features: f };
 };
 
-export default function MapView({ startups, selectedId, hoverId, onSelect, onHover, onCursor, signals, selectedSignalId, onSelectSignal, highlightIds = [], coveredIsos = [], heat = null }: Props) {
+export default function MapView({ startups, selectedId, onSelect, signals, selectedSignalId, onSelectSignal, highlightIds = [], coveredIsos = [], heat = null }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
   const readyRef = useRef(false);
-  const latest = useRef({ startups, onSelect, onHover, onCursor, signals, onSelectSignal });
-  latest.current = { startups, onSelect, onHover, onCursor, signals, onSelectSignal };
+  const byId = useMemo(() => new Map(startups.map((s) => [s.id, s])), [startups]);
+  const sigById = useMemo(() => new Map(signals.map((s) => [s.id, s])), [signals]);
+  const latest = useRef({ startups, onSelect, signals, onSelectSignal, byId, sigById });
+  latest.current = { startups, onSelect, signals, onSelectSignal, byId, sigById };
   const prevHover = useRef<string | null>(null);
 
   useEffect(() => {
@@ -196,14 +196,14 @@ export default function MapView({ startups, selectedId, hoverId, onSelect, onHov
       readyRef.current = true;
     });
 
-    map.on("mousemove", (e) => latest.current.onCursor([e.lngLat.lng, e.lngLat.lat]));
+    map.on("mousemove", (e) => cursorStore.set([e.lngLat.lng, e.lngLat.lat]));
     map.on("mousemove", "startups", (e) => {
       const f = e.features?.[0];
       if (!f) return;
       map.getCanvas().style.cursor = "pointer";
       const id = f.properties.id as string;
-      latest.current.onHover(id);
-      const s = latest.current.startups.find((x) => x.id === id);
+      hoverStore.set(id);
+      const s = latest.current.byId.get(id);
       if (s) {
         popup.setLngLat([s.lon, s.lat])
           .setHTML(`<b>${esc(s.name)}</b><span>${esc(s.hqCity ?? s.country)}${s.geoPrecision === "country" ? " (approx.)" : ""}</span><em>${s.valuationUsdB != null ? fmtUsdB(s.valuationUsdB) : "Valuation n/a"} · ${esc(s.latestRound ? `${s.latestRound.stage}${s.latestRound.amountText ? " " + s.latestRound.amountText : ""}` : "No round data")}</em>`)
@@ -213,7 +213,7 @@ export default function MapView({ startups, selectedId, hoverId, onSelect, onHov
     map.on("mousemove", "signals", (e) => {
       if (map.queryRenderedFeatures(e.point, { layers: ["startups"] }).length) return; // company dot wins
       const f = e.features?.[0];
-      const s = f && latest.current.signals.find((x) => x.id === f.properties.id);
+      const s = f && latest.current.sigById.get(f.properties.id);
       if (!s) return;
       map.getCanvas().style.cursor = "pointer";
       const cat = categoryOf(s.category);
@@ -229,7 +229,7 @@ export default function MapView({ startups, selectedId, hoverId, onSelect, onHov
     map.on("mouseleave", "signals", () => { map.getCanvas().style.cursor = ""; popup.remove(); });
     map.on("mouseleave", "startups", () => {
       map.getCanvas().style.cursor = "";
-      latest.current.onHover(null);
+      hoverStore.set(null);
       popup.remove();
     });
     const graveyard = new maplibregl.Popup({ closeButton: true, closeOnClick: true, offset: 14, maxWidth: "340px", className: "app-popup graveyard-popup" });
@@ -273,7 +273,7 @@ export default function MapView({ startups, selectedId, hoverId, onSelect, onHov
     if (!map) return;
     const apply = () => {
       map.setFilter("signals-selected", ["==", ["get", "id"], selectedSignalId ?? ""]);
-      const s = latest.current.signals.find((x) => x.id === selectedSignalId);
+      const s = latest.current.sigById.get(selectedSignalId ?? "");
       if (s?.lat != null) map.flyTo({ center: [s.lon!, s.lat], zoom: Math.max(map.getZoom(), 6.5), speed: 1.4 });
     };
     if (readyRef.current) apply(); else map.once("load", apply);
@@ -325,13 +325,15 @@ export default function MapView({ startups, selectedId, hoverId, onSelect, onHov
   }, [highlightKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Hover highlight (driven from both map and list).
-  useEffect(() => {
+  // Subscribes directly to the hover store, so hovering never re-renders React.
+  useEffect(() => hoverStore.subscribe(() => {
     const map = mapRef.current;
     if (!map || !readyRef.current) return;
+    const id = hoverStore.get();
     if (prevHover.current) map.setFeatureState({ source: "startups", id: prevHover.current }, { hover: false });
-    if (hoverId) map.setFeatureState({ source: "startups", id: hoverId }, { hover: true });
-    prevHover.current = hoverId;
-  }, [hoverId]);
+    if (id) map.setFeatureState({ source: "startups", id }, { hover: true });
+    prevHover.current = id;
+  }), []);
 
   // Selection ring + fly-to.
   useEffect(() => {
@@ -339,7 +341,7 @@ export default function MapView({ startups, selectedId, hoverId, onSelect, onHov
     if (!map) return;
     const apply = () => {
       map.setFilter("startups-selected", ["==", ["get", "id"], selectedId ?? ""]);
-      const s = latest.current.startups.find((x) => x.id === selectedId);
+      const s = latest.current.byId.get(selectedId ?? "");
       if (s) map.flyTo({ center: [s.lon, s.lat], zoom: Math.max(map.getZoom(), 6), speed: 1.4 });
     };
     if (readyRef.current) apply(); else map.once("load", apply);

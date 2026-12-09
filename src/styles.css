@@ -456,3 +456,6 @@ body { background: var(--bg-0); color: var(--text); font-size: 13px; overflow: h
 .net-legend b.dash { width: 16px; border-top: 2px dashed #FBB360; display: inline-block; }
 .net-scouted { position: absolute; right: 12px; top: 12px; max-width: 300px; max-height: 60%; overflow-y: auto; background: rgba(17,20,24,0.92); border: 1px solid var(--line-2); padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
 .net-scouted a { cursor: pointer; }
+/* Virtualised list: rows are absolutely positioned inside a full-height spacer. */
+.result-spacer { position: relative; }
+.result-spacer .result-row { position: absolute; left: 0; right: 0; box-sizing: border-box; }

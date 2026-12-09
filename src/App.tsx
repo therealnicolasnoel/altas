@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Alignment, Button, HTMLSelect, Icon, InputGroup, Navbar, NonIdealState, Spinner, Switch, Tag, Tooltip } from "@blueprintjs/core";
 import type { Dataset, Signal, SignalCategory, SignalDataset, Startup } from "./types";
-import { ROUND_BUCKETS, roundBucket, roundColor, valuationBucket, type RoundBucket, type ValuationBucket } from "./buckets";
+import { ROUND_BUCKETS, roundBucket, valuationBucket, type RoundBucket, type ValuationBucket } from "./buckets";
 import { MAP_CATEGORIES, PERIODS, SIGNAL_CATEGORIES, withinPeriod, type PeriodKey } from "./signals";
-import { flag, fmtCoord, fmtUsdB } from "./format";
+import ResultList from "./components/ResultList";
+import { hydrate, withDetails } from "./dataset";
+import CursorReadout from "./components/CursorReadout";
 import MapView from "./components/MapView";
 import Inspector from "./components/Inspector";
 import SignalInspector from "./components/SignalInspector";
@@ -47,8 +49,6 @@ export default function App() {
   const [sort, setSort] = useState<SortKey>("valuation");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selectedSignalId, setSelectedSignalId] = useState<string | null>(null);
-  const [hoverId, setHoverId] = useState<string | null>(null);
-  const [cursor, setCursor] = useState<[number, number] | null>(null);
   const [module, setModule] = useState<Module>("map");
   const [keywords, setKeywords] = useState<string[]>([]);
   // Fund views
@@ -70,7 +70,7 @@ export default function App() {
   const [layerPeriod, setLayerPeriod] = useState<PeriodKey>("1y");
 
   useEffect(() => {
-    getJson<Dataset>("data/startups.json").then(setData).catch((e) => setError(String(e.message ?? e)));
+    getJson<Dataset>("data/app/startups.json").then((d) => setData(hydrate(d))).catch((e) => setError(String(e.message ?? e)));
     // Signals are optional: the map works without them.
     getJson<FundsFile>(`data/funds.json?t=${Date.now()}`).then((f) => setFunds(f.funds ?? [])).catch(() => setFunds([]));
     // Curated content changes often: skip the HTTP cache.
@@ -162,8 +162,13 @@ export default function App() {
   // Scouted = companies linked from memos.
   const scoutedStartups = useMemo(() => [...new Set((memosPub ?? []).flatMap((m) => m.companies))].flatMap((id) => all.filter((s) => s.id === id)), [memosPub, all]);
   const investorsOf = useMemo(() => investorsByStartup(investors), [investors]);
+  // Search text per company, built once per dataset instead of on every keystroke.
+  const haystack = useMemo(() => new Map(all.map((s) => [s.id,
+    [s.name, s.industry ?? "", s.country, s.hqCity ?? "", ...s.founders, ...s.tags, ...s.investors.map((i) => i.name)].join("\u0001").toLowerCase()])), [all]);
+  // Typing stays responsive: the list and map catch up a frame later.
+  const deferredQuery = useDeferredValue(query);
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = deferredQuery.trim().toLowerCase();
     // An investor's portfolio shows every matched company, candidates and sparse ones included.
     const list = (focusInvestor ? all.filter((s) => focusIds.has(s.id)) : pool).filter((s) => {
       if (rounds.size && !rounds.has(roundBucket(s))) return false;
@@ -173,8 +178,7 @@ export default function App() {
       if (keywords.length && !matchesKeywords(s, keywords)) return false;
       if (withSignals.size && !(signalsByStartup.get(s.id) ?? []).some((x) => withSignals.has(x.category))) return false;
       if (!q) return true;
-      return [s.name, s.industry ?? "", s.country, s.hqCity ?? "", ...s.founders, ...s.tags, ...s.investors.map((i) => i.name)]
-        .some((f) => f.toLowerCase().includes(q));
+      return haystack.get(s.id)!.includes(q);
     });
     const sigCount = (s: Startup) => signalsByStartup.get(s.id)?.length ?? 0;
     const cmp: Record<SortKey, (a: Startup, b: Startup) => number> = {
@@ -187,7 +191,7 @@ export default function App() {
     // Curated picks always stay visible in a fund view.
     if (fund && !q) for (const p of fund.picks) { const s = all.find((x) => x.id === p.startupId); if (s && !list.includes(s)) list.push(s); }
     return [...list].sort(cmp[sort]);
-  }, [pool, all, focusInvestor, focusIds, fund, query, rounds, valuations, countries, coveredOnly, coveredIsos, keywords, withSignals, signalsByStartup, sort]);
+  }, [pool, all, focusInvestor, focusIds, fund, deferredQuery, haystack, rounds, valuations, countries, coveredOnly, coveredIsos, keywords, withSignals, signalsByStartup, sort]);
   const pickIds = useMemo(() => fund?.picks.map((p) => p.startupId) ?? [], [fund]);
   // Companies matching the fund's focus, for the brief (ignores the visitor's later filter changes).
   const inFocus = useMemo(() => {
@@ -210,9 +214,18 @@ export default function App() {
     return m;
   }, [signals, layerPeriod]);
 
-  const selected = selectedId ? startupsById.get(selectedId) ?? null : null;
+  const selectedBase = selectedId ? startupsById.get(selectedId) ?? null : null;
+  // Sources and evidence load per country when a company is opened.
+  const [selectedFull, setSelectedFull] = useState<Startup | null>(null);
+  useEffect(() => {
+    let live = true;
+    setSelectedFull(null);
+    if (selectedBase) withDetails(selectedBase).then((s) => { if (live) setSelectedFull(s); });
+    return () => { live = false; };
+  }, [selectedBase]);
+  const selected = selectedFull?.id === selectedBase?.id ? selectedFull : selectedBase;
   const selectedSignal = selectedSignalId ? signals.find((s) => s.id === selectedSignalId) ?? null : null;
-  const openStartup = (id: string | null) => { setSelectedSignalId(null); setSelectedId(id); if (id) setModule("map"); };
+  const openStartup = useCallback((id: string | null) => { setSelectedSignalId(null); setSelectedId(id); if (id) setModule("map"); }, []);
   const openInvestor = (id: string) => { setInvestorId(id); setModule("investors"); };
   const openSignal = (id: string | null) => { setSelectedId(null); setSelectedSignalId(id); if (id) setModule("map"); };
   const filtersActive = (investorFocus ? 1 : 0) + rounds.size + valuations.size + countries.size + withSignals.size + keywords.length + (query ? 1 : 0) + (coveredOnly ? 1 : 0);
@@ -334,42 +347,8 @@ export default function App() {
                 { value: "name", label: "Name A–Z" },
               ]} />
           </div>
-          <div className="result-list">
-            {filtered.map((s) => {
-              const q = s.completeness.quality;
-              const nSig = signalsByStartup.get(s.id)?.length ?? 0;
-              return (
-                <div
-                  key={s.id}
-                  className={`result-row ${s.id === selectedId ? "selected" : ""} ${s.id === hoverId ? "hover" : ""} q-${q}`}
-                  onClick={() => openStartup(s.id)}
-                  onMouseEnter={() => setHoverId(s.id)}
-                  onMouseLeave={() => setHoverId(null)}
-                >
-                  <span className="sector-dot" style={{ background: roundColor(s) }} />
-                  <div className="result-main">
-                    <div className="result-name">
-                      {pickIds.includes(s.id) && <Icon icon="star" size={10} className="pick-star" title="Curated pick" />}
-                      {s.name}
-                      {q !== "complete" && (
-                        <Tooltip content={`${q === "sparse" ? "Sparse" : "Incomplete"} profile — missing ${s.completeness.missing.join(", ")}`}>
-                          <Icon icon={q === "sparse" ? "warning-sign" : "issue"} size={11} className={`quality-icon ${q}`} />
-                        </Tooltip>
-                      )}
-                      {nSig > 0 && <span className="sig-badge mono" title={`${nSig} signals`}><Icon icon="pulse" size={9} /> {nSig}</span>}
-                    </div>
-                    <div className="result-meta">
-                      {flag(s.countryCode)} {s.hqCity ?? s.country} · {s.latestRound ? `${s.latestRound.stage}${s.latestRound.date ? ` ${s.latestRound.date.slice(0, 4)}` : ""}` : "No round data"}
-                    </div>
-                  </div>
-                  <div className="mono result-val">
-                    {s.valuationUsdB != null ? fmtUsdB(s.valuationUsdB) : <span className="dim">{s.latestRound?.amountText ?? "—"}</span>}
-                  </div>
-                </div>
-              );
-            })}
-            {data && filtered.length === 0 && <NonIdealState icon="search" title="No matches" description="Adjust filters or search." />}
-          </div>
+          <ResultList items={filtered} selectedId={selectedId} pickIds={pickIds} signalsByStartup={signalsByStartup} onOpen={openStartup}
+            empty={data ? <NonIdealState icon="search" title="No matches" description="Adjust filters or search." /> : null} />
         </aside>
 
         <main className="map-wrap">
@@ -382,10 +361,7 @@ export default function App() {
               <MapView
                 startups={filtered}
                 selectedId={selectedId}
-                hoverId={hoverId}
                 onSelect={openStartup}
-                onHover={setHoverId}
-                onCursor={setCursor}
                 signals={mapSignals}
                 selectedSignalId={selectedSignalId}
                 onSelectSignal={openSignal}
@@ -450,7 +426,7 @@ export default function App() {
         )}
         <span className="spacer" />
         {module === "map" && <button className="graveyard-link" title="Something lurks in the Pacific…" onClick={() => window.dispatchEvent(new Event("fly-graveyard"))}>☠</button>}
-        {cursor && <span>{fmtCoord(cursor[1], cursor[0])}</span>}
+        <CursorReadout />
         {data && <span>SRC: {data.sources.map((s) => `${s.name.toUpperCase()} ${s.count}`).join(" · ")}</span>}
         {data && <span>UPDATED {new Date(data.generatedAt).toISOString().slice(0, 16).replace("T", " ")}Z</span>}
       </footer>

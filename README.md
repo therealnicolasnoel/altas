@@ -118,6 +118,15 @@ Without CVR credentials Denmark runs on research, CORDIS and the main scraper, s
 
 Patents and contracts are matched on exact legal-name variants; grants on CORDIS organisation id, domain or name; news on case-sensitive company names in headlines. If a source is unreachable the previous signals for it are kept.
 
+## Performance
+
+Built to stay smooth as coverage grows to the whole of Europe:
+
+- **Slim browser data.** `public/data/startups.json` is the full file the scrapers use; before `dev`/`build`, [`scripts/slim-data.mjs`](scripts/slim-data.mjs) writes `public/data/app/startups.json` (no sources, evidence or empty fields: 5 MB instead of 12 MB) plus `details/<country>.json`, which loads only when a company from that country is opened ([`src/dataset.ts`](src/dataset.ts)).
+- **Virtualised company list.** Only the rows on screen are rendered ([`ResultList`](src/components/ResultList.tsx)), so the list costs the same at 3,000 or 300,000 companies.
+- **No app-wide re-renders on mouse move.** Cursor position and hover live in tiny stores ([`src/live.ts`](src/live.ts)); only the status-bar readout, the two affected rows and the map react.
+- **Search** uses a prebuilt lower-case index and React's deferred value, so typing never waits for the map and list.
+
 ## Develop
 
 ```bash

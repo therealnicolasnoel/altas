@@ -14,8 +14,8 @@
     "investors": "node scripts/build-investors.mjs",
     "scrape:all": "node scripts/scrape.mjs && node scripts/finland/build.mjs && node scripts/nordics/build.mjs NO SE DK && node scripts/build-investors.mjs && node scripts/build-signals.mjs",
     "memos": "node scripts/build-memos.mjs",
-    "predev": "node scripts/build-memos.mjs",
-    "prebuild": "node scripts/build-memos.mjs"
+    "predev": "node scripts/build-memos.mjs && node scripts/slim-data.mjs",
+    "prebuild": "node scripts/build-memos.mjs && node scripts/slim-data.mjs"
   },
   "dependencies": {
     "@blueprintjs/core": "^6.24.0",
