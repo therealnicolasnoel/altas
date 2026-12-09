@@ -12,16 +12,16 @@ A dark-themed (Blueprint) map of European startups. Live: https://therealnicolas
 
 Visitors are asked **which VC fund they represent** on arrival and get a view curated for that fund: a brief (thesis note, hand-picked companies with notes, their portfolio found in the data, the latest signals in their focus and the fund in the news), and the map opens with the fund's focus applied as filters, with picks ringed in gold. Each fund has a direct link, `?fund=<id>`, which skips the question.
 
-## Admin (`#/admin`)
+## Curation (edited in the repo)
 
-Linked from the status bar. Three sections share one **Publish to site** button, which commits every change in a single commit through the GitHub API (fine-grained token with *Contents: read & write* on this repo, pasted in Publishing settings; stored only in that browser). The push redeploys the site in about 2 minutes. Until then, drafts live in your browser and are previewed live on the map ("Previewing N unpublished admin changes").
+The public site has no admin: curation is plain JSON and Markdown in the repo, applied on top of the scraped data. A locally hosted admin connected to the repo is planned.
 
-| Section | What you do | Stored in |
-| --- | --- | --- |
-| Fund views | Focus, aliases, thesis note, curated list of companies with notes; preview as the fund; copy its share link | `public/data/funds.json` |
-| Companies | Correct any field (description, HQ + geocoding, round, valuation, founders, investors…), add rounds, hide a company, or add one the scrapers missed | `public/data/overrides.json` (applied on top of the scraped data, so re-scrapes never overwrite it) |
-| Coverage | Toggle each country between **Actively covered** (dedicated scrapers / AI analysis) and **Scraped** (Europe-wide sources only), with a public note and start date. Covered countries are outlined on the map, pinned in the country filter (with an "Actively covered only" switch) and tagged on profiles | `public/data/coverage.json` |
-| Memos | Write Markdown with live preview, link companies, optionally limit to specific funds; import or download `.md` | `content/memos/<slug>.md` |
+| File | What it holds |
+| --- | --- |
+| `public/data/funds.json` | Fund views: focus, aliases, thesis note, curated companies with notes |
+| `public/data/overrides.json` | Company corrections, added companies, hidden / reviewed flags (survives re-scrapes) |
+| `public/data/coverage.json` | Countries **actively covered** vs **scraped**, with a public note and start date |
+| `content/memos/<slug>.md` | Memos |
 
 Memos are plain Markdown with a front-matter block (`title`, `date`, `author`, `companies`, `funds`) and can also be written in any editor and pushed; `npm run memos` (run automatically before `dev` and `build`) bundles them into `public/data/memos.json`. Files starting with `_` are ignored.
 
@@ -50,7 +50,7 @@ Round extraction is heuristic: every extracted round keeps the sentence it came 
 
 ## Trend heatmap
 
-The **Trend heatmap** section at the top of the left panel draws a heatmap over every **actively covered** country. Finland, Norway, Sweden and Denmark are active; marking another country active in Admin → Coverage adds it automatically. Each lens ([`src/heatmap.ts`](src/heatmap.ts)) turns a company into a weight:
+The **Trend heatmap** section at the top of the left panel draws a heatmap over every **actively covered** country. Finland, Norway, Sweden and Denmark are active; marking another country active in `coverage.json` adds it automatically. Each lens ([`src/heatmap.ts`](src/heatmap.ts)) turns a company into a weight:
 
 | Lens | Weight | Trend readout |
 | --- | --- | --- |
@@ -78,15 +78,11 @@ Each company gets a **tier** and a list of **evidence** (shown on the profile as
 - **Confirmed:** found by the main scraper or by the research list.
 - **Register candidate:** found only in the register. It is a young company in a tech or R&D business line with a website or an English trade name ("… Ltd"), or a Horizon Europe SME. Candidates are hidden on the map until *Show register candidates* is switched on.
 
-Clean-up happens in **Admin → Companies**:
-
-- Filter by country, tier, review status, quality, missing field and source.
-- Select rows, or act on everything shown, to confirm, mark reviewed, hide or unhide.
-- Review state lives in `overrides.json` like any other edit, so it survives re-scrapes.
+Clean-up (confirming, reviewing, hiding) is stored in `overrides.json`, so it survives re-scrapes.
 
 ## Norway, Sweden and Denmark scrapers (actively covered)
 
-`npm run nordics` runs [`scripts/nordics/build.mjs`](scripts/nordics/build.mjs) (`NO SE DK`, or any subset) with the same method as Finland: tiers, evidence and admin clean-up work identically. Per-country settings live in [`scripts/nordics/countries.mjs`](scripts/nordics/countries.mjs); each register is an adapter in [`scripts/nordics/registers/`](scripts/nordics/registers/), so adding a country means one adapter, one config entry and a research file.
+`npm run nordics` runs [`scripts/nordics/build.mjs`](scripts/nordics/build.mjs) (`NO SE DK`, or any subset) with the same method as Finland: tiers, evidence and clean-up work identically. Per-country settings live in [`scripts/nordics/countries.mjs`](scripts/nordics/countries.mjs); each register is an adapter in [`scripts/nordics/registers/`](scripts/nordics/registers/), so adding a country means one adapter, one config entry and a research file.
 
 | Country | Register (backbone) | Funding from the register | AI research |
 | --- | --- | --- | --- |
@@ -94,7 +90,7 @@ Clean-up happens in **Admin → Companies**:
 | Sweden | [Bolagsverket](https://vardefulla-datamangder.bolagsverket.se/) high-value-dataset bulk file: org number, registration date, business description (no industry codes, so the description is keyword-classified) | Not in the free file | [`scripts/data/sweden/research.json`](scripts/data/sweden/research.json): tech.eu rounds, Industrifonden, Sting, KTH, Chalmers, UIC, Uminova, SmiLe, GU Ventures, game studios, EIC |
 | Denmark | CVR via system-til-system Elasticsearch, **only when `CVR_USER` / `CVR_PASSWORD` are set** (free; request access at cvrselvbetjening@erst.dk) | — | [`scripts/data/denmark/research.json`](scripts/data/denmark/research.json): tech.eu rounds and investor pages, DTU / BII / SDU spinouts, DTU Science Park programmes, Odense Robotics, EIC |
 
-Without CVR credentials Denmark runs on research, CORDIS and the main scraper, so Danish companies have no CVR number and fewer register candidates. Research entries that could not be matched to the register keep the *confirmed* tier but have no org number; filter on status "Not matched to a register" in Admin → Companies to check them.
+Without CVR credentials Denmark runs on research, CORDIS and the main scraper, so Danish companies have no CVR number and fewer register candidates. Research entries that could not be matched to the register keep the *confirmed* tier but have no org number (no `businessId`).
 
 ## Signals pipeline
 

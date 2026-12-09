@@ -13,17 +13,14 @@ import HeatPanel from "./components/HeatPanel";
 import { buildHeat, lensOf } from "./heatmap";
 import FundGate from "./components/FundGate";
 import FundBrief from "./components/FundBrief";
-import AdminShell from "./admin/AdminShell";
 import MemosView from "./components/MemosView";
-import { useAdminStore, type Published } from "./admin/store";
 import { applyOverrides, emptyOverrides, type Overrides } from "./overrides";
 import { visibleMemos, type Memo, type MemosFile } from "./memos";
 import { activeIsos, emptyCoverage, type Coverage } from "./coverage";
 import { NO_FUND, matchesKeywords, readFundChoice, saveFundChoice, type FundView, type FundsFile } from "./funds";
 
 type SortKey = "valuation" | "recent" | "signals" | "name" | "completeness";
-type Module = "brief" | "map" | "signals" | "memos" | "investors" | "admin";
-const isAdminHash = () => location.hash === "#/admin";
+type Module = "brief" | "map" | "signals" | "memos" | "investors";
 
 const toggle = <T,>(set: Set<T>, v: T) => {
   const n = new Set(set);
@@ -50,12 +47,11 @@ export default function App() {
   const [selectedSignalId, setSelectedSignalId] = useState<string | null>(null);
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [cursor, setCursor] = useState<[number, number] | null>(null);
-  const [module, setModule] = useState<Module>(isAdminHash() ? "admin" : "map");
+  const [module, setModule] = useState<Module>("map");
   const [keywords, setKeywords] = useState<string[]>([]);
   // Fund views
   const [funds, setFunds] = useState<FundView[] | null>(null);
   const [fundChoice, setFundChoice] = useState<string | null>(readFundChoice);
-  const [previewFund, setPreviewFund] = useState<FundView | null>(null);
   const [overridesPub, setOverridesPub] = useState<Overrides | null>(null);
   const [memosPub, setMemosPub] = useState<Memo[] | null>(null);
   const [coveragePub, setCoveragePub] = useState<Coverage | null>(null);
@@ -78,15 +74,9 @@ export default function App() {
     getJson<SignalDataset>("data/signals.json").then(setSignalData).catch(() => setSignalData({ generatedAt: "", counts: {}, signals: [] }));
   }, []);
 
-  useEffect(() => {
-    const onHash = () => setModule((m) => (isAdminHash() ? "admin" : m === "admin" ? "map" : m));
-    window.addEventListener("hashchange", onHash);
-    return () => window.removeEventListener("hashchange", onHash);
-  }, []);
-
-  const fund = previewFund ?? (funds && fundChoice && fundChoice !== NO_FUND ? funds.find((f) => f.id === fundChoice) ?? null : null);
+  const fund = (funds && fundChoice && fundChoice !== NO_FUND ? funds.find((f) => f.id === fundChoice) ?? null : null);
   // Ask on first visit, or when the chosen fund view no longer exists.
-  const showGate = module !== "admin" && !previewFund && funds != null && (fundChoice == null || (fundChoice !== NO_FUND && !fund));
+  const showGate = funds != null && (fundChoice == null || (fundChoice !== NO_FUND && !fund));
   const applyFocus = (f: FundView | null) => {
     setRounds(new Set(f?.focus.rounds ?? []));
     setValuations(new Set(f?.focus.valuations ?? []));
@@ -95,14 +85,14 @@ export default function App() {
     setKeywords(f?.focus.keywords ?? []);
   };
   const fundKey = fund ? `${fund.id}@${fund.updatedAt}` : "";
-  useEffect(() => { if (fund) { applyFocus(fund); setModule((m) => (m === "admin" ? m : "brief")); } }, [fundKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (fund) { applyFocus(fund); setModule("brief"); } }, [fundKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const chooseFund = (id: string | null) => {
     const v = id ?? NO_FUND;
     saveFundChoice(v);
     setFundChoice(v);
     if (!id) { applyFocus(null); setModule("map"); }
   };
-  const switchFund = () => { setPreviewFund(null); saveFundChoice(null); setFundChoice(null); };
+  const switchFund = () => { saveFundChoice(null); setFundChoice(null); };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -116,22 +106,22 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const published = useMemo<Published | null>(() => (funds && overridesPub && memosPub && coveragePub ? { funds, overrides: overridesPub, memos: memosPub, coverage: coveragePub } : null), [funds, overridesPub, memosPub, coveragePub]);
-  // Admin drafts (this browser only) are previewed live; everyone else sees what is published.
-  const admin = useAdminStore(published);
+  // Published curation (edited outside the site, committed to the repo).
+  const overrides = useMemo<Overrides>(() => overridesPub ?? emptyOverrides(), [overridesPub]);
+  const coverageData = useMemo<Coverage>(() => coveragePub ?? emptyCoverage(), [coveragePub]);
   const scraped = data?.startups ?? [];
-  const all = useMemo(() => applyOverrides(scraped, admin.overrides), [scraped, admin.overrides]);
-  const coverage = admin.coverage.countries;
-  const coveredIsos = useMemo(() => activeIsos(admin.coverage), [admin.coverage]);
+  const all = useMemo(() => applyOverrides(scraped, overrides), [scraped, overrides]);
+  const coverage = coverageData.countries;
+  const coveredIsos = useMemo(() => activeIsos(coverageData), [coverageData]);
 
-  // Trend heatmap over actively covered countries (scales with Admin → Coverage).
+  // Trend heatmap over actively covered countries (scales with coverage.json).
   const [heatOpen, setHeatOpen] = useState(() => localStorage.getItem("ui.heatOpen") !== "0");
   const [heatLens, setHeatLens] = useState<string | null>(null);
   const [lastLens, setLastLens] = useState("momentum");
   const [heatCandidates, setHeatCandidates] = useState(true);
   useEffect(() => { localStorage.setItem("ui.heatOpen", heatOpen ? "1" : "0"); }, [heatOpen]);
   const chooseLens = (k: string | null) => { setHeatLens(k); if (k) setLastLens(k); };
-  const memos = useMemo(() => visibleMemos(admin.memos, fund?.id ?? null), [admin.memos, fund]);
+  const memos = useMemo(() => visibleMemos(memosPub ?? [], fund?.id ?? null), [memosPub, fund]);
   const memosByStartup = useMemo(() => {
     const m = new Map<string, Memo[]>();
     for (const x of memos) for (const id of x.companies) m.set(id, [...(m.get(id) ?? []), x]);
@@ -240,10 +230,7 @@ export default function App() {
           ))}
         </Navbar.Group>
         <Navbar.Group align={Alignment.RIGHT}>
-          {previewFund ? (
-            <Button small intent="warning" icon="edit" text="Back to admin" className="fund-switch"
-              onClick={() => { setPreviewFund(null); location.hash = "#/admin"; }} />
-          ) : module !== "admin" && (
+          {(
             <Tooltip content="Switch fund view">
               <Button small minimal icon="swap-horizontal" className="fund-switch" text={fund ? fund.name : "General view"} onClick={switchFund} />
             </Tooltip>
@@ -398,17 +385,10 @@ export default function App() {
               </div>
               {module === "brief" && fund && (
                 <div className="module-overlay solid">
-                  <FundBrief fund={fund} preview={Boolean(previewFund)} all={all} inFocus={inFocus} signals={signals}
+                  <FundBrief fund={fund} preview={false} all={all} inFocus={inFocus} signals={signals}
                     signalsByStartup={signalsByStartup} startupsById={startupsById}
                     onOpenStartup={openStartup} onOpenSignal={openSignal} onShowMap={() => setModule("map")}
                     memos={memos} onOpenMemos={() => setModule("memos")} />
-                </div>
-              )}
-              {module === "admin" && (
-                <div className="module-overlay solid admin-overlay">
-                  {published && <AdminShell store={admin} published={published} scraped={scraped} merged={all}
-                    onPreview={(f) => { setPreviewFund(f); location.hash = ""; setModule("brief"); }}
-                    onExit={() => { location.hash = ""; }} />}
                 </div>
               )}
               {module === "signals" && (
@@ -455,8 +435,6 @@ export default function App() {
           </Tooltip>
         )}
         <span className="spacer" />
-        {admin.hasDrafts && module !== "admin" && <a className="draft-link" href="#/admin">PREVIEWING {admin.changes.length} UNPUBLISHED ADMIN CHANGE{admin.changes.length > 1 ? "S" : ""}</a>}
-        <a className="admin-link" href="#/admin">ADMIN</a>
         {module === "map" && <button className="graveyard-link" title="Something lurks in the Pacific…" onClick={() => window.dispatchEvent(new Event("fly-graveyard"))}>☠</button>}
         {cursor && <span>{fmtCoord(cursor[1], cursor[0])}</span>}
         {data && <span>SRC: {data.sources.map((s) => `${s.name.toUpperCase()} ${s.count}`).join(" · ")}</span>}

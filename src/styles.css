@@ -237,8 +237,6 @@ body { background: var(--bg-0); color: var(--text); font-size: 13px; overflow: h
 .lens-title { color: #FBB360; font-weight: 600; margin-right: 4px; }
 .lens-bar .spacer { flex: 1; }
 .pick-star { color: #FBB360; margin-right: 4px; vertical-align: -1px; }
-.admin-link { color: #5F6B7C; cursor: pointer; }
-.admin-link:hover { color: #ABB3BF; }
 .graveyard-link { background: none; border: 0; padding: 0; font: inherit; color: #5F6B7C; cursor: pointer; }
 .graveyard-link:hover { color: #FA999C; }
 
@@ -292,7 +290,6 @@ body { background: var(--bg-0); color: var(--text); font-size: 13px; overflow: h
 .admin-pick-result .spacer, .admin-pick-head .spacer { flex: 1; }
 .admin-pick { background: #1C2127; padding: 8px 10px; margin-bottom: 6px; }
 .admin-pick-head { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; font-size: 13px; }
-.module-overlay.admin-overlay { position: fixed; top: 44px; bottom: 24px; left: 0; right: 0; z-index: 20; }
 .lens-title { white-space: nowrap; flex-shrink: 0; }
 .lens-bar .bp6-tag { flex-shrink: 1; min-width: 0; }
 .lens-bar .clear-link { flex-shrink: 0; }
@@ -357,7 +354,6 @@ body { background: var(--bg-0); color: var(--text); font-size: 13px; overflow: h
 .memo-article > .chips { margin-bottom: 18px; }
 .inspector-memos .memo-article { padding: 8px 0 18px; border-bottom: 1px solid #2F343C; }
 .inspector-memos .memo-article h1 { font-size: 16px; }
-.draft-link { color: #FBB360; cursor: pointer; }
 
 /* ── v0.6 country coverage ────────────────────────────────── */
 .legend-coverage { background: rgba(46,230,214,.18) !important; border: 1px solid #2EE6D6; border-radius: 0 !important; }
