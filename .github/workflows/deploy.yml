@@ -60,6 +60,12 @@ jobs:
           CVR_PASSWORD: ${{ secrets.CVR_PASSWORD }}
         continue-on-error: true
 
+      # Re-match tracked investors' portfolios to the refreshed companies (no network).
+      - name: Build investors
+        if: github.event_name != 'push'
+        run: npm run investors
+        continue-on-error: true
+
       # Grants, patents, public contracts and news. Each source falls back to the
       # previously committed signals if it is unreachable.
       - name: Scrape signals
@@ -72,7 +78,7 @@ jobs:
         run: |
           git config user.name "atlas-bot"
           git config user.email "atlas-bot@users.noreply.github.com"
-          git add public/data/startups.json public/data/signals.json
+          git add public/data/startups.json public/data/signals.json public/data/investors.json
           if ! git diff --cached --quiet; then
             git commit -m "data: refresh startups and signals"
             git push

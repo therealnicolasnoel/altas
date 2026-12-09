@@ -10,6 +10,7 @@ import { categoryOf } from "../signals";
 import { roundColor } from "../buckets";
 import { esc, fmtUsdB } from "../format";
 import { COVERAGE_COLOR } from "../coverage";
+import type { Investor } from "../investors";
 import { CHALLENGER_DEEP, TRENCH_ARC, WRECKS } from "../graveyard";
 
 interface Props {
@@ -25,7 +26,22 @@ interface Props {
   highlightIds?: string[]; // curated picks: gold ring
   coveredIsos?: string[]; // countries highlighted as actively covered
   heat?: GeoJSON.FeatureCollection | null; // trend heatmap points (weight in properties.w)
+  investors?: Investor[]; // tracked VC firms, drawn at their HQ
+  onSelectInvestor?: (id: string) => void;
 }
+
+/** Investor HQs; firms sharing a city fan out on a small ring so each stays clickable. */
+const investorsGeoJSON = (list: Investor[]): GeoJSON.FeatureCollection => {
+  const byCity = new Map<string, Investor[]>();
+  for (const i of list) if (i.lat != null && i.lon != null) byCity.set(i.hqCity, [...(byCity.get(i.hqCity) ?? []), i]);
+  const features: GeoJSON.Feature[] = [];
+  for (const group of byCity.values()) group.forEach((i, k) => {
+    const n = group.length, r = n > 1 ? 0.05 + 0.012 * n : 0, a = (2 * Math.PI * k) / n;
+    features.push({ type: "Feature", geometry: { type: "Point", coordinates: [i.lon! + (r * Math.cos(a)) / Math.cos((i.lat! * Math.PI) / 180), i.lat! + r * Math.sin(a)] },
+      properties: { id: i.id, name: i.name } });
+  });
+  return { type: "FeatureCollection", features };
+};
 
 const STYLE = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
 const FONT = ["Open Sans Regular"];
@@ -58,12 +74,12 @@ const graticule = (): GeoJSON.FeatureCollection => {
   return { type: "FeatureCollection", features: f };
 };
 
-export default function MapView({ startups, selectedId, hoverId, onSelect, onHover, onCursor, signals, selectedSignalId, onSelectSignal, highlightIds = [], coveredIsos = [], heat = null }: Props) {
+export default function MapView({ startups, selectedId, hoverId, onSelect, onHover, onCursor, signals, selectedSignalId, onSelectSignal, highlightIds = [], coveredIsos = [], heat = null, investors = [], onSelectInvestor }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
   const readyRef = useRef(false);
-  const latest = useRef({ startups, onSelect, onHover, onCursor, signals, onSelectSignal });
-  latest.current = { startups, onSelect, onHover, onCursor, signals, onSelectSignal };
+  const latest = useRef({ startups, onSelect, onHover, onCursor, signals, onSelectSignal, investors, onSelectInvestor });
+  latest.current = { startups, onSelect, onHover, onCursor, signals, onSelectSignal, investors, onSelectInvestor };
   const prevHover = useRef<string | null>(null);
 
   useEffect(() => {
@@ -166,6 +182,15 @@ export default function MapView({ startups, selectedId, hoverId, onSelect, onHov
         layout: { "text-field": ["get", "name"], "text-font": FONT, "text-size": 11, "text-offset": [0, 1.4], "text-anchor": "top", "text-optional": true },
         paint: { "text-color": "#C5CBD3", "text-halo-color": "#111418", "text-halo-width": 1.5 },
       });
+      // Investor HQs: white squares-in-spirit (white dot, dark ring) above companies.
+      map.addSource("investors", { type: "geojson", data: investorsGeoJSON(latest.current.investors) });
+      map.addLayer({ id: "investors", type: "circle", source: "investors",
+        paint: { "circle-color": "#F6F7F9", "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 3.5, 8, 6.5],
+          "circle-stroke-color": "#2D72D2", "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 3, 1.5, 8, 2.5] } });
+      map.addLayer({ id: "investors-labels", type: "symbol", source: "investors", minzoom: 6,
+        layout: { "text-field": ["get", "name"], "text-font": FONT, "text-size": 11, "text-offset": [0, -1.3], "text-anchor": "bottom", "text-optional": true },
+        paint: { "text-color": "#F6F7F9", "text-halo-color": "#111418", "text-halo-width": 1.5 } });
+
       // Easter egg: the Mariana Trench, barely visible, where the biggest startup bankruptcies rest.
       map.addSource("trench", { type: "geojson", data: { type: "FeatureCollection", features: [
         { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: TRENCH_ARC } },
@@ -220,6 +245,17 @@ export default function MapView({ startups, selectedId, hoverId, onSelect, onHov
         .setHTML(`<b style="color:${cat.color}">${esc(s.type)}</b><span>${esc(s.title.length > 110 ? s.title.slice(0, 110) + "…" : s.title)}</span><em>${esc(s.date)}${s.amountText ? " · " + esc(s.amountText) : ""}${s.place ? " · " + esc(s.place) : ""}</em>`)
         .addTo(map);
     });
+    map.on("mousemove", "investors", (e) => {
+      const f = e.features?.[0];
+      const inv = f && latest.current.investors.find((x) => x.id === f.properties.id);
+      if (!inv) return;
+      map.getCanvas().style.cursor = "pointer";
+      const n = inv.portfolio.filter((c) => c.startupId).length;
+      popup.setLngLat((f!.geometry as GeoJSON.Point).coordinates as [number, number])
+        .setHTML(`<b>${esc(inv.name)}</b><span>Investor · ${esc(inv.hq)} · ${esc(inv.fundStatus)}</span><em>${inv.portfolio.length} portfolio companies · ${n} on the map</em>`)
+        .addTo(map);
+    });
+    map.on("mouseleave", "investors", () => { map.getCanvas().style.cursor = ""; popup.remove(); });
     map.on("mousemove", "deep", () => {
       map.getCanvas().style.cursor = "pointer";
       popup.setLngLat(CHALLENGER_DEEP).setHTML(`<b>Challenger Deep</b><span>10,935 m below sea level</span><em>Something rests down here…</em>`).addTo(map);
@@ -241,6 +277,8 @@ export default function MapView({ startups, selectedId, hoverId, onSelect, onHov
           .addTo(map);
         return;
       }
+      const firm = map.getLayer("investors") && map.queryRenderedFeatures(e.point, { layers: ["investors"] })[0];
+      if (firm) { popup.remove(); return latest.current.onSelectInvestor?.(firm.properties.id as string); }
       const hit = map.queryRenderedFeatures(e.point, { layers: ["startups"] })[0];
       if (hit) return latest.current.onSelect(hit.properties.id as string);
       const sig = map.getLayer("signals") && map.queryRenderedFeatures(e.point, { layers: ["signals"] })[0];
@@ -251,7 +289,12 @@ export default function MapView({ startups, selectedId, hoverId, onSelect, onHov
 
     const toGraveyard = () => map.flyTo({ center: CHALLENGER_DEEP, zoom: 3.5, speed: 1.6 });
     window.addEventListener("fly-graveyard", toGraveyard);
-    return () => { window.removeEventListener("fly-graveyard", toGraveyard); readyRef.current = false; map.remove(); };
+    const toInvestor = (e: Event) => {
+      const i = latest.current.investors.find((x) => x.id === (e as CustomEvent<string>).detail);
+      if (i?.lat != null) map.flyTo({ center: [i.lon!, i.lat], zoom: 9, speed: 1.6 });
+    };
+    window.addEventListener("fly-investor", toInvestor);
+    return () => { window.removeEventListener("fly-graveyard", toGraveyard); window.removeEventListener("fly-investor", toInvestor); readyRef.current = false; map.remove(); };
   }, []);
 
   // Keep data in sync with filters.
@@ -260,6 +303,12 @@ export default function MapView({ startups, selectedId, hoverId, onSelect, onHov
     const apply = () => (map?.getSource("startups") as GeoJSONSource | undefined)?.setData(toGeoJSON(startups));
     if (readyRef.current) apply(); else map?.once("load", apply);
   }, [startups]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const apply = () => (map?.getSource("investors") as GeoJSONSource | undefined)?.setData(investorsGeoJSON(investors));
+    if (readyRef.current) apply(); else map?.once("load", apply);
+  }, [investors]);
 
   useEffect(() => {
     const map = mapRef.current;

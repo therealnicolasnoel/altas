@@ -11,7 +11,8 @@
     "signals": "node scripts/build-signals.mjs",
     "finland": "node scripts/finland/build.mjs",
     "nordics": "node scripts/nordics/build.mjs NO SE DK",
-    "scrape:all": "node scripts/scrape.mjs && node scripts/finland/build.mjs && node scripts/nordics/build.mjs NO SE DK && node scripts/build-signals.mjs",
+    "investors": "node scripts/build-investors.mjs",
+    "scrape:all": "node scripts/scrape.mjs && node scripts/finland/build.mjs && node scripts/nordics/build.mjs NO SE DK && node scripts/build-investors.mjs && node scripts/build-signals.mjs",
     "memos": "node scripts/build-memos.mjs",
     "predev": "node scripts/build-memos.mjs",
     "prebuild": "node scripts/build-memos.mjs"

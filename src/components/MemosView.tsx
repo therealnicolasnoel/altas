@@ -38,7 +38,7 @@ export default function MemosView({ memos, startupsById, onOpenStartup, initialS
   }, [memos, q, startupsById]);
   const active = memos.find((m) => m.slug === slug) ?? list[0] ?? null;
 
-  if (!memos.length) return <NonIdealState icon="document" title="No memos yet" description="Memos written in the admin appear here and on company profiles." />;
+  if (!memos.length) return <NonIdealState icon="document" title="No memos yet" description="Memos appear here and on company profiles." />;
   return (
     <div className="memos-view">
       <div className="feed-filters memos-list">

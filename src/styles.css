@@ -414,3 +414,25 @@ body { background: var(--bg-0); color: var(--text); font-size: 13px; overflow: h
 .graveyard-popup li small { grid-column: 2; color: var(--text-2); font-size: 10px; }
 .graveyard-popup li u { grid-column: 3; grid-row: 1; text-decoration: none; font-family: var(--mono); color: #FA999C; font-size: 11px; }
 .graveyard-popup li p { grid-column: 2 / 4; margin: 1px 0 0; color: var(--text-2); font-size: 10.5px; }
+
+/* Investors */
+.investors-view .inv-filters { display: flex; gap: 6px; align-items: center; }
+.investors-view .inv-filters .bp6-input-group { flex: 1; }
+.investor-article h3 { margin: 20px 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-2); }
+.investor-article .inv-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
+.investor-article .inv-facts th { width: 120px; vertical-align: top; }
+.investor-article .small, .inspector .small { font-size: 11px; }
+.inv-partners { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+.inv-partner { border: 1px solid var(--line-2); border-radius: 2px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
+.inv-partner .chips { margin-top: 2px; }
+.inv-pq { max-width: 260px; margin-bottom: 6px; }
+.inv-portfolio { width: 100%; }
+.inv-portfolio thead th { color: var(--text-2); font-weight: 500; font-size: 11px; text-align: left; }
+.inv-portfolio tr.clickable, .props tr.clickable { cursor: pointer; }
+.inv-portfolio tr.clickable:hover th, .props tr.clickable:hover th { color: var(--blue-2); }
+.inv-on-map { color: var(--blue-2); margin-right: 6px; }
+.inv-off-map { display: inline-block; width: 10px; margin-right: 6px; }
+.inv-exit { margin-left: 6px; font-size: 10px; }
+.inv-sources { columns: 2; font-size: 11px; }
+.focus-tag { margin-left: 8px; }
+.legend-investor { background: #F6F7F9 !important; border: 2px solid #2D72D2; border-radius: 50%; }

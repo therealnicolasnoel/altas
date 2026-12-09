@@ -27,6 +27,15 @@ Memos are plain Markdown with a front-matter block (`title`, `date`, `author`, `
 
 Everything published is public (repo and site), including notes addressed to a specific fund.
 
+## Investors
+
+The **Investors** tab holds 50 VC firms most active in the Nordics (14 Finland, 15 Sweden, 8 other Nordics, 13 pan-European), from the *Top 50 European VCs – Nordic focus (Dec 2026)* shortlist plus AI research of each firm's own site and deal press. Each firm has its fund status, current fund, stage and ticket, a "what they look for" deep-dive, its partners with the companies each one leads or sits on the board of (only where a source says so), and its full reported portfolio.
+
+- Firm HQs are drawn on the map (white dots); click one to open the firm.
+- **Show portfolio on map** filters the map and list to the firm's companies that have a profile; profiles list their tracked investors and the partner on the deal.
+- Data: `scripts/data/investors/firms.json` (edit by hand) → `npm run investors` ([`scripts/build-investors.mjs`](scripts/build-investors.mjs)) → `public/data/investors.json`. Portfolio companies are matched to profiles by website domain, then name; companies whose funding rounds name a firm are added as "round data".
+- Partner links come mostly from firms' team pages (Northzone, Index, Accel, Earlybird, Tesi, Industrifonden, Inventure publish them); many firms publish none, so those lists stay empty rather than guessed. Each firm's caveats note what could not be verified.
+
 ## Data pipeline
 
 `npm run scrape` runs [`scripts/scrape.mjs`](scripts/scrape.mjs). All sources are free and need no API keys:

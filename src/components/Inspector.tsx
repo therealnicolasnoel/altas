@@ -5,6 +5,7 @@ import SignalCard from "./SignalCard";
 import type { Memo } from "../memos";
 import { COVERAGE_HELP, type CountryCoverage } from "../coverage";
 import { MemoArticle } from "./MemosView";
+import type { Investor, PortfolioCompany } from "../investors";
 import { sectorOf } from "../sectors";
 import { roundColor } from "../buckets";
 import { flag, fmtCoord, fmtNum, fmtUsdB } from "../format";
@@ -12,8 +13,9 @@ import { flag, fmtCoord, fmtNum, fmtUsdB } from "../format";
 const roundLine = (r: Round) =>
   [r.stage === "Undisclosed" ? "Round (stage undisclosed)" : r.stage, r.amountText, r.date].filter(Boolean).join(" · ");
 
-export default function Inspector({ startup: s, signals, memos, coverage, onOpenSignal, onClose }: {
+export default function Inspector({ startup: s, signals, memos, coverage, onOpenSignal, onClose, trackedInvestors = [], onOpenInvestor }: {
   startup: Startup; signals: Signal[]; memos: Memo[]; coverage?: CountryCoverage; onOpenSignal: (id: string) => void; onClose: () => void;
+  trackedInvestors?: { investor: Investor; company: PortfolioCompany }[]; onOpenInvestor?: (id: string) => void;
 }) {
   const selfMap = new Map([[s.id, s]]);
   const memoPanel = memos.length ? (
@@ -128,14 +130,30 @@ export default function Inspector({ startup: s, signals, memos, coverage, onOpen
     />
   );
 
-  const investors = s.investors.length ? (
+  const nInvestors = s.investors.length + trackedInvestors.length;
+  const investors = nInvestors ? (
     <div className="inspector-body">
-      <div className="panel-header"><span>Lead investors <span className="dim">(from funding rounds)</span></span></div>
-      <table className="props">
-        <tbody>
-          {s.investors.map((i) => <tr key={i.id}><th className="inv-name">{i.name}</th><td className="dim">{i.round}</td></tr>)}
-        </tbody>
-      </table>
+      {trackedInvestors.length > 0 && <>
+        <div className="panel-header"><span>Tracked investors <span className="dim">(portfolio)</span></span></div>
+        <table className="props">
+          <tbody>
+            {trackedInvestors.map(({ investor: i, company: c }) => (
+              <tr key={i.id} className="clickable" onClick={() => onOpenInvestor?.(i.id)}>
+                <th className="inv-name"><Icon icon="bank-account" size={10} /> {i.name}{c.status === "exited" ? " (exited)" : ""}</th>
+                <td className="dim">{c.partner ? `Partner: ${c.partner}` : c.via === "rounds" ? "round data" : ""}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </>}
+      {s.investors.length > 0 && <>
+        <div className="panel-header"><span>Lead investors <span className="dim">(from funding rounds)</span></span></div>
+        <table className="props">
+          <tbody>
+            {s.investors.map((i) => <tr key={i.id}><th className="inv-name">{i.name}</th><td className="dim">{i.round}</td></tr>)}
+          </tbody>
+        </table>
+      </>}
     </div>
   ) : empty("bank-account", "investors");
 
@@ -164,7 +182,7 @@ export default function Inspector({ startup: s, signals, memos, coverage, onOpen
         <Tab id="overview" title="Overview" panel={overview} />
         <Tab id="signals" title={<>Signals <Tag minimal round>{signals.length}</Tag></>} panel={signalPanel} />
         <Tab id="memos" title={<>Memos <Tag minimal round>{memos.length}</Tag></>} panel={memoPanel} />
-        <Tab id="investors" title={<>Investors <Tag minimal round>{s.investors.length}</Tag></>} panel={investors} />
+        <Tab id="investors" title={<>Investors <Tag minimal round>{nInvestors}</Tag></>} panel={investors} />
       </Tabs>
     </aside>
   );
