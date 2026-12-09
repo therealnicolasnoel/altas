@@ -130,8 +130,8 @@ export default function NetworkGraph(props: NetworkProps) {
   return (
     <svg className="net-svg" viewBox={`${extent.x} ${extent.y} ${extent.w} ${extent.h}`}
       onWheel={(e) => setView((v) => ({ ...v, k: Math.min(8, Math.max(0.5, v.k * (e.deltaY < 0 ? 1.15 : 0.87))) }))}
-      onMouseDown={(e) => { drag.current = { x: e.clientX, y: e.clientY }; }}
-      onMouseMove={(e) => {
+      onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY }; }}
+      onPointerMove={(e) => {
         if (!drag.current) return;
         const svg = e.currentTarget.getBoundingClientRect();
         const f = extent.w / svg.width / view.k;
@@ -139,7 +139,7 @@ export default function NetworkGraph(props: NetworkProps) {
         drag.current = { x: e.clientX, y: e.clientY };
         setView((v) => ({ ...v, x: v.x + dx, y: v.y + dy }));
       }}
-      onMouseUp={() => { drag.current = null; }} onMouseLeave={() => { drag.current = null; }}>
+      onPointerUp={() => { drag.current = null; }} onPointerLeave={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}>
       <g transform={`translate(${extent.x + extent.w / 2} ${extent.y + extent.h / 2}) scale(${view.k}) translate(${-(extent.x + extent.w / 2) + view.x} ${-(extent.y + extent.h / 2) + view.y})`}>
         {g.links.map((l, i) => {
           const a = l.source as GNode, b = l.target as GNode;

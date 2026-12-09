@@ -439,7 +439,7 @@ body { background: var(--bg-0); color: var(--text); font-size: 13px; overflow: h
 .inv-mode { display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-bottom: 1px solid var(--line-2); flex-wrap: wrap; }
 .inv-mode .bp6-control { margin: 0; font-size: 12px; }
 .inv-network { position: relative; overflow: hidden; }
-.net-svg { width: 100%; height: 100%; display: block; cursor: grab; background: #0E1013; }
+.net-svg { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; background: #0E1013; }
 .net-svg:active { cursor: grabbing; }
 .net-link { stroke: #8F99A8; }
 .net-link.leads { stroke: #9D3F9D; }
@@ -459,3 +459,69 @@ body { background: var(--bg-0); color: var(--text); font-size: 13px; overflow: h
 /* Virtualised list: rows are absolutely positioned inside a full-height spacer. */
 .result-spacer { position: relative; }
 .result-spacer .result-row { position: absolute; left: 0; right: 0; box-sizing: border-box; }
+
+/* ---------- Phones ---------- */
+.sheet-handle { display: none; }
+@media (max-width: 768px) {
+  html, body, #root { height: 100%; overflow: hidden; }
+  .app { grid-template-rows: auto 1fr 22px; height: 100dvh; }
+
+  /* Top bar: icon-only modules on one row, search on a second full-width row. */
+  .app-nav.bp6-navbar, .app-nav { height: auto; flex-wrap: wrap; padding: 4px 8px; row-gap: 4px; }
+  .app-nav > div { height: 36px; float: none; }
+  .app-nav .bp6-navbar-group.bp6-align-left { flex: 1 1 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .app-nav .bp6-navbar-group.bp6-align-left .bp6-button-text { display: none; }
+  .app-nav .bp6-navbar-group.bp6-align-left .bp6-button { padding: 0 8px; }
+  .app-nav .bp6-navbar-divider { display: none; }
+  .app-nav .bp6-navbar-group.bp6-align-right { width: 100%; order: 3; }
+  .omnisearch { width: auto; flex: 1; }
+  .omnisearch input { font-size: 16px; } /* 16px stops iOS zooming into the field */
+  .omnisearch kbd { display: none; }
+  .fund-switch { margin-right: 6px; max-width: 40vw; }
+  .fund-switch .bp6-button-text { overflow: hidden; text-overflow: ellipsis; }
+
+  /* Map fills the screen; the left panel becomes a bottom sheet. */
+  .app-body { display: block; }
+  .map-wrap { position: absolute; inset: 0; }
+  .map-wrap::after { display: none; }
+  .panel.left {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 15; width: auto; height: 44px;
+    border-right: 0; border-top: 1px solid var(--line-2); border-radius: 10px 10px 0 0;
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.5); transition: height 0.22s ease; overflow: hidden;
+  }
+  .panel.left.sheet-open { height: calc(100% - 8px); overflow-y: auto; }
+  .panel.left.sheet-open .result-list { min-height: 60vh; }
+  .sheet-handle {
+    display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0 8px; flex-shrink: 0; cursor: pointer;
+    position: sticky; top: 0; z-index: 2; background: var(--bg-1); font-size: 12px; color: var(--text-2);
+  }
+  .sheet-handle i { width: 36px; height: 4px; border-radius: 2px; background: var(--line-2); }
+  .map-legend { display: none; }
+  .maplibregl-ctrl-bottom-right { bottom: 48px; }
+  .maplibregl-ctrl-top-right .maplibregl-ctrl-group { display: none; } /* pinch to zoom */
+
+  /* Company / signal panel: full screen over everything. */
+  .panel.right { position: fixed; inset: 0; z-index: 30; width: auto; border-left: 0; }
+  .inspector-head .bp6-button { min-width: 40px; min-height: 40px; }
+
+  /* Status bar: just the essentials. */
+  .statusbar { gap: 10px; font-size: 9px; }
+  .statusbar > span:nth-child(n+3), .statusbar > .clear-link { display: none; }
+  .statusbar > .graveyard-link { display: inline; }
+
+  /* Module overlays (signals, memos, investors): one column. */
+  .module-overlay { z-index: 20; }
+  .memos-view, .signals-feed { flex-direction: column; }
+  .feed-filters, .memos-list { width: 100%; max-height: 34vh; border-right: 0; border-bottom: 1px solid var(--line-2); }
+  .memos-reader { min-height: 0; }
+  .memo-article { padding: 16px 14px 60px; }
+  .memo-article h1 { font-size: 20px; }
+  .inv-mode { padding: 6px 10px; gap: 8px; }
+  .inv-partners { grid-template-columns: 1fr; }
+  .inv-sources { columns: 1; }
+  .investor-article .inv-facts th { width: 96px; }
+  .inv-portfolio th:nth-child(4), .inv-portfolio td:nth-child(4) { display: none; }
+  .net-legend { font-size: 9.5px; gap: 8px; right: 8px; }
+  .net-scouted { left: 8px; right: 8px; max-width: none; max-height: 30%; }
+  .app-popup { display: none; } /* no hover on touch; tap opens the panel */
+}

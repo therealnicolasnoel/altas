@@ -50,6 +50,8 @@ export default function App() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selectedSignalId, setSelectedSignalId] = useState<string | null>(null);
   const [module, setModule] = useState<Module>("map");
+  // Phones: the filters + list panel is a bottom sheet over the map.
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [keywords, setKeywords] = useState<string[]>([]);
   // Fund views
   const [funds, setFunds] = useState<FundView[] | null>(null);
@@ -225,7 +227,7 @@ export default function App() {
   }, [selectedBase]);
   const selected = selectedFull?.id === selectedBase?.id ? selectedFull : selectedBase;
   const selectedSignal = selectedSignalId ? signals.find((s) => s.id === selectedSignalId) ?? null : null;
-  const openStartup = useCallback((id: string | null) => { setSelectedSignalId(null); setSelectedId(id); if (id) setModule("map"); }, []);
+  const openStartup = useCallback((id: string | null) => { setSelectedSignalId(null); setSelectedId(id); if (id) { setModule("map"); setSheetOpen(false); } }, []);
   const openInvestor = (id: string) => { setInvestorId(id); setModule("investors"); };
   const openSignal = (id: string | null) => { setSelectedId(null); setSelectedSignalId(id); if (id) setModule("map"); };
   const filtersActive = (investorFocus ? 1 : 0) + rounds.size + valuations.size + countries.size + withSignals.size + keywords.length + (query ? 1 : 0) + (coveredOnly ? 1 : 0);
@@ -233,7 +235,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <Navbar className="app-nav">
+      <Navbar className={`app-nav ${query ? "has-query" : ""}`}>
         <Navbar.Group align={Alignment.LEFT}>
           <div className="app-logo"><span className="app-logo-mark">◆</span></div>
           <Navbar.Divider />
@@ -269,14 +271,18 @@ export default function App() {
             leftIcon="search"
             placeholder="Search companies, founders, investors…"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => { setQuery(e.target.value); if (e.target.value) setSheetOpen(true); }}
             rightElement={query ? <Button minimal icon="cross" onClick={() => setQuery("")} /> : <kbd className="kbd-hint">/</kbd>}
           />
         </Navbar.Group>
       </Navbar>
 
       <div className="app-body">
-        <aside className="panel left">
+        <aside className={`panel left ${sheetOpen ? "sheet-open" : ""}`}>
+          <div className="sheet-handle" onClick={() => setSheetOpen((v) => !v)}>
+            <i />
+            <span>{sheetOpen ? "Show map" : `${filtered.length.toLocaleString("en-US")} companies · filters`}</span>
+          </div>
           {fund && (
             <div className="lens-bar">
               <span className="lens-title"><Icon icon="bookmark" size={11} /> {fund.name} lens</span>
