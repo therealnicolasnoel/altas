@@ -159,6 +159,8 @@ export default function App() {
 
   const focusInvestor = investors.find((i) => i.id === investorFocus) ?? null;
   const focusIds = useMemo(() => new Set(focusInvestor?.portfolio.flatMap((c) => (c.startupId ? [c.startupId] : [])) ?? []), [focusInvestor]);
+  // Scouted = companies linked from memos.
+  const scoutedStartups = useMemo(() => [...new Set((memosPub ?? []).flatMap((m) => m.companies))].flatMap((id) => all.filter((s) => s.id === id)), [memosPub, all]);
   const investorsOf = useMemo(() => investorsByStartup(investors), [investors]);
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -388,8 +390,6 @@ export default function App() {
                 selectedSignalId={selectedSignalId}
                 onSelectSignal={openSignal}
                 highlightIds={pickIds}
-                investors={investors}
-                onSelectInvestor={openInvestor}
                 coveredIsos={coveredIsos}
                 heat={heat?.points ?? null}
               />
@@ -397,7 +397,6 @@ export default function App() {
                 <span className="legend-title">Latest round</span>
                 {ROUND_BUCKETS.map((b) => <span key={b.key}><i style={{ background: b.color }} />{b.key}</span>)}
                 {coveredIsos.length > 0 && <span><i className="legend-coverage" />Actively covered</span>}
-                {investors.length > 0 && <span><i className="legend-investor" />Investor HQ</span>}
                 <span className="dim">● size = valuation · ○ signal</span>
               </div>
               {module === "brief" && fund && (
@@ -423,7 +422,7 @@ export default function App() {
                   <InvestorsView investors={investors} startupsById={startupsById} selectedId={investorId} onSelect={setInvestorId}
                     onOpenStartup={openStartup}
                     onShowPortfolio={(id) => { setInvestorFocus(id); setSelectedId(null); setModule("map"); }}
-                    onShowOnMap={(id) => { setModule("map"); window.dispatchEvent(new CustomEvent("fly-investor", { detail: id })); }} />
+                    scouted={scoutedStartups} />
                 </div>
               )}
             </>

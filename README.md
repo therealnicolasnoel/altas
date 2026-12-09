@@ -31,7 +31,8 @@ Everything published is public (repo and site), including notes addressed to a s
 
 The **Investors** tab holds 50 VC firms most active in the Nordics (14 Finland, 15 Sweden, 8 other Nordics, 13 pan-European), from the *Top 50 European VCs – Nordic focus (Dec 2026)* shortlist plus AI research of each firm's own site and deal press. Each firm has its fund status, current fund, stage and ticket, a "what they look for" deep-dive, its partners with the companies each one leads or sits on the board of (only where a source says so), and its full reported portfolio.
 
-- Firm HQs are drawn on the map (white dots); click one to open the firm.
+- **Network** (toggle at the top of the tab): a force graph of the selected firm, its partners and portfolio, and the tracked firms that co-invest in the same companies; or all firms linked through shared companies. Scroll to zoom, drag to pan, click a node to open it.
+- **Scouted startups** (network option): companies linked from memos join the graph, with solid links to firms that already back them and dashed links to firms whose thesis covers their sector and to same-sector portfolio companies.
 - **Show portfolio on map** filters the map and list to the firm's companies that have a profile; profiles list their tracked investors and the partner on the deal.
 - Data: `scripts/data/investors/firms.json` (edit by hand) → `npm run investors` ([`scripts/build-investors.mjs`](scripts/build-investors.mjs)) → `public/data/investors.json`. Portfolio companies are matched to profiles by website domain, then name; companies whose funding rounds name a firm are added as "round data".
 - Partner links come mostly from firms' team pages (Northzone, Index, Accel, Earlybird, Tesi, Industrifonden, Inventure publish them); many firms publish none, so those lists stay empty rather than guessed. Each firm's caveats note what could not be verified.

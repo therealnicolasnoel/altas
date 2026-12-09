@@ -1,8 +1,10 @@
 import { useMemo, useState } from "react";
-import { AnchorButton, Button, HTMLSelect, Icon, InputGroup, NonIdealState, Tag, Tooltip } from "@blueprintjs/core";
+import { AnchorButton, Button, ButtonGroup, Checkbox, HTMLSelect, Icon, InputGroup, NonIdealState, Tag, Tooltip } from "@blueprintjs/core";
 import type { Startup } from "../types";
 import { FUND_STATUS_INTENT, type Investor, type PortfolioCompany } from "../investors";
 import { flag } from "../format";
+import NetworkGraph from "./NetworkGraph";
+import { investorsByStartup } from "../investors";
 
 interface Props {
   investors: Investor[];
@@ -11,7 +13,7 @@ interface Props {
   onSelect: (id: string) => void;
   onOpenStartup: (id: string) => void;
   onShowPortfolio: (id: string) => void;
-  onShowOnMap: (id: string) => void;
+  scouted: Startup[]; // companies linked from memos
 }
 
 const GROUPS = ["All", "Finland", "Sweden", "Nordics", "Pan-European"];
@@ -43,10 +45,15 @@ function PortfolioRow({ c, startupsById, onOpenStartup }: { c: PortfolioCompany;
   );
 }
 
-export default function InvestorsView({ investors, startupsById, selectedId, onSelect, onOpenStartup, onShowPortfolio, onShowOnMap }: Props) {
+export default function InvestorsView({ investors, startupsById, selectedId, onSelect, onOpenStartup, onShowPortfolio, scouted }: Props) {
   const [q, setQ] = useState("");
   const [group, setGroup] = useState("All");
   const [pq, setPq] = useState("");
+  const [mode, setMode] = useState<"profile" | "network">("profile");
+  const [scope, setScope] = useState<"firm" | "all">("firm");
+  const [showPartners, setShowPartners] = useState(true);
+  const [showScouted, setShowScouted] = useState(false);
+  const backedBy = useMemo(() => investorsByStartup(investors), [investors]);
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
     return investors.filter((i) => (group === "All" || i.group === group) &&
@@ -75,7 +82,50 @@ export default function InvestorsView({ investors, startupsById, selectedId, onS
           </div>
         ))}
       </div>
-      {inv && (
+      <div className="inv-main">
+      <div className="inv-mode">
+        <ButtonGroup>
+          <Button small icon="id-number" text="Profile" active={mode === "profile"} onClick={() => setMode("profile")} />
+          <Button small icon="graph" text="Network" active={mode === "network"} onClick={() => setMode("network")} />
+        </ButtonGroup>
+        {mode === "network" && <>
+          <HTMLSelect minimal value={scope} onChange={(e) => setScope(e.target.value as "firm" | "all")}
+            options={[{ value: "firm", label: inv ? `${inv.name} + co-investors` : "Selected firm" }, { value: "all", label: "All firms (shared companies)" }]} />
+          {scope === "firm" && <Checkbox inline checked={showPartners} label="Partners" onChange={(e) => setShowPartners(e.currentTarget.checked)} />}
+          <Checkbox inline checked={showScouted} label={`Scouted startups (${scouted.length})`} onChange={(e) => setShowScouted(e.currentTarget.checked)} />
+        </>}
+      </div>
+      {mode === "network" && (
+        <div className="memos-reader inv-network">
+          <NetworkGraph investors={investors} focus={scope === "firm" ? inv : null} showPartners={showPartners}
+            scouted={showScouted ? scouted : []} startupsById={startupsById} onOpenStartup={onOpenStartup} onSelectInvestor={onSelect} />
+          <div className="net-legend mono">
+            <span><i className="firm" />Firm</span>
+            {scope === "firm" && showPartners && <span><i style={{ background: "#9D3F9D" }} />Partner</span>}
+            <span><i style={{ background: "#BD6BBD" }} />Company (sector colour)</span>
+            <span><i style={{ background: "#5F6B7C" }} />No profile</span>
+            {showScouted && <span><i style={{ background: "#FBB360" }} />Scouted</span>}
+            {showScouted && <span><b className="dash" />fit / similar</span>}
+            <span className="dim">scroll to zoom · drag to pan · click to open</span>
+          </div>
+          {showScouted && (
+            <div className="net-scouted">
+              <b>Scouted startups</b>
+              {scouted.length === 0 ? <div className="dim small">Link companies in a memo to see how they connect to the network.</div>
+                : scouted.map((s) => {
+                  const backers = backedBy.get(s.id) ?? [];
+                  return (
+                    <div key={s.id} className="small">
+                      <a onClick={() => onOpenStartup(s.id)}>{s.name}</a>{" "}
+                      <span className="dim">{backers.length ? `backed by ${backers.map((b) => b.investor.name + (b.company.partner ? ` (${b.company.partner})` : "")).join(", ")}` : "no tracked investor yet"}</span>
+                    </div>
+                  );
+                })}
+            </div>
+          )}
+        </div>
+      )}
+      {mode === "profile" && inv && (
         <div className="memos-reader">
           <article className="memo-article investor-article">
             <div className="inspector-type"><Icon icon="bank-account" size={12} /> INVESTOR · #{inv.rank} · {inv.group}</div>
@@ -87,7 +137,6 @@ export default function InvestorsView({ investors, startupsById, selectedId, onS
             </div>
             <div className="inv-actions">
               {onMap > 0 && <Button small intent="primary" icon="map" text={`Show ${onMap} portfolio companies on map`} onClick={() => onShowPortfolio(inv.id)} />}
-              {inv.lat != null && <Button small minimal icon="map-marker" text="Locate HQ" onClick={() => onShowOnMap(inv.id)} />}
               {inv.website && <AnchorButton small minimal icon="link" text={host(inv.website)} href={inv.website} target="_blank" rel="noreferrer" />}
             </div>
 
@@ -140,6 +189,7 @@ export default function InvestorsView({ investors, startupsById, selectedId, onS
           </article>
         </div>
       )}
+      </div>
     </div>
   );
 }
