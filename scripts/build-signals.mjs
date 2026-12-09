@@ -45,21 +45,28 @@ async function step(label, fn, key) {
 }
 
 /** Share issues the Finland scraper stored as rounds (source "PRH trade register"), last 3 years. */
+// Trade registers whose filings become funding signals: round source → company page.
+const REGISTERS = {
+  "PRH trade register": { url: (id) => `https://tietopalvelu.ytj.fi/yritys/${id}`, type: "Share issue registered", verb: "issued new shares" },
+  "Brønnøysund register": { url: (id) => `https://virksomhet.brreg.no/nb/oppslag/enheter/${id}`, type: "Share capital change registered", verb: "changed its share capital" },
+};
+
 function registerSignals(startups) {
   const since = `${new Date().getFullYear() - 3}`;
   return startups.flatMap((s) => s.rounds
-    .filter((r) => r.source === "PRH trade register" && r.date >= since)
+    .filter((r) => REGISTERS[r.source] && r.date >= since)
     .map((r) => {
+      const reg = REGISTERS[r.source];
       const day = r.evidence.match(/\d{4}-\d{2}-\d{2}/)?.[0] ?? `${r.date}-01`;
       return {
-        id: `prh-${s.businessId}-${day}`,
+        id: `reg-${s.countryCode.toLowerCase()}-${s.businessId}-${day}`,
         category: "funding",
-        type: "Share issue registered",
-        title: `${s.name} issued new shares`,
-        summary: `${r.evidence}. Trade-register filing; the amount and investors are not public.`,
+        type: reg.type,
+        title: `${s.name} ${reg.verb}`,
+        summary: `${r.evidence}. Trade-register filing; the amount raised and investors are not public.`,
         date: day,
-        url: `https://tietopalvelu.ytj.fi/yritys/${s.businessId}`,
-        source: "PRH trade register",
+        url: reg.url(s.businessId),
+        source: r.source,
         lat: s.lat, lon: s.lon, place: s.hqCity ?? s.country, countryCode: s.countryCode,
         org: s.legalName ?? s.name,
         startupIds: [s.id],

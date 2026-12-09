@@ -1,3 +1,4 @@
+import { registerOf } from "../registers";
 import { Button, Callout, NonIdealState, Tab, Tabs, Tag, Icon, Tooltip } from "@blueprintjs/core";
 import type { Round, Signal, Startup } from "../types";
 import SignalCard from "./SignalCard";
@@ -78,8 +79,8 @@ export default function Inspector({ startup: s, signals, memos, coverage, onOpen
           <tr><th>Website</th><td>{s.website ? <a href={s.website} target="_blank" rel="noreferrer">{host}</a> : "—"}</td></tr>
           {s.yc && <tr><th>Y Combinator</th><td><a href={s.yc.url} target="_blank" rel="noreferrer">{s.yc.batch}</a>{s.yc.stage && <span className="dim"> · {s.yc.stage} stage</span>}</td></tr>}
           {s.tags.length > 0 && <tr><th>Tags</th><td className="tag-cell">{s.tags.map((t) => <Tag key={t} minimal>{t}</Tag>)}</td></tr>}
-          {s.businessId && <tr><th>Business ID</th><td className="mono">{s.countryCode === "FI"
-            ? <a href={`https://tietopalvelu.ytj.fi/yritys/${s.businessId}`} target="_blank" rel="noreferrer">{s.businessId}</a> : s.businessId}{s.legalName && <span className="dim sans"> · {s.legalName}</span>}</td></tr>}
+          {s.businessId && <tr><th>{registerOf(s.countryCode)?.label ?? "Business ID"}</th><td className="mono">{registerOf(s.countryCode)
+            ? <a href={registerOf(s.countryCode)!.url(s.businessId)} target="_blank" rel="noreferrer">{s.businessId}</a> : s.businessId}{s.legalName && <span className="dim sans"> · {s.legalName}</span>}</td></tr>}
           {s.evidence && s.evidence.length > 0 && <tr><th>Why listed</th><td><ul className="evidence-list">{s.evidence.map((e, i) => <li key={i}>{e}</li>)}</ul></td></tr>}
           <tr><th>Object ID</th><td className="mono dim">{s.id}{s.wikidata ? ` · ${s.wikidata}` : ""}</td></tr>
         </tbody>

@@ -1,9 +1,24 @@
 {
-  "updatedAt": "2026-12-08T14:00:00.000Z",
+  "updatedAt": "2026-12-09T09:14:35.909Z",
   "countries": {
     "FI": {
       "status": "active",
       "note": "Dedicated scraper: PRH trade register, CORDIS, share issues and AI research",
+      "since": "2026-12"
+    },
+    "NO": {
+      "status": "active",
+      "note": "Dedicated scraper: Brønnøysund register (incl. share-capital changes), CORDIS and AI research",
+      "since": "2026-12"
+    },
+    "SE": {
+      "status": "active",
+      "note": "Dedicated scraper: Bolagsverket register, CORDIS and AI research",
+      "since": "2026-12"
+    },
+    "DK": {
+      "status": "active",
+      "note": "Dedicated scraper: AI research and CORDIS (CVR register once credentials are set)",
       "since": "2026-12"
     }
   }

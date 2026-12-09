@@ -50,6 +50,16 @@ jobs:
           FI_NOTICES_MINUTES: 25
         continue-on-error: true
 
+      # Norway, Sweden, Denmark (actively covered): national registers (Brønnøysund, Bolagsverket,
+      # CVR when CVR_USER / CVR_PASSWORD secrets are set) + CORDIS + AI research lists.
+      - name: Scrape Norway, Sweden, Denmark
+        if: github.event_name != 'push'
+        run: npm run nordics
+        env:
+          CVR_USER: ${{ secrets.CVR_USER }}
+          CVR_PASSWORD: ${{ secrets.CVR_PASSWORD }}
+        continue-on-error: true
+
       # Grants, patents, public contracts and news. Each source falls back to the
       # previously committed signals if it is unreachable.
       - name: Scrape signals

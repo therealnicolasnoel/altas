@@ -36,10 +36,14 @@ SELECT ?pub ?fn ?date ?title WHERE {
 export async function patentSignals(startups, index) {
   const names = [...new Set(startups.flatMap(variantsFor))];
   const rows = [];
+  let failed = 0, batches = 0;
   for (const batch of chunk(names, 250)) {
-    try { rows.push(...(await query(batch))); } catch (err) { console.warn(`  ! EPO batch failed: ${err.message}`); }
+    batches++;
+    try { rows.push(...(await query(batch))); } catch (err) { failed++; console.warn(`  ! EPO batch failed: ${err.message}`); }
     await sleep(400);
   }
+  // Every batch failed (EPO down or blocking us): throw so the previous run's patents are kept.
+  if (batches && failed === batches) throw new Error(`all ${batches} EPO batches failed`);
   const byId = new Map(startups.map((s) => [s.id, s]));
   const perStartup = new Map();
   for (const r of rows) {

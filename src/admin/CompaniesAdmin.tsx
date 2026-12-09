@@ -5,6 +5,7 @@ import { roundColor } from "../buckets";
 import { flag } from "../format";
 import { applyPatch, isDataEdit, type CompanyPatch } from "../overrides";
 import { slugify } from "../funds";
+import { REGISTER_ROUND_SOURCES, registerOf } from "../registers";
 import { ListInput } from "./FundsAdmin";
 import type { AdminStore } from "./store";
 
@@ -56,7 +57,8 @@ export default function CompaniesAdmin({ store, scraped, countries }: {
       if (f.status === "edited" && !(p && isDataEdit(p))) return false;
       if (f.status === "hidden" && !p?.hidden) return false;
       if (f.status === "visible" && p?.hidden) return false;
-      if (f.status === "issues" && c.rounds.filter((r) => r.source === "PRH trade register").length < 2) return false;
+      if (f.status === "noid" && c.businessId) return false;
+      if (f.status === "issues" && c.rounds.filter((r) => REGISTER_ROUND_SOURCES.has(r.source)).length < (c.countryCode === "FI" ? 2 : 1)) return false;
       if (f.quality && c.completeness.quality !== f.quality) return false;
       if (f.missing && !c.completeness.missing.includes(f.missing)) return false;
       if (f.source && !c.sources.some((x) => sourceOf(x.name) === f.source)) return false;
@@ -139,7 +141,7 @@ export default function CompaniesAdmin({ store, scraped, countries }: {
             <HTMLSelect minimal value={f.tier} onChange={(e) => setFilter("tier", e.target.value)}
               options={[{ value: "", label: "Confirmed + candidates" }, { value: "confirmed", label: "Confirmed" }, { value: "candidate", label: "Register candidates" }]} />
             <HTMLSelect minimal value={f.status} onChange={(e) => setFilter("status", e.target.value)}
-              options={[{ value: "", label: "Any status" }, { value: "unreviewed", label: "Not reviewed" }, { value: "reviewed", label: "Reviewed" }, { value: "edited", label: "Data edited" }, { value: "hidden", label: "Hidden" }, { value: "visible", label: "Not hidden" }, { value: "issues", label: "2+ share issues (likely VC-backed)" }]} />
+              options={[{ value: "", label: "Any status" }, { value: "unreviewed", label: "Not reviewed" }, { value: "reviewed", label: "Reviewed" }, { value: "edited", label: "Data edited" }, { value: "hidden", label: "Hidden" }, { value: "visible", label: "Not hidden" }, { value: "issues", label: "Raised capital (register filings)" }, { value: "noid", label: "Not matched to a register" }]} />
             <HTMLSelect minimal value={f.quality} onChange={(e) => setFilter("quality", e.target.value)}
               options={[{ value: "", label: "Any quality" }, { value: "complete", label: "Complete" }, { value: "partial", label: "Partial" }, { value: "sparse", label: "Sparse" }]} />
             <HTMLSelect minimal value={f.missing} onChange={(e) => setFilter("missing", e.target.value)}
@@ -190,8 +192,8 @@ export default function CompaniesAdmin({ store, scraped, countries }: {
               </div>
             </div>
             <div className="admin-row">
-              {view.businessId && <Tag minimal className="mono">{view.countryCode === "FI"
-                ? <a href={`https://tietopalvelu.ytj.fi/yritys/${view.businessId}`} target="_blank" rel="noreferrer">Y-tunnus {view.businessId}</a> : view.businessId}</Tag>}
+              {view.businessId && <Tag minimal className="mono">{registerOf(view.countryCode)
+                ? <a href={registerOf(view.countryCode)!.url(view.businessId)} target="_blank" rel="noreferrer">{registerOf(view.countryCode)!.label} {view.businessId}</a> : view.businessId}</Tag>}
               {view.legalName && <span className="dim">{view.legalName}</span>}
               <span className="spacer" />
               <Switch checked={tierOf(view) === "confirmed"} innerLabel="Candidate" innerLabelChecked="Confirmed startup"

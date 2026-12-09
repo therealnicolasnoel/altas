@@ -12,8 +12,15 @@ const FEEDS = [
   { name: "Tech.eu", url: "https://tech.eu/feed/" },
   { name: "TechCrunch Europe", url: "https://techcrunch.com/tag/europe/feed/" },
   { name: "ArcticStartup", url: "https://arcticstartup.com/feed/" },
+  { name: "Breakit", url: "https://www.breakit.se/feed/artiklar" },
+  { name: "Techsavvy", url: "https://techsavvy.media/feed/" },
 ];
-const gnews = (q, fi = false) => `https://news.google.com/rss/search?${new URLSearchParams({ q: `${q} when:${DAYS}d`, ...(fi ? { hl: "fi", gl: "FI", ceid: "FI:fi" } : { hl: "en-GB", gl: "GB", ceid: "GB:en" }) })}`;
+// Google News editions for the actively covered countries' local-language press.
+const LOCALES = { fi: ["fi", "FI"], sv: ["sv", "SE"], no: ["no", "NO"], da: ["da", "DK"] };
+const gnews = (q, loc = null) => {
+  const [hl, gl] = LOCALES[loc] ?? ["en-GB", "GB"];
+  return `https://news.google.com/rss/search?${new URLSearchParams({ q: `${q} when:${DAYS}d`, hl, gl, ceid: `${gl}:${hl.split("-")[0]}` })}`;
+};
 const TOPIC_QUERIES = [
   { q: "European startup raises seed round", kind: "funding" },
   { q: "European startup Series A funding", kind: "funding" },
@@ -25,11 +32,22 @@ const TOPIC_QUERIES = [
   // Finland (actively covered): English and Finnish-language press.
   { q: "Finnish startup raises", kind: "funding" },
   { q: "Helsinki startup funding", kind: "funding" },
-  { q: "suomalainen startup keräsi rahoitusta", kind: "funding", fi: true },
-  { q: "suomalainen kasvuyritys rahoituskierros", kind: "funding", fi: true },
-  { q: "suomalainen pääomasijoittaja rahasto", kind: "fund", fi: true },
+  { q: "suomalainen startup keräsi rahoitusta", kind: "funding", loc: "fi" },
+  { q: "suomalainen kasvuyritys rahoituskierros", kind: "funding", loc: "fi" },
+  { q: "suomalainen pääomasijoittaja rahasto", kind: "fund", loc: "fi" },
+  // Sweden, Norway, Denmark (actively covered).
+  { q: "Swedish startup raises", kind: "funding" },
+  { q: "Norwegian startup raises", kind: "funding" },
+  { q: "Danish startup raises", kind: "funding" },
+  { q: "svenskt startup tar in miljoner", kind: "funding", loc: "sv" },
+  { q: "startupbolag nyemission riskkapital", kind: "funding", loc: "sv" },
+  { q: "norsk oppstartsselskap henter millioner", kind: "funding", loc: "no" },
+  { q: "gründerselskap emisjon investorer", kind: "funding", loc: "no" },
+  { q: "dansk startup rejser millioner", kind: "funding", loc: "da" },
+  { q: "iværksættervirksomhed kapitalrejsning investorer", kind: "funding", loc: "da" },
 ];
-const FI_FUNDING = /\b(keräsi|kerää|rahoitus\w*|sijoitus\w*|miljoonan)\b/i;
+// Local-language funding words (fi, sv, no, da).
+const FI_FUNDING = /\b(keräsi|kerää|rahoitus\w*|sijoitus\w*|miljoonan|tar in|nyemission|riskkapital|henter|emisjon|rejser|kapitalrejsning|investering\w*)\b/i;
 
 const FUND_RE = /\b(closes?|closed|launch(?:es|ed)?|raises?|raised|hits|announces?|unveils?|debuts?)\b[^.]{0,60}\b(fund|funds|vehicle)\b|\b(fund (?:I{1,3}|IV|V|VI{0,3}|\d))\b|\bfirst close\b|\bfinal close\b/i;
 const FUNDING_RE = /\b(raises?|raised|secures?|secured|lands?|bags?|funding|investment|Series [A-H]|seed round|pre-seed)\b/i;
@@ -66,7 +84,7 @@ function classify(title, hint) {
 export async function newsSignals(index, { companyQueries = [], fundQueries = [] } = {}) {
   const jobs = [
     ...FEEDS.map((f) => ({ url: f.url, label: f.name, kind: null })),
-    ...TOPIC_QUERIES.map((t) => ({ url: gnews(t.q, t.fi), label: "Google News", kind: t.kind })),
+    ...TOPIC_QUERIES.map((t) => ({ url: gnews(t.q, t.loc), label: "Google News", kind: t.kind })),
     ...companyQueries.map((n) => ({ url: gnews(`"${n}"`), label: "Google News", kind: "startup", must: n })),
     ...fundQueries.map((n) => ({ url: gnews(`"${n}" fund OR invests OR portfolio`), label: "Google News", kind: "fund", must: n })),
   ];

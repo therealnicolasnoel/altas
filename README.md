@@ -50,7 +50,7 @@ Round extraction is heuristic: every extracted round keeps the sentence it came 
 
 ## Trend heatmap
 
-The **Trend heatmap** section at the top of the left panel draws a heatmap over every **actively covered** country. Finland is the first; marking another country active in Admin → Coverage adds it automatically. Each lens ([`src/heatmap.ts`](src/heatmap.ts)) turns a company into a weight:
+The **Trend heatmap** section at the top of the left panel draws a heatmap over every **actively covered** country. Finland, Norway, Sweden and Denmark are active; marking another country active in Admin → Coverage adds it automatically. Each lens ([`src/heatmap.ts`](src/heatmap.ts)) turns a company into a weight:
 
 | Lens | Weight | Trend readout |
 | --- | --- | --- |
@@ -84,6 +84,18 @@ Clean-up happens in **Admin → Companies**:
 - Select rows, or act on everything shown, to confirm, mark reviewed, hide or unhide.
 - Review state lives in `overrides.json` like any other edit, so it survives re-scrapes.
 
+## Norway, Sweden and Denmark scrapers (actively covered)
+
+`npm run nordics` runs [`scripts/nordics/build.mjs`](scripts/nordics/build.mjs) (`NO SE DK`, or any subset) with the same method as Finland: tiers, evidence and admin clean-up work identically. Per-country settings live in [`scripts/nordics/countries.mjs`](scripts/nordics/countries.mjs); each register is an adapter in [`scripts/nordics/registers/`](scripts/nordics/registers/), so adding a country means one adapter, one config entry and a research file.
+
+| Country | Register (backbone) | Funding from the register | AI research |
+| --- | --- | --- | --- |
+| Norway | [Brønnøysund Enhetsregisteret](https://data.brreg.no/enhetsregisteret/api/docs/index.html) bulk CSV (NLOD): org number, NACE, website, employees, purpose | Latest share-capital change, shown as a *Share issue* round and a funding signal | [`scripts/data/norway/research.json`](scripts/data/norway/research.json): tech.eu rounds, Investinor, Sarsia, Nysnø, Inven2, SINTEF, Kjeller / ESA BIC, clusters |
+| Sweden | [Bolagsverket](https://vardefulla-datamangder.bolagsverket.se/) high-value-dataset bulk file: org number, registration date, business description (no industry codes, so the description is keyword-classified) | Not in the free file | [`scripts/data/sweden/research.json`](scripts/data/sweden/research.json): tech.eu rounds, Industrifonden, Sting, KTH, Chalmers, UIC, Uminova, SmiLe, GU Ventures, game studios, EIC |
+| Denmark | CVR via system-til-system Elasticsearch, **only when `CVR_USER` / `CVR_PASSWORD` are set** (free; request access at cvrselvbetjening@erst.dk) | — | [`scripts/data/denmark/research.json`](scripts/data/denmark/research.json): tech.eu rounds and investor pages, DTU / BII / SDU spinouts, DTU Science Park programmes, Odense Robotics, EIC |
+
+Without CVR credentials Denmark runs on research, CORDIS and the main scraper, so Danish companies have no CVR number and fewer register candidates. Research entries that could not be matched to the register keep the *confirmed* tier but have no org number; filter on status "Not matched to a register" in Admin → Companies to check them.
+
 ## Signals pipeline
 
 `npm run signals` runs [`scripts/build-signals.mjs`](scripts/build-signals.mjs) after the startup scrape and writes `public/data/signals.json`:
@@ -93,10 +105,10 @@ Clean-up happens in **Admin → Companies**:
 | Pre-inception | CORDIS: ERC Proof of Concept grants | Academic research being taken toward a product, often before a company exists |
 | Research commercialisation | CORDIS: EIC Pathfinder / Transition | Lab-to-market deep-tech projects and their spin-out partners |
 | Grant | CORDIS: EIC Accelerator | Non-dilutive grant (and EIC Fund equity) to a startup |
-| Share issue | PRH trade register (Finland) | New shares registered, usually an equity round; amounts are not public |
+| Share issue | PRH trade register (Finland), Brønnøysund register (Norway) | New shares or a share-capital change registered, usually an equity round; amounts are not public |
 | Patent | EPO Linked Data (SPARQL) | European patent applications and grants by tracked startups |
 | Public contract | TED (EU tenders) API | Public procurement contracts awarded to tracked startups |
-| News | Sifted, EU-Startups, Tech.eu, TechCrunch, ArcticStartup, Google News (incl. Finnish-language) | Startup, funding round and fund news (feed only, not on the map) |
+| News | Sifted, EU-Startups, Tech.eu, TechCrunch, ArcticStartup, Breakit, Techsavvy, Google News (incl. Finnish, Swedish, Norwegian and Danish) | Startup, funding round and fund news (feed only, not on the map) |
 
 Patents and contracts are matched on exact legal-name variants; grants on CORDIS organisation id, domain or name; news on case-sensitive company names in headlines. If a source is unreachable the previous signals for it are kept.
 
@@ -121,4 +133,4 @@ npm run dev
 
 Country boundaries (`public/data/countries.geojson`) are Natural Earth 1:50m admin-0 countries (public domain), cut to Europe.
 
-Finnish company data © Finnish Patent and Registration Office (PRH), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Finnish company data © Finnish Patent and Registration Office (PRH), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Norwegian company data © Brønnøysund Register Centre, [NLOD 2.0](https://data.norge.no/nlod/en/2.0). Swedish company data from Bolagsverket (EU high-value dataset).
