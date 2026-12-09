@@ -405,3 +405,14 @@ body { background: var(--bg-0); color: var(--text); font-size: 13px; overflow: h
 .heat-delta { font-size: 10px; text-align: right; }
 .heat-delta.up { color: #72CA9B; }
 .heat-delta.down { color: #FA999C; }
+
+/* Easter egg: the startup graveyard at Challenger Deep. */
+.graveyard-popup .maplibregl-popup-content { max-height: 420px; overflow-y: auto; padding-right: 22px; }
+.graveyard-popup .maplibregl-popup-close-button { color: var(--text-2); font-size: 16px; }
+.graveyard-popup ol { list-style: none; margin: 8px 0 0; padding: 0; }
+.graveyard-popup li { display: grid; grid-template-columns: 18px 1fr auto; column-gap: 6px; padding: 5px 0; border-top: 1px solid rgba(255,255,255,0.06); }
+.graveyard-popup li i { font-style: normal; font-family: var(--mono); color: var(--text-2); font-size: 10px; padding-top: 2px; }
+.graveyard-popup li b { font-size: 12px; }
+.graveyard-popup li small { grid-column: 2; color: var(--text-2); font-size: 10px; }
+.graveyard-popup li u { grid-column: 3; grid-row: 1; text-decoration: none; font-family: var(--mono); color: #FA999C; font-size: 11px; }
+.graveyard-popup li p { grid-column: 2 / 4; margin: 1px 0 0; color: var(--text-2); font-size: 10.5px; }

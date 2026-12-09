@@ -10,6 +10,7 @@ import { categoryOf } from "../signals";
 import { roundColor } from "../buckets";
 import { esc, fmtUsdB } from "../format";
 import { COVERAGE_COLOR } from "../coverage";
+import { CHALLENGER_DEEP, TRENCH_ARC, WRECKS } from "../graveyard";
 
 interface Props {
   startups: Startup[];
@@ -165,6 +166,19 @@ export default function MapView({ startups, selectedId, hoverId, onSelect, onHov
         layout: { "text-field": ["get", "name"], "text-font": FONT, "text-size": 11, "text-offset": [0, 1.4], "text-anchor": "top", "text-optional": true },
         paint: { "text-color": "#C5CBD3", "text-halo-color": "#111418", "text-halo-width": 1.5 },
       });
+      // Easter egg: the Mariana Trench, barely visible, where the biggest startup bankruptcies rest.
+      map.addSource("trench", { type: "geojson", data: { type: "FeatureCollection", features: [
+        { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: TRENCH_ARC } },
+      ] } });
+      map.addSource("deep", { type: "geojson", data: { type: "FeatureCollection", features: [
+        { type: "Feature", properties: { name: "Challenger Deep" }, geometry: { type: "Point", coordinates: CHALLENGER_DEEP } },
+      ] } });
+      map.addLayer({ id: "trench", type: "line", source: "trench",
+        paint: { "line-color": "#2D72D2", "line-opacity": 0.35, "line-width": 1, "line-dasharray": [2, 3] } });
+      map.addLayer({ id: "deep-glow", type: "circle", source: "deep",
+        paint: { "circle-color": "#8F99A8", "circle-radius": 10, "circle-opacity": 0.08, "circle-blur": 1 } });
+      map.addLayer({ id: "deep", type: "circle", source: "deep",
+        paint: { "circle-color": "#111418", "circle-radius": 4, "circle-stroke-color": "#8F99A8", "circle-stroke-width": 1, "circle-stroke-opacity": 0.6 } });
       readyRef.current = true;
     });
 
@@ -193,13 +207,27 @@ export default function MapView({ startups, selectedId, hoverId, onSelect, onHov
         .setHTML(`<b style="color:${cat.color}">${esc(s.type)}</b><span>${esc(s.title.length > 110 ? s.title.slice(0, 110) + "…" : s.title)}</span><em>${esc(s.date)}${s.amountText ? " · " + esc(s.amountText) : ""}${s.place ? " · " + esc(s.place) : ""}</em>`)
         .addTo(map);
     });
+    map.on("mousemove", "deep", () => {
+      map.getCanvas().style.cursor = "pointer";
+      popup.setLngLat(CHALLENGER_DEEP).setHTML(`<b>Challenger Deep</b><span>10,935 m below sea level</span><em>Something rests down here…</em>`).addTo(map);
+    });
+    map.on("mouseleave", "deep", () => { map.getCanvas().style.cursor = ""; popup.remove(); });
     map.on("mouseleave", "signals", () => { map.getCanvas().style.cursor = ""; popup.remove(); });
     map.on("mouseleave", "startups", () => {
       map.getCanvas().style.cursor = "";
       latest.current.onHover(null);
       popup.remove();
     });
+    const graveyard = new maplibregl.Popup({ closeButton: true, closeOnClick: true, offset: 14, maxWidth: "340px", className: "app-popup graveyard-popup" });
     map.on("click", (e) => {
+      if (map.queryRenderedFeatures(e.point, { layers: ["deep"] }).length) {
+        popup.remove();
+        const rows = WRECKS.map((w, i) => `<li><i>${i + 1}</i><b>${esc(w.name)}</b><small>${esc(w.country)} · ${w.year}</small><u>$${w.peakUsdB}B</u><p>${esc(w.note)}</p></li>`).join("");
+        graveyard.setLngLat(CHALLENGER_DEEP)
+          .setHTML(`<b>☠ The Startup Graveyard</b><span>Challenger Deep, Mariana Trench · 20 of the largest startup bankruptcies by peak valuation (approx.)</span><ol>${rows}</ol>`)
+          .addTo(map);
+        return;
+      }
       const hit = map.queryRenderedFeatures(e.point, { layers: ["startups"] })[0];
       if (hit) return latest.current.onSelect(hit.properties.id as string);
       const sig = map.getLayer("signals") && map.queryRenderedFeatures(e.point, { layers: ["signals"] })[0];
