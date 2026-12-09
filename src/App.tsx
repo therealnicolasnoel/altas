@@ -457,6 +457,7 @@ export default function App() {
         <span className="spacer" />
         {admin.hasDrafts && module !== "admin" && <a className="draft-link" href="#/admin">PREVIEWING {admin.changes.length} UNPUBLISHED ADMIN CHANGE{admin.changes.length > 1 ? "S" : ""}</a>}
         <a className="admin-link" href="#/admin">ADMIN</a>
+        {module === "map" && <button className="graveyard-link" title="Something lurks in the Pacific…" onClick={() => window.dispatchEvent(new Event("fly-graveyard"))}>☠</button>}
         {cursor && <span>{fmtCoord(cursor[1], cursor[0])}</span>}
         {data && <span>SRC: {data.sources.map((s) => `${s.name.toUpperCase()} ${s.count}`).join(" · ")}</span>}
         {data && <span>UPDATED {new Date(data.generatedAt).toISOString().slice(0, 16).replace("T", " ")}Z</span>}

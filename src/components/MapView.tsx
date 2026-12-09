@@ -72,7 +72,7 @@ export default function MapView({ startups, selectedId, hoverId, onSelect, onHov
       style: STYLE,
       center: [10, 51],
       zoom: 3.5,
-      minZoom: 2.5,
+      minZoom: 1.5,
       maxZoom: 14,
       attributionControl: { compact: true },
       dragRotate: false,
@@ -174,11 +174,24 @@ export default function MapView({ startups, selectedId, hoverId, onSelect, onHov
         { type: "Feature", properties: { name: "Challenger Deep" }, geometry: { type: "Point", coordinates: CHALLENGER_DEEP } },
       ] } });
       map.addLayer({ id: "trench", type: "line", source: "trench",
-        paint: { "line-color": "#2D72D2", "line-opacity": 0.35, "line-width": 1, "line-dasharray": [2, 3] } });
+        paint: { "line-color": "#FA999C", "line-opacity": 0.55, "line-width": 1.5, "line-dasharray": [2, 2] } });
       map.addLayer({ id: "deep-glow", type: "circle", source: "deep",
-        paint: { "circle-color": "#8F99A8", "circle-radius": 10, "circle-opacity": 0.08, "circle-blur": 1 } });
+        paint: { "circle-color": "#E76A6E", "circle-radius": 22, "circle-opacity": 0.25, "circle-blur": 1 } });
       map.addLayer({ id: "deep", type: "circle", source: "deep",
-        paint: { "circle-color": "#111418", "circle-radius": 4, "circle-stroke-color": "#8F99A8", "circle-stroke-width": 1, "circle-stroke-opacity": 0.6 } });
+        paint: { "circle-color": "#111418", "circle-radius": 7, "circle-stroke-color": "#FA999C", "circle-stroke-width": 2 } });
+      map.addLayer({ id: "deep-label", type: "symbol", source: "deep",
+        layout: { "text-field": "Startup Graveyard", "text-font": FONT, "text-size": 12, "text-offset": [0, 1.5], "text-anchor": "top", "text-allow-overlap": true },
+        paint: { "text-color": "#FA999C", "text-halo-color": "#111418", "text-halo-width": 1.5 } });
+      // Slow pulse so it catches the eye from afar.
+      const t0 = performance.now();
+      const pulse = () => {
+        if (!map.getLayer("deep-glow")) return;
+        const k = ((performance.now() - t0) % 2400) / 2400;
+        map.setPaintProperty("deep-glow", "circle-radius", 14 + 22 * k);
+        map.setPaintProperty("deep-glow", "circle-opacity", 0.35 * (1 - k));
+        requestAnimationFrame(pulse);
+      };
+      pulse();
       readyRef.current = true;
     });
 
@@ -236,7 +249,9 @@ export default function MapView({ startups, selectedId, hoverId, onSelect, onHov
       latest.current.onSelectSignal(null);
     });
 
-    return () => { readyRef.current = false; map.remove(); };
+    const toGraveyard = () => map.flyTo({ center: CHALLENGER_DEEP, zoom: 3.5, speed: 1.6 });
+    window.addEventListener("fly-graveyard", toGraveyard);
+    return () => { window.removeEventListener("fly-graveyard", toGraveyard); readyRef.current = false; map.remove(); };
   }, []);
 
   // Keep data in sync with filters.
