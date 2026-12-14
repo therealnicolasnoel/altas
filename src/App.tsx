@@ -19,12 +19,14 @@ import MemosView from "./components/MemosView";
 import { applyOverrides, emptyOverrides, type Overrides } from "./overrides";
 import { visibleMemos, type Memo, type MemosFile } from "./memos";
 import InvestorsView from "./components/InvestorsView";
+import IndustriesView from "./components/IndustriesView";
+import type { IndustriesFile } from "./industries";
 import { investorsByStartup, type InvestorsFile } from "./investors";
 import { activeIsos, emptyCoverage, type Coverage } from "./coverage";
 import { NO_FUND, matchesKeywords, readFundChoice, saveFundChoice, type FundView, type FundsFile } from "./funds";
 
 type SortKey = "valuation" | "recent" | "signals" | "name" | "completeness";
-type Module = "brief" | "map" | "signals" | "memos" | "investors";
+type Module = "brief" | "map" | "signals" | "memos" | "investors" | "industries";
 
 const toggle = <T,>(set: Set<T>, v: T) => {
   const n = new Set(set);
@@ -63,6 +65,9 @@ export default function App() {
   // Investors
   const [investors, setInvestors] = useState<InvestorsFile["investors"]>([]);
   const [investorId, setInvestorId] = useState<string | null>(null);
+  const [industryData, setIndustryData] = useState<IndustriesFile | null>(null);
+  const [industryId, setIndustryId] = useState<string | null>(null);
+  const [industryFocus, setIndustryFocus] = useState<string | null>(null); // map shows this industry's companies
   const [investorFocus, setInvestorFocus] = useState<string | null>(null); // map shows this firm's portfolio
   // Map signals layer
   const [layerOn, setLayerOn] = useState(true);
@@ -79,6 +84,7 @@ export default function App() {
     getJson<Overrides>(`data/overrides.json?t=${Date.now()}`).then((o) => setOverridesPub({ ...emptyOverrides(), ...o })).catch(() => setOverridesPub(emptyOverrides()));
     getJson<Coverage>(`data/coverage.json?t=${Date.now()}`).then((c) => setCoveragePub({ ...emptyCoverage(), ...c })).catch(() => setCoveragePub(emptyCoverage()));
     getJson<MemosFile>(`data/memos.json?t=${Date.now()}`).then((m) => setMemosPub(m.memos ?? [])).catch(() => setMemosPub([]));
+    getJson<IndustriesFile>(`data/industries.json?t=${Date.now()}`).then(setIndustryData).catch(() => setIndustryData(null));
     getJson<InvestorsFile>(`data/investors.json?t=${Date.now()}`).then((d) => setInvestors(d.investors ?? [])).catch(() => setInvestors([]));
     getJson<SignalDataset>("data/signals.json").then(setSignalData).catch(() => setSignalData({ generatedAt: "", counts: {}, signals: [] }));
   }, []);
@@ -137,6 +143,7 @@ export default function App() {
     return m;
   }, [memos]);
   const signals = signalData?.signals ?? [];
+  const signalsById = useMemo(() => new Map(signals.map((g) => [g.id, g])), [signals]);
   const startupsById = useMemo(() => new Map(all.map((s) => [s.id, s])), [all]);
   const signalsByStartup = useMemo(() => {
     const m = new Map<string, Signal[]>();
@@ -160,7 +167,8 @@ export default function App() {
   }), [all, showSparse, showCandidates, onlyComplete]);
 
   const focusInvestor = investors.find((i) => i.id === investorFocus) ?? null;
-  const focusIds = useMemo(() => new Set(focusInvestor?.portfolio.flatMap((c) => (c.startupId ? [c.startupId] : [])) ?? []), [focusInvestor]);
+  const focusIndustry = industryData?.industries.find((i) => i.id === industryFocus) ?? null;
+  const focusIds = useMemo(() => new Set(focusInvestor ? focusInvestor.portfolio.flatMap((c) => (c.startupId ? [c.startupId] : [])) : focusIndustry?.companyIds ?? []), [focusInvestor, focusIndustry]);
   // Scouted = companies linked from memos.
   const scoutedStartups = useMemo(() => [...new Set((memosPub ?? []).flatMap((m) => m.companies))].flatMap((id) => all.filter((s) => s.id === id)), [memosPub, all]);
   const investorsOf = useMemo(() => investorsByStartup(investors), [investors]);
@@ -172,7 +180,7 @@ export default function App() {
   const filtered = useMemo(() => {
     const q = deferredQuery.trim().toLowerCase();
     // An investor's portfolio shows every matched company, candidates and sparse ones included.
-    const list = (focusInvestor ? all.filter((s) => focusIds.has(s.id)) : pool).filter((s) => {
+    const list = (focusInvestor || focusIndustry ? all.filter((s) => focusIds.has(s.id)) : pool).filter((s) => {
       if (rounds.size && !rounds.has(roundBucket(s))) return false;
       if (valuations.size && !valuations.has(valuationBucket(s))) return false;
       if (countries.size && !countries.has(s.country)) return false;
@@ -193,7 +201,7 @@ export default function App() {
     // Curated picks always stay visible in a fund view.
     if (fund && !q) for (const p of fund.picks) { const s = all.find((x) => x.id === p.startupId); if (s && !list.includes(s)) list.push(s); }
     return [...list].sort(cmp[sort]);
-  }, [pool, all, focusInvestor, focusIds, fund, deferredQuery, haystack, rounds, valuations, countries, coveredOnly, coveredIsos, keywords, withSignals, signalsByStartup, sort]);
+  }, [pool, all, focusInvestor, focusIndustry, focusIds, fund, deferredQuery, haystack, rounds, valuations, countries, coveredOnly, coveredIsos, keywords, withSignals, signalsByStartup, sort]);
   const pickIds = useMemo(() => fund?.picks.map((p) => p.startupId) ?? [], [fund]);
   // Companies matching the fund's focus, for the brief (ignores the visitor's later filter changes).
   const inFocus = useMemo(() => {
@@ -230,8 +238,8 @@ export default function App() {
   const openStartup = useCallback((id: string | null) => { setSelectedSignalId(null); setSelectedId(id); if (id) { setModule("map"); setSheetOpen(false); } }, []);
   const openInvestor = (id: string) => { setInvestorId(id); setModule("investors"); };
   const openSignal = (id: string | null) => { setSelectedId(null); setSelectedSignalId(id); if (id) setModule("map"); };
-  const filtersActive = (investorFocus ? 1 : 0) + rounds.size + valuations.size + countries.size + withSignals.size + keywords.length + (query ? 1 : 0) + (coveredOnly ? 1 : 0);
-  const clearFilters = () => { setInvestorFocus(null); setRounds(new Set()); setValuations(new Set()); setCountries(new Set()); setWithSignals(new Set()); setKeywords([]); setQuery(""); setCoveredOnly(false); };
+  const filtersActive = (investorFocus || industryFocus ? 1 : 0) + rounds.size + valuations.size + countries.size + withSignals.size + keywords.length + (query ? 1 : 0) + (coveredOnly ? 1 : 0);
+  const clearFilters = () => { setInvestorFocus(null); setIndustryFocus(null); setRounds(new Set()); setValuations(new Set()); setCountries(new Set()); setWithSignals(new Set()); setKeywords([]); setQuery(""); setCoveredOnly(false); };
 
   return (
     <div className="app">
@@ -243,13 +251,13 @@ export default function App() {
             <Button minimal small active={module === "brief"} icon="bookmark" className="fund-tab"
               text={fund.name} onClick={() => setModule("brief")} />
           )}
-          {(["map", "signals", "memos", "investors"] as const).map((m) => (
+          {(["map", "signals", "memos", "investors", "industries"] as const).map((m) => (
             <Button
               key={m}
               minimal
               small
               active={module === m}
-              icon={{ map: "globe-network", signals: "pulse", memos: "document", investors: "bank-account" }[m] as never}
+              icon={{ map: "globe-network", signals: "pulse", memos: "document", investors: "bank-account", industries: "chart" }[m] as never}
               text={m[0].toUpperCase() + m.slice(1)}
               onClick={() => setModule(m)}
               rightIcon={m === "signals" && signals.length ? <Tag minimal round className="soon-tag">{signals.length}</Tag>
@@ -343,7 +351,8 @@ export default function App() {
           />
           <div className="panel-header">
             <span>Objects <span className="mono dim">({filtered.length})</span>
-              {focusInvestor && <Tag minimal intent="primary" icon="bank-account" className="focus-tag" onRemove={() => setInvestorFocus(null)}>{focusInvestor.name}</Tag>}</span>
+              {focusInvestor && <Tag minimal intent="primary" icon="bank-account" className="focus-tag" onRemove={() => setInvestorFocus(null)}>{focusInvestor.name}</Tag>}
+              {focusIndustry && <Tag minimal intent="warning" icon="chart" className="focus-tag" onRemove={() => setIndustryFocus(null)}>{focusIndustry.name}</Tag>}</span>
             <HTMLSelect minimal value={sort} onChange={(e) => setSort(e.target.value as SortKey)}
               options={[
                 { value: "valuation", label: "Valuation ↓" },
@@ -399,11 +408,19 @@ export default function App() {
                   <MemosView memos={memos} startupsById={startupsById} onOpenStartup={openStartup} />
                 </div>
               )}
+              {module === "industries" && (
+                <div className="module-overlay solid">
+                  <IndustriesView industries={industryData?.industries ?? []} generatedAt={industryData?.generatedAt ?? null}
+                    startupsById={startupsById} signalsById={signalsById} selectedId={industryId} onSelect={setIndustryId}
+                    onOpenStartup={openStartup} onOpenSignal={openSignal}
+                    onShowOnMap={(id) => { setInvestorFocus(null); setIndustryFocus(id); setSelectedId(null); setModule("map"); }} />
+                </div>
+              )}
               {module === "investors" && (
                 <div className="module-overlay solid">
                   <InvestorsView investors={investors} startupsById={startupsById} selectedId={investorId} onSelect={setInvestorId}
                     onOpenStartup={openStartup}
-                    onShowPortfolio={(id) => { setInvestorFocus(id); setSelectedId(null); setModule("map"); }}
+                    onShowPortfolio={(id) => { setIndustryFocus(null); setInvestorFocus(id); setSelectedId(null); setModule("map"); }}
                     scouted={scoutedStartups} />
                 </div>
               )}
