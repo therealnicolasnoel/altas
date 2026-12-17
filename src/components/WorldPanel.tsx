@@ -23,10 +23,8 @@ export default function WorldPanel({ open, onOpen, world, onWorld, counts }: {
             <Switch checked={world.terrain} label="3D view (tilt)" onChange={(e) => set("terrain", e.currentTarget.checked)} />
             <Tooltip content="Extruded buildings from street zoom (13+)" placement="right"><Switch checked={world.buildings} label="3D buildings" onChange={(e) => set("buildings", e.currentTarget.checked)} /></Tooltip>
             <Switch checked={world.globe} label="Globe" onChange={(e) => set("globe", e.currentTarget.checked)} />
-            <Switch checked={world.grid} label="Grid" onChange={(e) => set("grid", e.currentTarget.checked)} />
-            <Switch checked={world.minimap} label="Minimap" onChange={(e) => set("minimap", e.currentTarget.checked)} />
           </div>
-          <div className="dim heat-note">The dark map always shows terrain relief. Right-drag (or two fingers) to tilt and rotate.</div>
+          <div className="dim heat-note">Rotate and tilt by dragging with the right mouse button or Ctrl + drag; on a phone, twist or slide two fingers.</div>
 
           <div className="world-sub">Infrastructure (OpenInfraMap)</div>
           <div className="world-switches">

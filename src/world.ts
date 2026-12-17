@@ -10,18 +10,16 @@ export interface World {
   terrain: boolean; // tilted 3D view (the dark basemap always has terrain relief)
   buildings: boolean;
   globe: boolean;
-  grid: boolean;
-  minimap: boolean;
   power: boolean; // OpenInfraMap power grid
   telecom: boolean; // OpenInfraMap telecom lines and submarine cables
   places: string[]; // enabled place categories
   region: RegionMetric;
 }
 export const DEFAULT_WORLD: World = {
-  terrain: false, buildings: false, globe: false, grid: true, minimap: false,
+  terrain: true, buildings: false, globe: true,
   power: false, telecom: false, places: [], region: "off",
 };
-const KEY = "world.view";
+const KEY = "world.view.v2"; // v2: tilted globe is the default
 export const loadWorld = (): World => { try { return { ...DEFAULT_WORLD, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") }; } catch { return DEFAULT_WORLD; } };
 export const saveWorld = (w: World) => localStorage.setItem(KEY, JSON.stringify(w));
 

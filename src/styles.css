@@ -600,23 +600,5 @@ body { background: var(--bg-0); color: var(--text); font-size: 13px; overflow: h
 .world-switches { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
 .world-switches .bp6-control { margin-bottom: 4px; font-size: 12px; }
 .world-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-top: 4px; }
-.minimap { position: absolute; left: 12px; bottom: 44px; width: 190px; height: 130px; border: 1px solid var(--line); z-index: 3; box-shadow: 0 6px 18px rgba(0,0,0,.5); pointer-events: none; }
-.hud-crosshair { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; pointer-events: none; z-index: 2; opacity: .35;
-  background: linear-gradient(#2EE6D6, #2EE6D6) center/1px 100% no-repeat, linear-gradient(#2EE6D6, #2EE6D6) center/100% 1px no-repeat; }
-.map-hud { position: absolute; left: 50%; transform: translateX(-50%); bottom: 34px; z-index: 4; display: flex; gap: 6px; align-items: center;
-  background: rgba(17, 20, 24, .9); border: 1px solid var(--line); padding: 3px 6px; }
-.hud-timeline { display: flex; align-items: center; gap: 8px; }
-.hud-timeline .bp6-slider { width: 220px; min-width: 0; margin: 0 4px; }
-.hud-year { font-size: 15px; color: #2EE6D6; width: 40px; text-align: center; }
-.hud-count { font-size: 11px; white-space: nowrap; }
 .app-popup .cam-img { display: block; width: 100%; max-height: 180px; object-fit: cover; margin: 6px 0; border: 1px solid var(--line); }
 .app-popup .pop-links { display: flex; gap: 10px; margin-top: 4px; font-size: 11px; }
-@media (max-width: 760px) { .hud-timeline .bp6-slider { width: 110px; } .minimap { display: none; } .map-hud { bottom: 70px; } }
-/* Live in-view readout (map HUD) */
-.view-readout { position: absolute; top: 10px; left: 12px; z-index: 3; display: flex; align-items: baseline; gap: 5px; padding: 4px 9px;
-  background: rgba(11, 14, 18, .78); border: 1px solid rgba(46, 230, 214, .22); font-size: 10px; color: var(--text-2); letter-spacing: .04em; pointer-events: none; }
-.view-readout b { color: #E5E8EB; font-size: 12px; font-weight: 600; }
-.view-readout b.hot { color: #2EE6D6; }
-.view-readout .vr-label { color: #2EE6D6; margin-right: 4px; }
-.view-readout i { width: 1px; height: 10px; background: var(--line); margin: 0 4px; align-self: center; }
-@media (max-width: 760px) { .view-readout { top: 6px; left: 6px; font-size: 9px; } .view-readout span:not(.vr-label) { display: none; } }

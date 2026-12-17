@@ -107,44 +107,9 @@ const signalsGeoJSON = (list: Signal[]): GeoJSON.FeatureCollection => ({
   })),
 });
 
-// Faint lat/lon graticule for the "ops console" feel.
-const graticule = (): GeoJSON.FeatureCollection => {
-  const f: GeoJSON.Feature[] = [];
-  for (let lon = -30; lon <= 50; lon += 5) f.push({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [[lon, 30], [lon, 75]] } });
-  for (let lat = 30; lat <= 75; lat += 5) f.push({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [[-30, lat], [50, lat]] } });
-  return { type: "FeatureCollection", features: f };
-};
 
-/** Live HUD readout: objects in the current view (the "there is a lot here" signal). */
-function ViewReadout({ map }: { map: MLMap | null }) {
-  const [n, setN] = useState<{ all: number; data: number; hot: number } | null>(null);
-  useEffect(() => {
-    if (!map) return;
-    let t = 0;
-    const count = () => { clearTimeout(t); t = window.setTimeout(() => {
-      if (!map.getLayer("startups")) return;
-      const f = map.queryRenderedFeatures({ layers: ["startups"] });
-      const ids = new Set<string>(); let data = 0, hot = 0;
-      for (const x of f) { const id = x.properties.id as string; if (ids.has(id)) continue; ids.add(id); if (!x.properties.nd) data++; if (x.properties.r || x.properties.vb >= 1) hot++; }
-      setN({ all: ids.size, data, hot });
-    }, 150); };
-    map.on("idle", count); map.on("moveend", count);
-    return () => { clearTimeout(t); map.off("idle", count); map.off("moveend", count); };
-  }, [map]);
-  if (!n) return null;
-  return (
-    <div className="view-readout mono">
-      <span className="vr-label">IN VIEW</span>
-      <b>{n.all.toLocaleString("en-US")}</b><span>objects</span>
-      <i /><b>{n.data.toLocaleString("en-US")}</b><span>with data</span>
-      <i /><b className="hot">{n.hot.toLocaleString("en-US")}</b><span>funded ≤24 mo / valued</span>
-    </div>
-  );
-}
 
 export default function MapView({ startups, selectedId, onSelect, signals, selectedSignalId, onSelectSignal, highlightIds = [], traction = [], onSelectTraction, world = DEFAULT_WORLD, places = [], regions = null, regionStops = [] }: Props) {
-  const miniRef = useRef<HTMLDivElement>(null);
-  const [mapObj, setMapObj] = useState<MLMap | null>(null);
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
   const readyRef = useRef(false);
@@ -164,9 +129,21 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
       maxZoom: 17,
       attributionControl: { compact: true },
       maxPitch: 75,
+      // Default view: tilted 3D globe. Rotation is free (no snapping back to north) and smooth.
+      pitch: latest.current.world.terrain ? 45 : 0,
+      bearing: latest.current.world.terrain ? -8 : 0,
+      bearingSnap: 0,
+      pitchWithRotate: true,
+      dragRotate: true,
+      touchPitch: true,
+      touchZoomRotate: true,
     });
+    // Phones: twist two fingers to rotate, slide two fingers up/down to tilt.
+    map.touchZoomRotate.enableRotation();
+    map.touchPitch.enable();
+    // Desktop: right-drag or Ctrl+drag rotates and tilts; keyboard arrows with Shift too.
+    map.keyboard.enable();
     mapRef.current = map;
-    map.once("load", () => setMapObj(map));
     if (import.meta.env.DEV) (window as unknown as { __map: MLMap }).__map = map; // debugging only
     map.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), "top-right");
     map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
@@ -194,8 +171,6 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
       map.addLayer({ id: "telecom-lines", type: "line", source: "oim-telecom", "source-layer": "telecoms_communication_line", layout: { visibility: "none" },
         paint: { "line-color": "#E76A6E", "line-width": ["interpolate", ["linear"], ["zoom"], 3, 0.6, 8, 1.5], "line-opacity": 0.7, "line-dasharray": [2, 1] } });
 
-      map.addSource("graticule", { type: "geojson", data: graticule() });
-      map.addLayer({ id: "graticule", type: "line", source: "graticule", paint: { "line-color": "#2D72D2", "line-opacity": 0.08, "line-width": 1 } });
 
 
       // 3D buildings (OpenFreeMap vector tiles), visible from street zoom.
@@ -472,7 +447,7 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
   }, [regions, world.region, regionStops.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Basemap, 3D, projection, infrastructure, grid.
-  const prev3d = useRef(false);
+  const prev3d = useRef(world.terrain || world.buildings);
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -482,41 +457,17 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
       vis("buildings-3d", world.buildings);
       vis("power-lines", world.power);
       vis("telecom-lines", world.telecom);
-      vis("graticule", world.grid);
       // Elevation is part of the dark map; it shows as 3D whenever the view is tilted.
       map.setTerrain(world.relief !== false ? { source: "dem", exaggeration: 1.4 } : null);
       map.setProjection({ type: world.globe ? "globe" : "mercator" });
       const is3d = world.terrain || world.buildings;
-      if (is3d && !prev3d.current) map.easeTo({ pitch: 55, duration: 900 });
+      if (is3d && !prev3d.current) map.easeTo({ pitch: 45, duration: 900 });
       if (!is3d && prev3d.current) map.easeTo({ pitch: 0, bearing: 0, duration: 700 });
       prev3d.current = is3d;
     } catch (e) { console.error("world apply", e); } };
     if (readyRef.current) apply(); else map.once("load", apply);
-  }, [world.relief, world.terrain, world.buildings, world.globe, world.grid, world.power, world.telecom]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [world.relief, world.terrain, world.buildings, world.globe, world.power, world.telecom]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Minimap: a small overview with the main view's footprint.
-  useEffect(() => {
-    const main = mapRef.current;
-    if (!world.minimap || !miniRef.current || !main) return;
-    const mini = new maplibregl.Map({ container: miniRef.current, style: STYLE, center: main.getCenter(), zoom: 1, interactive: false, attributionControl: false });
-    const box = (): GeoJSON.Feature => {
-      const b = main.getBounds();
-      return { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [[[b.getWest(), b.getSouth()], [b.getEast(), b.getSouth()], [b.getEast(), b.getNorth()], [b.getWest(), b.getNorth()], [b.getWest(), b.getSouth()]]] } };
-    };
-    let raf = 0;
-    const sync = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
-      mini.jumpTo({ center: main.getCenter(), zoom: Math.max(0, main.getZoom() - 4.5) });
-      (mini.getSource("view") as GeoJSONSource | undefined)?.setData(box());
-    }); };
-    mini.on("load", () => {
-      mini.addSource("view", { type: "geojson", data: box() });
-      mini.addLayer({ id: "view-fill", type: "fill", source: "view", paint: { "fill-color": "#2EE6D6", "fill-opacity": 0.12 } });
-      mini.addLayer({ id: "view-line", type: "line", source: "view", paint: { "line-color": "#2EE6D6", "line-width": 1.2 } });
-      sync();
-    });
-    main.on("move", sync);
-    return () => { main.off("move", sync); cancelAnimationFrame(raf); mini.remove(); };
-  }, [world.minimap]);
 
 
 
@@ -554,9 +505,6 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
   return (
     <>
       <div ref={container} className="map" />
-      {world.minimap && <div ref={miniRef} className="minimap" />}
-      <div className="hud-crosshair" aria-hidden />
-      <ViewReadout map={mapObj} />
     </>
   );
 }

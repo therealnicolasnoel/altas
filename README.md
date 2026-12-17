@@ -90,19 +90,19 @@ The **Physical world** panel (left) adds real-world context. Everything is keyle
 |---|---|
 | Dark terrain basemap: relief shading always on, 3D elevation when tilted | CARTO Dark Matter + AWS Terrain Tiles (Mapzen) |
 | 3D buildings (street zoom) | OpenFreeMap |
-| Globe projection, grid, minimap, crosshair | MapLibre |
+| Tilted 3D globe (default; toggle in Physical world), free rotation by right-drag / Ctrl+drag or two-finger twist and tilt on phones | MapLibre |
 | Power grid, telecom and subsea cables | OpenInfraMap vector tiles |
 | Universities, research institutes, incubators and science parks, coworking, data centres, cable landing stations, battery / hydrogen / chip works, power plants, ports, airports, main rail stations, public webcams | OpenStreetMap via Overpass (`npm run places`, cached per country for 30 days) |
 | Tech-event venues (with usual month) | curated list, geocoded with Nominatim |
 | GDP per inhabitant, R&D spend, high-tech employment by NUTS 2 region | Eurostat + GISCO boundaries |
 
-Webcam points open the camera page, or show the still image when the link is an image (many OSM webcam links are stale). The map HUD adds a **timeline** (replay companies by founding year and signals by date) and **track** mode (fly through the top 20 of the list). All physical-world sources also appear in the Ontology, where they can be switched off.
+Webcam points open the camera page, or show the still image when the link is an image (many OSM webcam links are stale). All physical-world sources also appear in the Ontology, where they can be switched off.
 
 Not included (need an API key, a server-side proxy or raise privacy concerns): Windy webcams, live ship positions (AIS), live air traffic (the open ADS-B feeds block browser requests), and business-jet tracking.
 
 ## Map rendering
 
-Every company is always drawn, as a crisp point, so the scale of the data is visible at any zoom without heat maps or clusters. Points are tiered: companies with no data are faint specks, companies with data are medium, and companies funded in the last 24 months or with a known valuation are bright with a soft glow. Size grows with zoom and valuation. Labels are progressive: valued companies get small uppercase callouts from country zoom, every company with data is named from city zoom, and the rest at street level. A live **In view** readout counts the objects on screen.
+Every company is always drawn, as a crisp point, so the scale of the data is visible at any zoom without heat maps or clusters. Points are tiered: companies with no data are faint specks, companies with data are medium, and companies funded in the last 24 months or with a known valuation are bright with a soft glow. Size grows with zoom and valuation. Labels are progressive: valued companies get small uppercase callouts from country zoom, every company with data is named from city zoom, and the rest at street level.
 
 ## Finland scraper (actively covered)
 
