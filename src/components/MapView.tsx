@@ -7,11 +7,10 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 maplibregl.setWorkerUrl(workerUrl);
 import type { Signal, Startup } from "../types";
 import { categoryOf } from "../signals";
-import { roundColor } from "../buckets";
 import { esc, fmtUsdB } from "../format";
 import { cursorStore, hoverStore } from "../live";
 import { CHALLENGER_DEEP, TRENCH_ARC, WRECKS } from "../graveyard";
-import { DEFAULT_WORLD, FUEL_COLORS, REGION_METRICS, placeCat, type Place, type World } from "../world";
+import { DEFAULT_WORLD, REGION_METRICS, placeCat, type Place, type World } from "../world";
 
 interface Props {
   startups: Startup[];
@@ -33,7 +32,7 @@ interface Props {
 const placesGeoJSON = (list: Place[]): GeoJSON.FeatureCollection => ({
   type: "FeatureCollection",
   features: list.map((p, i) => ({ type: "Feature", geometry: { type: "Point", coordinates: [p.lon, p.lat] },
-    properties: { i, c: p.c, n: p.n ?? "", color: (p.c === "plant" && FUEL_COLORS[p.src ?? ""]) || placeCat(p.c)?.color || "#BDADFF",
+    properties: { i, c: p.c, n: p.n ?? "", color: C_INFRA,
       // Size weight 0–1: connected networks for data centres and exchanges, capacity for large plants.
       w: p.nets != null ? Math.min(1, Math.sqrt(p.nets) / 28) : p.mwN != null ? Math.min(1, Math.sqrt(p.mwN) / 70) : 0 } })),
 });
@@ -59,10 +58,13 @@ export interface TracPoint { id: string; layer: string; lon: number; lat: number
 const tracGeoJSON = (list: TracPoint[]): GeoJSON.FeatureCollection => ({
   type: "FeatureCollection",
   features: list.map((p) => ({ type: "Feature", geometry: { type: "Point", coordinates: [p.lon, p.lat] },
-    properties: { id: p.id, layer: p.layer, color: p.color, r: p.r, label: p.label, name: p.name } })),
+    properties: { id: p.id, layer: p.layer, color: C_STARTUP, r: p.r, label: p.label, name: p.name } })),
 });
 
 
+// One colour per object class, one dot size for everything.
+export const C_STARTUP = "#48AFF0", C_SIGNAL = "#FF66A1", C_INFRA = "#FBB360";
+const DOT_R: maplibregl.ExpressionSpecification = ["interpolate", ["linear"], ["zoom"], 3, 2, 8, 3.5, 12, 5, 16, 6.5];
 const STYLE = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
 // "Recently funded" = latest round in the last 24 months ("YYYY-MM" or "YYYY" dates compare as strings).
 const RECENT = (() => { const d = new Date(); d.setMonth(d.getMonth() - 24); return d.toISOString().slice(0, 7); })();
@@ -76,10 +78,6 @@ const DOT_OPACITY: maplibregl.ExpressionSpecification = ["interpolate", ["linear
   3, ["case", HOVER, 1, ["match", TIER, 0, 0.22, 1, 0.55, 0.9]],
   7, ["case", HOVER, 1, ["match", TIER, 0, 0.3, 1, 0.65, 0.9]],
   11, ["case", HOVER, 1, ["match", TIER, 0, 0.5, 1, 0.8, 0.95]]];
-const DOT_RADIUS: maplibregl.ExpressionSpecification = ["interpolate", ["linear"], ["zoom"],
-  3, ["case", ["==", ["get", "nd"], 1], 0.7, ["interpolate", ["linear"], ["sqrt", ["get", "vb"]], 0, 1.3, 1, 2.6, 11, 9]],
-  7, ["case", ["==", ["get", "nd"], 1], 1.4, ["interpolate", ["linear"], ["sqrt", ["get", "vb"]], 0, 2.6, 1, 5, 11, 22]],
-  12, ["case", ["==", ["get", "nd"], 1], 4, ["interpolate", ["linear"], ["sqrt", ["get", "vb"]], 0, 6, 1, 9, 11, 34]]];
 // Thin outlines only once points are big enough to read as nodes.
 const DOT_STROKE: maplibregl.ExpressionSpecification = ["interpolate", ["linear"], ["zoom"], 6, 0, 8, ["case", HOVER, 1, 0.6]];
 const FONT = ["Open Sans Regular"];
@@ -92,7 +90,7 @@ const toGeoJSON = (list: Startup[]): GeoJSON.FeatureCollection => ({
     geometry: { type: "Point", coordinates: [s.lon, s.lat] },
     // Unknown valuations draw at the minimum size.
     properties: {
-      id: s.id, name: s.name, v: s.valuationUsdB ?? 0.3, color: roundColor(s), approx: s.geoPrecision === "country",
+      id: s.id, name: s.name, v: s.valuationUsdB ?? 0.3, color: C_STARTUP, approx: s.geoPrecision === "country",
       // Cluster aggregates (VC lens): known valuation, has any round, funded in the last 24 months, hiring, no data at all.
       vb: s.valuationUsdB ?? 0,
       f: s.latestRound ? 1 : 0,
@@ -108,7 +106,7 @@ const signalsGeoJSON = (list: Signal[]): GeoJSON.FeatureCollection => ({
   features: list.filter((s) => s.lat != null && s.lon != null).map((s) => ({
     type: "Feature",
     geometry: { type: "Point", coordinates: [s.lon!, s.lat!] },
-    properties: { id: s.id, color: categoryOf(s.category).color },
+    properties: { id: s.id, color: C_SIGNAL },
   })),
 });
 
@@ -191,11 +189,8 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
         id: "traction", type: "circle", source: "traction",
         paint: {
           "circle-color": ["get", "color"],
-          "circle-opacity": 0.28,
-          "circle-radius": ["interpolate", ["linear"], ["zoom"],
-            3, ["+", 2, ["*", 14, ["get", "r"]]],
-            8, ["+", 4, ["*", 34, ["get", "r"]]],
-            12, ["+", 6, ["*", 50, ["get", "r"]]]],
+          "circle-opacity": 0.5,
+          "circle-radius": DOT_R,
           "circle-stroke-color": ["get", "color"],
           "circle-stroke-width": 1,
           "circle-stroke-opacity": 0.8,
@@ -207,12 +202,10 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
       map.addLayer({
         id: "signals", type: "circle", source: "signals",
         paint: {
-          "circle-color": "#111418",
-          "circle-opacity": 0.6,
-          "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 2.2, 8, 5, 12, 7],
-          "circle-stroke-color": ["get", "color"],
-          "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 3, 1, 8, 2],
-          "circle-stroke-opacity": SIG_OPACITY,
+          "circle-color": ["get", "color"],
+          "circle-opacity": SIG_OPACITY,
+          "circle-radius": DOT_R,
+          "circle-stroke-width": 0,
         },
       });
       map.addLayer({
@@ -223,8 +216,7 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
       // Physical-world places: small squares-ish dots under the companies.
       map.addSource("places", { type: "geojson", data: placesGeoJSON(latest.current.places) });
       map.addLayer({ id: "places", type: "circle", source: "places",
-        paint: { "circle-color": ["get", "color"], "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, ["+", 1.8, ["*", 6, ["get", "w"]]], 8, ["+", 4, ["*", 12, ["get", "w"]]], 13, ["+", 6, ["*", 16, ["get", "w"]]]], "circle-opacity": ["case", [">", ["get", "w"], 0], 0.7, 0.85],
-          "circle-stroke-color": "#111418", "circle-stroke-width": 0.8, "circle-pitch-alignment": "map" } });
+        paint: { "circle-color": ["get", "color"], "circle-radius": DOT_R, "circle-opacity": 0.85 } });
       map.addLayer({ id: "places-labels", type: "symbol", source: "places", minzoom: 9,
         layout: { "text-field": ["get", "n"], "text-font": FONT, "text-size": 10, "text-offset": [0, 1.1], "text-anchor": "top", "text-optional": true },
         paint: { "text-color": ["get", "color"], "text-halo-color": "#111418", "text-halo-width": 1.2 } });
@@ -247,15 +239,10 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
         8, ["interpolate", ["linear"], ["sqrt", ["get", "v"]], 0.5, 5 * k + add, 1, 7 * k + add, 11, 30 * k + add],
       ];
       map.addLayer({
-        // Soft glow only on the bright tier (recently funded or valued), so hot spots read without a heat map.
-        id: "startups-glow", type: "circle", source: "startups", filter: ["any", ["==", ["get", "r"], 1], [">=", ["get", "vb"], 1]],
-        paint: { "circle-color": ["get", "color"], "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 4, 7, 9, 12, 20], "circle-opacity": ["interpolate", ["linear"], ["zoom"], 3, 0.1, 8, 0.12, 12, 0.08], "circle-blur": 1 },
-      });
-      map.addLayer({
         id: "startups", type: "circle", source: "startups",
         paint: {
           "circle-color": ["get", "color"],
-          "circle-radius": DOT_RADIUS,
+          "circle-radius": DOT_R,
           "circle-opacity": DOT_OPACITY,
           "circle-stroke-color": ["case", ["boolean", ["feature-state", "hover"], false], "#FFFFFF", ["get", "color"]],
           "circle-stroke-width": ["case", HOVER, 2, 0.8],
@@ -264,11 +251,11 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
       });
       map.addLayer({
         id: "startups-picked", type: "circle", source: "focus", filter: ["in", ["get", "id"], ["literal", []]],
-        paint: { "circle-color": "transparent", "circle-radius": sized(1, 4), "circle-stroke-color": "#FBB360", "circle-stroke-width": 2, "circle-stroke-opacity": 0.95 },
+        paint: { "circle-color": "transparent", "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 5, 8, 6.5, 12, 8, 16, 9.5], "circle-stroke-color": "#FBB360", "circle-stroke-width": 2, "circle-stroke-opacity": 0.95 },
       });
       map.addLayer({
         id: "startups-selected", type: "circle", source: "focus",
-        paint: { "circle-color": "transparent", "circle-radius": sized(1, 6), "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 1.5, "circle-stroke-opacity": 0.9 },
+        paint: { "circle-color": "transparent", "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 6, 8, 8, 12, 10, 16, 12], "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 1.5, "circle-stroke-opacity": 0.9 },
       });
       map.addLayer({
         id: "startups-labels-top", type: "symbol", source: "startups", minzoom: 4.5, maxzoom: 8, filter: [">=", ["get", "vb"], 1],

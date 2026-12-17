@@ -114,7 +114,7 @@ Not included (need an API key, a server-side proxy or raise privacy concerns): W
 
 ## Map rendering
 
-Every company is always drawn, as a crisp point, so the scale of the data is visible at any zoom without heat maps or clusters. Points are tiered: companies with no data are faint specks, companies with data are medium, and companies funded in the last 24 months or with a known valuation are bright with a soft glow. Size grows with zoom and valuation. Labels are progressive: valued companies get small uppercase callouts from country zoom, every company with data is named from city zoom, and the rest at street level.
+Every dot on the map is the same size, in one colour per object class: blue for startups (and traction), pink for signals, amber for infrastructure and places. Startups keep three brightness levels: faint with no data, medium with data, bright when funded in the last 24 months or valued. Labels are progressive: valued companies get small uppercase callouts from country zoom, every company with data is named from city zoom, and the rest at street level.
 
 ## Finland scraper (actively covered)
 

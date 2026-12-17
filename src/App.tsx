@@ -6,7 +6,7 @@ import { MAP_CATEGORIES, PERIODS, SIGNAL_CATEGORIES, withinPeriod, type PeriodKe
 import ResultList from "./components/ResultList";
 import { hydrate, withDetails } from "./dataset";
 import CursorReadout from "./components/CursorReadout";
-import MapView from "./components/MapView";
+import MapView, { C_INFRA, C_SIGNAL, C_STARTUP } from "./components/MapView";
 import Inspector from "./components/Inspector";
 import SignalInspector from "./components/SignalInspector";
 import SignalsFeed from "./components/SignalsFeed";
@@ -366,10 +366,10 @@ export default function App() {
                 <TractionCard startup={startupsById.get(selectedTrac.id)!} layer={selectedTrac.layer} onOpenStartup={openStartup} onClose={() => setSelectedTrac(null)} />
               )}
               <div className="map-legend">
-                <span className="legend-title">Latest round</span>
-                {ROUND_BUCKETS.map((b) => <span key={b.key}><i style={{ background: b.color }} />{b.key}</span>)}
-                <span className="dim">● bright = funded ≤24 mo or valued · faint = no data yet</span>
-                <span className="dim">● size = valuation · ○ signal{tracOn ? " · ◍ traction" : ""}</span>
+                <span><i style={{ background: C_STARTUP }} />Startups{tracOn ? " & traction" : ""}</span>
+                <span><i style={{ background: C_SIGNAL }} />Signals</span>
+                <span><i style={{ background: C_INFRA }} />Infrastructure &amp; places</span>
+                <span className="dim">bright = funded ≤24 mo or valued · faint = no data yet</span>
               </div>
               {module === "ontology" && (
                 <div className="module-overlay solid">
