@@ -11,6 +11,7 @@ import { roundColor } from "../buckets";
 import { esc, fmtUsdB } from "../format";
 import { cursorStore, hoverStore } from "../live";
 import { CHALLENGER_DEEP, TRENCH_ARC, WRECKS } from "../graveyard";
+import { addPlaceIcons, placeIconId } from "../placeIcons";
 import { DEFAULT_WORLD, FUEL_COLORS, REGION_METRICS, placeCat, type Place, type World } from "../world";
 
 interface Props {
@@ -33,7 +34,7 @@ interface Props {
 const placesGeoJSON = (list: Place[]): GeoJSON.FeatureCollection => ({
   type: "FeatureCollection",
   features: list.map((p, i) => ({ type: "Feature", geometry: { type: "Point", coordinates: [p.lon, p.lat] },
-    properties: { i, c: p.c, n: p.n ?? "", color: (p.c === "plant" && FUEL_COLORS[p.src ?? ""]) || placeCat(p.c)?.color || "#BDADFF",
+    properties: { i, c: p.c, n: p.n ?? "", icon: placeIconId(p.c), color: (p.c === "plant" && FUEL_COLORS[p.src ?? ""]) || placeCat(p.c)?.color || "#BDADFF",
       // Size weight 0–1: connected networks for data centres and exchanges, capacity for large plants.
       w: p.nets != null ? Math.min(1, Math.sqrt(p.nets) / 28) : p.mwN != null ? Math.min(1, Math.sqrt(p.mwN) / 70) : 0 } })),
 });
@@ -222,9 +223,22 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
 
       // Physical-world places: small squares-ish dots under the companies.
       map.addSource("places", { type: "geojson", data: placesGeoJSON(latest.current.places) });
-      map.addLayer({ id: "places", type: "circle", source: "places",
-        paint: { "circle-color": ["get", "color"], "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, ["+", 1.8, ["*", 6, ["get", "w"]]], 8, ["+", 4, ["*", 12, ["get", "w"]]], 13, ["+", 6, ["*", 16, ["get", "w"]]]], "circle-opacity": ["case", [">", ["get", "w"], 0], 0.7, 0.85],
-          "circle-stroke-color": "#111418", "circle-stroke-width": 0.8, "circle-pitch-alignment": "map" } });
+      addPlaceIcons(map);
+      // Buildings that contain a marker are lit up in the marker's colour at street zoom (filled from OpenFreeMap footprints).
+      map.addSource("place-bld", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+      map.addLayer({ id: "bld-probe", type: "fill", source: "ofm", "source-layer": "building", minzoom: 14, paint: { "fill-opacity": 0 } });
+      map.addLayer({ id: "place-bld-fill", type: "fill-extrusion", source: "place-bld",
+        paint: { "fill-extrusion-color": ["get", "color"], "fill-extrusion-opacity": 0.55,
+          "fill-extrusion-height": ["coalesce", ["get", "h"], 8], "fill-extrusion-base": 0 } });
+      map.addLayer({ id: "place-bld-line", type: "line", source: "place-bld", paint: { "line-color": ["get", "color"], "line-width": 1.5, "line-opacity": 0.9 } });
+      // Markers: a dark badge ringed in the category colour, with a category pictogram. Size grows with zoom and importance.
+      const badge: maplibregl.ExpressionSpecification = ["interpolate", ["linear"], ["zoom"], 3, ["+", 4, ["*", 5, ["get", "w"]]], 8, ["+", 8, ["*", 8, ["get", "w"]]], 13, ["+", 11, ["*", 9, ["get", "w"]]]];
+      map.addLayer({ id: "places-bg", type: "circle", source: "places",
+        paint: { "circle-color": "#0E1217", "circle-opacity": 0.9, "circle-radius": badge, "circle-stroke-color": ["get", "color"], "circle-stroke-width": 1.2, "circle-stroke-opacity": 0.9 } });
+      map.addLayer({ id: "places", type: "symbol", source: "places",
+        layout: { "icon-image": ["get", "icon"], "icon-allow-overlap": true, "icon-ignore-placement": true,
+          "icon-size": ["interpolate", ["linear"], ["zoom"], 3, ["+", 0.28, ["*", 0.35, ["get", "w"]]], 8, ["+", 0.55, ["*", 0.5, ["get", "w"]]], 13, ["+", 0.8, ["*", 0.55, ["get", "w"]]]] },
+        paint: { "icon-color": ["get", "color"] } });
       map.addLayer({ id: "places-labels", type: "symbol", source: "places", minzoom: 9,
         layout: { "text-field": ["get", "n"], "text-font": FONT, "text-size": 10, "text-offset": [0, 1.1], "text-anchor": "top", "text-optional": true },
         paint: { "text-color": ["get", "color"], "text-halo-color": "#111418", "text-halo-width": 1.2 } });
@@ -457,6 +471,69 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
     const map = mapRef.current;
     const apply = () => (map?.getSource("places") as GeoJSONSource | undefined)?.setData(placesGeoJSON(places));
     if (readyRef.current) apply(); else map?.once("load", apply);
+  }, [places]);
+
+  // Light up the building footprint under each visible marker once zoomed to street level.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    let last = "";
+    const set = (src: GeoJSONSource, feats: GeoJSON.Feature[], sig: string) => { if (sig !== last) { last = sig; src.setData({ type: "FeatureCollection", features: feats }); } };
+    const update = () => {
+      const src = map.getSource("place-bld") as GeoJSONSource | undefined;
+      if (!src) return;
+      if (map.getZoom() < 14 || !places.length) { set(src, [], ""); return; }
+      const feats: GeoJSON.Feature[] = [];
+      const seen = new Set<string>();
+      for (const f of map.queryRenderedFeatures({ layers: ["places"] })) {
+        const [lon, lat] = (f.geometry as GeoJSON.Point).coordinates;
+        // Registry coordinates are often a few metres off the footprint: take the building under the marker, else the nearest one close by.
+        const pt = map.project([lon, lat]);
+        const r = Math.max(10, Math.min(40, (map.getZoom() - 13) * 10));
+        const near = map.queryRenderedFeatures([[pt.x - r, pt.y - r], [pt.x + r, pt.y + r]], { layers: ["bld-probe"] });
+        // Footprints can come merged into one multipolygon per tile: split and keep the single nearest polygon.
+        const polys: number[][][][] = [];
+        for (const f of near) {
+          const g = f.geometry;
+          if (g.type === "Polygon") polys.push(g.coordinates);
+          else if (g.type === "MultiPolygon") polys.push(...g.coordinates);
+        }
+        const inside = (ring: number[][], x: number, y: number) => {
+          let c = false;
+          for (let a = 0, z = ring.length - 1; a < ring.length; z = a++) {
+            const [xa, ya] = ring[a], [xz, yz] = ring[z];
+            if ((ya > y) !== (yz > y) && x < ((xz - xa) * (y - ya)) / (yz - ya) + xa) c = !c;
+          }
+          return c;
+        };
+        const dist = (poly: number[][][]) => {
+          if (inside(poly[0], lon, lat)) return -1;
+          const ring = poly[0];
+          const cx = ring.reduce((a, q) => a + q[0], 0) / ring.length, cy = ring.reduce((a, q) => a + q[1], 0) / ring.length;
+          const c = map.project([cx, cy]);
+          return Math.hypot(c.x - pt.x, c.y - pt.y);
+        };
+        const best = polys.map((q) => ({ q, d: dist(q) })).filter((x) => x.d <= r * 1.5).sort((x, y) => x.d - y.d)[0];
+        const b = best && { geometry: { type: "Polygon", coordinates: best.q } as GeoJSON.Polygon, properties: (near[0]?.properties ?? {}) as Record<string, number> };
+        if (!b) continue;
+        const key = JSON.stringify((b.geometry as GeoJSON.Polygon).coordinates?.[0]?.[0]);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        feats.push({ type: "Feature", geometry: b.geometry, properties: { color: f.properties.color, h: 14 } });
+      }
+      set(src, feats, [...seen].sort().join("|"));
+    };
+    // The map rarely goes fully idle (animated layers), so re-check at most every 400 ms while it renders at street zoom.
+    let lastRun = 0, t = 0;
+    const tick = () => {
+      if (map.getZoom() < 14 && !last) return;
+      const now = performance.now();
+      if (now - lastRun < 400) { clearTimeout(t); t = window.setTimeout(tick, 420); return; }
+      lastRun = now; update();
+    };
+    map.on("render", tick);
+    if (readyRef.current) tick();
+    return () => { clearTimeout(t); map.off("render", tick); };
   }, [places]);
 
   useEffect(() => {
