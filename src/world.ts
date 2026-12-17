@@ -1,15 +1,13 @@
-/** Physical-world layers: basemaps, 3D, infrastructure, places (OpenStreetMap) and regional economics (Eurostat). */
+/** Physical-world layers: dark terrain basemap, 3D, infrastructure, places (OpenStreetMap) and regional economics (Eurostat). */
 
-export type Basemap = "dark" | "satellite" | "night";
 export type RegionMetric = "off" | "gdp" | "rd" | "ht";
 
 export interface Place { c: string; n: string | null; lat: number; lon: number; cc?: string; url?: string; op?: string; src?: string | null; mw?: string | null;
   iata?: string; product?: string; wd?: string; venue?: string; month?: string }
 
 export interface World {
-  basemap: Basemap;
-  satYear: number; // 2016–2025 (Sentinel-2 cloudless)
-  terrain: boolean;
+  relief?: boolean; // terrain relief + elevation (set from the ontology; default on)
+  terrain: boolean; // tilted 3D view (the dark basemap always has terrain relief)
   buildings: boolean;
   globe: boolean;
   grid: boolean;
@@ -20,17 +18,13 @@ export interface World {
   region: RegionMetric;
 }
 export const DEFAULT_WORLD: World = {
-  basemap: "dark", satYear: 2024, terrain: false, buildings: false, globe: false, grid: true, minimap: false,
+  terrain: false, buildings: false, globe: false, grid: true, minimap: false,
   power: false, telecom: false, places: [], region: "off",
 };
 const KEY = "world.view";
 export const loadWorld = (): World => { try { return { ...DEFAULT_WORLD, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") }; } catch { return DEFAULT_WORLD; } };
 export const saveWorld = (w: World) => localStorage.setItem(KEY, JSON.stringify(w));
 
-export const SAT_YEARS = [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025];
-export const satTiles = (y: number) =>
-  `https://tiles.maps.eox.at/wmts/1.0.0/${y === 2016 ? "s2cloudless" : `s2cloudless-${y}`}_3857/default/g/{z}/{y}/{x}.jpg`;
-export const NIGHT_TILES = "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png";
 
 export const PLACE_CATS: { key: string; label: string; color: string; group: string; help: string }[] = [
   { key: "university", label: "Universities", color: "#4C90F0", group: "Talent & research", help: "Universities (OpenStreetMap). Where spinouts and talent come from." },
@@ -43,7 +37,7 @@ export const PLACE_CATS: { key: string; label: string; color: string; group: str
   { key: "industry", label: "Battery, hydrogen & chip works", color: "#F0B726", group: "Industry & energy", help: "Factories named or tagged for batteries, hydrogen, electrolysers, semiconductors or solar." },
   { key: "power", label: "Power plants", color: "#FBD065", group: "Industry & energy", help: "Named power plants with their source (solar, wind, hydro, nuclear, gas…)." },
   { key: "port", label: "Ports", color: "#68C1EE", group: "Logistics", help: "Seaports and inland ports." },
-  { key: "airport", label: "Airports", color: "#ABB3BF", group: "Logistics", help: "Airports with an IATA code." },
+  { key: "airport", label: "Airports", color: "#BDADFF", group: "Logistics", help: "Airports with an IATA code." },
   { key: "rail", label: "Main rail stations", color: "#9D3F9D", group: "Logistics", help: "Passenger rail stations with an international station code (UIC)." },
   { key: "webcam", label: "Public webcams", color: "#2EE6D6", group: "Live view", help: "Public webcams recorded in OpenStreetMap; opens the camera page or image." },
 ];

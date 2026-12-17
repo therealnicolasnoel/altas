@@ -164,8 +164,7 @@ export default function App() {
     places: off.has("osm") ? [] : world.places,
     power: world.power && !off.has("openinframap"), telecom: world.telecom && !off.has("openinframap"),
     region: off.has("eurostat") ? "off" : world.region,
-    basemap: (world.basemap === "satellite" && off.has("eox")) || (world.basemap === "night" && off.has("nasa")) ? "dark" : world.basemap,
-    terrain: world.terrain && !off.has("terrain"), buildings: world.buildings && !off.has("terrain"),
+    relief: !off.has("terrain"), buildings: world.buildings && !off.has("terrain"),
   }), [world, off]);
   const mapPlaces = useMemo(() => {
     if (!placeData || !effWorld.places.length) return [];

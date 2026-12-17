@@ -12,7 +12,7 @@ import { esc, fmtUsdB } from "../format";
 import { COVERAGE_COLOR } from "../coverage";
 import { cursorStore, hoverStore } from "../live";
 import { CHALLENGER_DEEP, TRENCH_ARC, WRECKS } from "../graveyard";
-import { DEFAULT_WORLD, NIGHT_TILES, REGION_METRICS, placeCat, satTiles, type Place, type World } from "../world";
+import { DEFAULT_WORLD, REGION_METRICS, placeCat, type Place, type World } from "../world";
 
 interface Props {
   startups: Startup[];
@@ -34,7 +34,7 @@ interface Props {
 const placesGeoJSON = (list: Place[]): GeoJSON.FeatureCollection => ({
   type: "FeatureCollection",
   features: list.map((p, i) => ({ type: "Feature", geometry: { type: "Point", coordinates: [p.lon, p.lat] },
-    properties: { i, c: p.c, n: p.n ?? "", color: placeCat(p.c)?.color ?? "#ABB3BF" } })),
+    properties: { i, c: p.c, n: p.n ?? "", color: placeCat(p.c)?.color ?? "#BDADFF" } })),
 });
 const REGION_RAMP = ["#14233B", "#184A90", "#2D72D2", "#4C90F0", "#8ABBFF", "#D1F26D"];
 const placeHtml = (p: Place, full: boolean) => {
@@ -141,18 +141,14 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
     const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12, className: "app-popup" });
 
     map.on("load", () => {
-      // ---- Physical world: basemaps, terrain, infrastructure, regions (under labels and our data) ----
+      // ---- Physical world: terrain relief, 3D, infrastructure, regions (under labels and our data) ----
       const firstLabel = map.getStyle().layers.find((l) => l.type === "symbol")?.id;
-      const w = latest.current.world;
-      map.addSource("sat", { type: "raster", tiles: [satTiles(w.satYear)], tileSize: 256, maxzoom: 15,
-        attribution: "Sentinel-2 cloudless by <a href='https://s2maps.eu'>EOX IT Services</a> (modified Copernicus Sentinel data), CC BY-NC-SA 4.0" });
-      map.addLayer({ id: "sat", type: "raster", source: "sat", layout: { visibility: "none" } }, firstLabel);
-      map.addSource("night", { type: "raster", tiles: [NIGHT_TILES], tileSize: 256, maxzoom: 8, attribution: "NASA Black Marble (GIBS)" });
-      map.addLayer({ id: "night", type: "raster", source: "night", layout: { visibility: "none" } }, firstLabel);
       map.addSource("dem", { type: "raster-dem", tiles: ["https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png"], encoding: "terrarium", tileSize: 256, maxzoom: 14, attribution: "Terrain: Mapzen / AWS Open Data" });
       map.addSource("dem-shade", { type: "raster-dem", tiles: ["https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png"], encoding: "terrarium", tileSize: 256, maxzoom: 14 });
-      map.addLayer({ id: "hillshade", type: "hillshade", source: "dem-shade", layout: { visibility: "none" },
-        paint: { "hillshade-shadow-color": "#000000", "hillshade-highlight-color": "#3A4A60", "hillshade-exaggeration": 0.5 } }, firstLabel);
+      // The dark basemap is a dark terrain map: subtle relief shading under the labels.
+      map.addLayer({ id: "hillshade", type: "hillshade", source: "dem-shade",
+        paint: { "hillshade-shadow-color": "#05070A", "hillshade-highlight-color": "#2A3542", "hillshade-accent-color": "#0B0F14",
+          "hillshade-exaggeration": ["interpolate", ["linear"], ["zoom"], 3, 0.35, 8, 0.5, 12, 0.6] } }, firstLabel);
       map.addSource("regions", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
       map.addLayer({ id: "regions-fill", type: "fill", source: "regions", layout: { visibility: "none" }, paint: { "fill-color": "#000", "fill-opacity": ["interpolate", ["linear"], ["zoom"], 4, 0.55, 8, 0.25, 11, 0] } }, firstLabel);
       map.addLayer({ id: "regions-line", type: "line", source: "regions", layout: { visibility: "none" }, paint: { "line-color": "#5F6B7C", "line-width": 0.5, "line-opacity": 0.6 } }, firstLabel);
@@ -471,15 +467,13 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
     if (!map) return;
     const apply = () => { try {
       const vis = (id: string, on: boolean) => map.getLayer(id) && map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
-      (map.getSource("sat") as maplibregl.RasterTileSource | undefined)?.setTiles([satTiles(world.satYear)]);
-      vis("sat", world.basemap === "satellite");
-      vis("night", world.basemap === "night");
-      vis("hillshade", world.terrain && world.basemap === "dark");
+      vis("hillshade", world.relief !== false);
       vis("buildings-3d", world.buildings);
       vis("power-lines", world.power);
       vis("telecom-lines", world.telecom);
       vis("graticule", world.grid);
-      map.setTerrain(world.terrain ? { source: "dem", exaggeration: 1.4 } : null);
+      // Elevation is part of the dark map; it shows as 3D whenever the view is tilted.
+      map.setTerrain(world.relief !== false ? { source: "dem", exaggeration: 1.4 } : null);
       map.setProjection({ type: world.globe ? "globe" : "mercator" });
       const is3d = world.terrain || world.buildings;
       if (is3d && !prev3d.current) map.easeTo({ pitch: 55, duration: 900 });
@@ -487,7 +481,7 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
       prev3d.current = is3d;
     } catch (e) { console.error("world apply", e); } };
     if (readyRef.current) apply(); else map.once("load", apply);
-  }, [world.basemap, world.satYear, world.terrain, world.buildings, world.globe, world.grid, world.power, world.telecom]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [world.relief, world.terrain, world.buildings, world.globe, world.grid, world.power, world.telecom]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Minimap: a small overview with the main view's footprint.
   useEffect(() => {

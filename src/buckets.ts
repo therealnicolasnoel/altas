@@ -9,8 +9,8 @@ export const ROUND_BUCKETS = [
   { key: "Series D+", color: "#E76A6E" },
   { key: "Growth / Late", color: "#F0B726" },
   { key: "EIC / Grant", color: "#2EE6D6" },
-  { key: "Undisclosed", color: "#ABB3BF" },
-  { key: "No round data", color: "#5F6B7C" },
+  { key: "Undisclosed", color: "#F5498B" },
+  { key: "No round data", color: "#2F8F9D" },
 ] as const;
 export type RoundBucket = (typeof ROUND_BUCKETS)[number]["key"];
 

@@ -88,9 +88,7 @@ The **Physical world** panel (left) adds real-world context. Everything is keyle
 
 | Layer | Source |
 |---|---|
-| Satellite basemap by year (2016–2025), for before/after views of a site | Sentinel-2 cloudless by EOX (CC BY-NC-SA 4.0: non-commercial use) |
-| Night lights basemap | NASA Black Marble (GIBS) |
-| 3D terrain and hillshade | AWS Terrain Tiles (Mapzen) |
+| Dark terrain basemap: relief shading always on, 3D elevation when tilted | CARTO Dark Matter + AWS Terrain Tiles (Mapzen) |
 | 3D buildings (street zoom) | OpenFreeMap |
 | Globe projection, grid, minimap, crosshair | MapLibre |
 | Power grid, telecom and subsea cables | OpenInfraMap vector tiles |

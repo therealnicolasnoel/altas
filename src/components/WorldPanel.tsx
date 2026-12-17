@@ -1,5 +1,5 @@
 import { ButtonGroup, Button, HTMLSelect, Icon, Switch, Tooltip } from "@blueprintjs/core";
-import { PLACE_CATS, REGION_METRICS, SAT_YEARS, type RegionMetric, type World } from "../world";
+import { PLACE_CATS, REGION_METRICS, type RegionMetric, type World } from "../world";
 
 /** Left-panel control for the physical-world layers. */
 export default function WorldPanel({ open, onOpen, world, onWorld, counts }: {
@@ -7,7 +7,7 @@ export default function WorldPanel({ open, onOpen, world, onWorld, counts }: {
 }) {
   const set = <K extends keyof World>(k: K, v: World[K]) => onWorld({ ...world, [k]: v });
   const togglePlace = (k: string) => set("places", world.places.includes(k) ? world.places.filter((x) => x !== k) : [...world.places, k]);
-  const active = [world.basemap !== "dark", world.terrain, world.buildings, world.globe, world.power, world.telecom, world.region !== "off"].filter(Boolean).length + world.places.length;
+  const active = [world.terrain, world.buildings, world.globe, world.power, world.telecom, world.region !== "off"].filter(Boolean).length + world.places.length;
   const groups = [...new Set(PLACE_CATS.map((c) => c.group))];
   return (
     <div className={`signal-layer-panel world-panel ${open ? "" : "collapsed"}`}>
@@ -17,29 +17,16 @@ export default function WorldPanel({ open, onOpen, world, onWorld, counts }: {
       </div>
       {open && (
         <div className="slp-body">
-          <div className="world-sub">Basemap</div>
-          <ButtonGroup fill className="world-basemap">
-            <Button small text="Dark" active={world.basemap === "dark"} onClick={() => set("basemap", "dark")} />
-            <Button small text="Satellite" active={world.basemap === "satellite"} onClick={() => set("basemap", "satellite")} />
-            <Button small text="Night lights" active={world.basemap === "night"} onClick={() => set("basemap", "night")} />
-          </ButtonGroup>
-          {world.basemap === "satellite" && (
-            <div className="world-row">
-              <span className="dim">Imagery year</span>
-              <HTMLSelect minimal value={world.satYear} onChange={(e) => set("satYear", Number(e.target.value))} options={SAT_YEARS.map((y) => ({ value: y, label: String(y) }))} />
-            </div>
-          )}
-          {world.basemap === "night" && <div className="dim heat-note">NASA Black Marble: night-time lights, a proxy for economic activity.</div>}
 
           <div className="world-sub">3D &amp; view</div>
           <div className="world-switches">
-            <Switch checked={world.terrain} label="3D terrain" onChange={(e) => set("terrain", e.currentTarget.checked)} />
+            <Switch checked={world.terrain} label="3D view (tilt)" onChange={(e) => set("terrain", e.currentTarget.checked)} />
             <Tooltip content="Extruded buildings from street zoom (13+)" placement="right"><Switch checked={world.buildings} label="3D buildings" onChange={(e) => set("buildings", e.currentTarget.checked)} /></Tooltip>
             <Switch checked={world.globe} label="Globe" onChange={(e) => set("globe", e.currentTarget.checked)} />
             <Switch checked={world.grid} label="Grid" onChange={(e) => set("grid", e.currentTarget.checked)} />
             <Switch checked={world.minimap} label="Minimap" onChange={(e) => set("minimap", e.currentTarget.checked)} />
           </div>
-          <div className="dim heat-note">Right-drag (or two fingers) to tilt and rotate.</div>
+          <div className="dim heat-note">The dark map always shows terrain relief. Right-drag (or two fingers) to tilt and rotate.</div>
 
           <div className="world-sub">Infrastructure (OpenInfraMap)</div>
           <div className="world-switches">
