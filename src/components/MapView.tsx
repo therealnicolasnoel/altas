@@ -23,7 +23,6 @@ interface Props {
   onSelectSignal: (id: string | null) => void;
   highlightIds?: string[]; // curated picks: gold ring
   coveredIsos?: string[]; // countries highlighted as actively covered
-  heat?: GeoJSON.FeatureCollection | null; // trend heatmap points (weight in properties.w)
   traction?: TracPoint[]; // traction overlay: proportional symbols per raw feed
   onSelectTraction?: (companyId: string, layer: string) => void;
   world?: World;
@@ -64,14 +63,16 @@ const tracGeoJSON = (list: TracPoint[]): GeoJSON.FeatureCollection => ({
 const STYLE = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
 // "Recently funded" = latest round in the last 24 months ("YYYY-MM" or "YYYY" dates compare as strings).
 const RECENT = (() => { const d = new Date(); d.setMonth(d.getMonth() - 24); return d.toISOString().slice(0, 7); })();
-const NOT_CLUSTER: maplibregl.ExpressionSpecification = ["!", ["has", "point_count"]];
-// Momentum colour: share of the cluster's companies funded in the last 24 months.
-const MOMENTUM: maplibregl.ExpressionSpecification = ["step", ["/", ["get", "r"], ["get", "point_count"]],
-  "#4A5768", 0.02, "#2D72D2", 0.06, "#00A396", 0.12, "#D1980B", 0.25, "#FF6E4A"];
 // Signal rings fade in with zoom so the zoomed-out view reads as clusters.
-const sigOpacity = (heat: boolean): maplibregl.ExpressionSpecification => ["interpolate", ["linear"], ["zoom"], 3, heat ? 0.05 : 0.15, 5.5, heat ? 0.15 : 0.5, 7, heat ? 0.25 : 0.85];
-const startupOpacity = (heat: boolean): maplibregl.ExpressionSpecification =>
-  ["case", ["boolean", ["feature-state", "hover"], false], 0.95, ["==", ["get", "nd"], 1], heat ? 0.15 : 0.3, heat ? 0.35 : 0.75];
+const SIG_OPACITY: maplibregl.ExpressionSpecification = ["interpolate", ["linear"], ["zoom"], 3, 0.15, 5.5, 0.5, 7, 0.85];
+// Zoomed out the companies read as a heat map; dots fade in as you zoom (unicorns stay as faint landmarks).
+const HOVER: maplibregl.ExpressionSpecification = ["boolean", ["feature-state", "hover"], false];
+const DOT_OPACITY: maplibregl.ExpressionSpecification = ["interpolate", ["linear"], ["zoom"],
+  4.5, ["case", HOVER, 0.95, [">=", ["get", "vb"], 1], 0.55, 0],
+  6.5, ["case", HOVER, 0.95, ["==", ["get", "nd"], 1], 0.08, 0.45],
+  8.5, ["case", HOVER, 0.95, ["==", ["get", "nd"], 1], 0.3, 0.75]];
+const DOT_STROKE: maplibregl.ExpressionSpecification = ["interpolate", ["linear"], ["zoom"],
+  4.5, ["case", [">=", ["get", "vb"], 1], 0.7, 0], 6.5, 0.5, 8.5, 0.9];
 const FONT = ["Open Sans Regular"];
 
 const toGeoJSON = (list: Startup[]): GeoJSON.FeatureCollection => ({
@@ -110,7 +111,7 @@ const graticule = (): GeoJSON.FeatureCollection => {
   return { type: "FeatureCollection", features: f };
 };
 
-export default function MapView({ startups, selectedId, onSelect, signals, selectedSignalId, onSelectSignal, highlightIds = [], coveredIsos = [], heat = null, traction = [], onSelectTraction, world = DEFAULT_WORLD, places = [], regions = null, regionStops = [] }: Props) {
+export default function MapView({ startups, selectedId, onSelect, signals, selectedSignalId, onSelectSignal, highlightIds = [], coveredIsos = [], traction = [], onSelectTraction, world = DEFAULT_WORLD, places = [], regions = null, regionStops = [] }: Props) {
   const miniRef = useRef<HTMLDivElement>(null);
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
@@ -183,20 +184,6 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
         paint: { "fill-extrusion-color": ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 5], 0, "#1C2127", 40, "#2F343C", 150, "#404854"],
           "fill-extrusion-height": ["coalesce", ["get", "render_height"], 5], "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0], "fill-extrusion-opacity": 0.85 } });
 
-      // Trend heatmap: under signals and companies so dots stay readable and clickable.
-      map.addSource("heat", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-      map.addLayer({
-        id: "heat", type: "heatmap", source: "heat", layout: { visibility: "none" },
-        paint: {
-          "heatmap-weight": ["get", "w"],
-          "heatmap-intensity": ["interpolate", ["linear"], ["zoom"], 3, 1, 6, 1.6, 10, 2.5],
-          "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 3, 16, 5, 26, 7, 40, 10, 60],
-          "heatmap-opacity": 0.9,
-          "heatmap-color": ["interpolate", ["linear"], ["heatmap-density"],
-            0, "rgba(0,0,0,0)", 0.1, "rgba(45,114,210,0.35)", 0.3, "rgba(46,230,214,0.6)",
-            0.55, "rgba(209,242,109,0.75)", 0.8, "rgba(255,201,64,0.85)", 1, "rgba(255,102,90,0.95)"],
-        },
-      });
 
       // Traction overlay: translucent proportional bubbles (size = value within the feed), under signals and companies.
       map.addSource("traction", { type: "geojson", data: tracGeoJSON(latest.current.traction) });
@@ -225,7 +212,7 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
           "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 2.2, 8, 5, 12, 7],
           "circle-stroke-color": ["get", "color"],
           "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 3, 1, 8, 2],
-          "circle-stroke-opacity": sigOpacity(false),
+          "circle-stroke-opacity": SIG_OPACITY,
         },
       });
       map.addLayer({
@@ -242,12 +229,7 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
         layout: { "text-field": ["get", "n"], "text-font": FONT, "text-size": 10, "text-offset": [0, 1.1], "text-anchor": "top", "text-optional": true },
         paint: { "text-color": ["get", "color"], "text-halo-color": "#111418", "text-halo-width": 1.2 } });
 
-      // Companies cluster when zoomed out; each cluster carries VC-relevant totals.
-      map.addSource("startups", {
-        type: "geojson", data: toGeoJSON(latest.current.startups), promoteId: "id",
-        cluster: true, clusterMaxZoom: 8, clusterRadius: 48, clusterMinPoints: 4,
-        clusterProperties: { vb: ["+", ["get", "vb"]], f: ["+", ["get", "f"]], r: ["+", ["get", "r"]], h: ["+", ["get", "h"]], nd: ["+", ["get", "nd"]] },
-      });
+      map.addSource("startups", { type: "geojson", data: toGeoJSON(latest.current.startups), promoteId: "id" });
       // The selection ring uses its own source, so a selected company inside a cluster still shows.
       map.addSource("focus", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
       // Zoom must be the outermost interpolate, so scale/offset are baked into each stop.
@@ -256,38 +238,26 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
         3, ["interpolate", ["linear"], ["sqrt", ["get", "v"]], 0.5, 2.5 * k + add, 1, 3.5 * k + add, 11, 16 * k + add],
         8, ["interpolate", ["linear"], ["sqrt", ["get", "v"]], 0.5, 5 * k + add, 1, 7 * k + add, 11, 30 * k + add],
       ];
-      const clusterR: maplibregl.ExpressionSpecification = ["step", ["get", "point_count"], 13, 25, 17, 100, 22, 400, 28, 1500, 35];
+      // Density heat map of companies, weighted toward what matters to investors:
+      // any data at all, recent funding (24 months) and known valuation. Fades out as you zoom in.
       map.addLayer({
-        id: "clusters-halo", type: "circle", source: "startups", filter: ["has", "point_count"],
-        paint: { "circle-color": MOMENTUM, "circle-radius": ["+", clusterR, 7], "circle-opacity": 0.14, "circle-blur": 0.4 },
-      });
-      map.addLayer({
-        id: "clusters", type: "circle", source: "startups", filter: ["has", "point_count"],
+        id: "density", type: "heatmap", source: "startups", maxzoom: 10.5,
         paint: {
-          "circle-color": MOMENTUM, "circle-radius": clusterR, "circle-opacity": 0.82,
-          // Ring thickness = share of companies hiring on a public job board.
-          "circle-stroke-color": "#E5E8EB", "circle-stroke-opacity": 0.75,
-          "circle-stroke-width": ["min", 4, ["+", 0.6, ["*", 30, ["/", ["get", "h"], ["get", "point_count"]]]]],
+          "heatmap-weight": ["+", ["case", ["==", ["get", "nd"], 1], 0.2, 0.8], ["*", 1.6, ["get", "r"]], ["min", 2, ["*", 0.6, ["ln", ["+", 1, ["get", "vb"]]]]]],
+          "heatmap-intensity": ["interpolate", ["linear"], ["zoom"], 2, 0.06, 4, 0.12, 6, 0.25, 9, 0.5],
+          "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 2, 18, 4, 30, 6, 42, 9, 60],
+          "heatmap-color": ["interpolate", ["linear"], ["heatmap-density"],
+            0, "rgba(17,20,24,0)", 0.1, "rgba(24,74,144,0.12)", 0.3, "rgba(45,114,210,0.24)",
+            0.55, "rgba(46,170,214,0.34)", 0.8, "rgba(46,230,214,0.44)", 1, "rgba(190,245,200,0.55)"],
+          "heatmap-opacity": ["interpolate", ["linear"], ["zoom"], 3, 1, 6, 0.8, 8, 0.35, 10, 0],
         },
       });
       map.addLayer({
-        id: "clusters-label", type: "symbol", source: "startups", filter: ["has", "point_count"],
-        layout: {
-          "text-field": ["format",
-            ["get", "point_count_abbreviated"], { "font-scale": 1 },
-            ["case", [">=", ["get", "point_count"], 25], ["concat", "\n",
-              ["case", [">=", ["get", "vb"], 1], ["concat", "$", ["to-string", ["round", ["get", "vb"]]], "B"], ""],
-              ["case", [">", ["get", "r"], 0], ["concat", ["case", [">=", ["get", "vb"], 1], " · ", ""], "▲", ["to-string", ["get", "r"]]], ""]], ""], { "font-scale": 0.72 }],
-          "text-font": FONT, "text-size": 12, "text-allow-overlap": true, "text-line-height": 1.1,
-        },
-        paint: { "text-color": "#FFFFFF", "text-halo-color": "rgba(0,0,0,0.45)", "text-halo-width": 1 },
+        id: "startups-glow", type: "circle", source: "startups", filter: ["==", ["get", "nd"], 0], minzoom: 6,
+        paint: { "circle-color": ["get", "color"], "circle-radius": sized(2.2), "circle-opacity": ["interpolate", ["linear"], ["zoom"], 6, 0, 8, 0.12], "circle-blur": 1 },
       });
       map.addLayer({
-        id: "startups-glow", type: "circle", source: "startups", filter: ["all", NOT_CLUSTER, ["==", ["get", "nd"], 0]],
-        paint: { "circle-color": ["get", "color"], "circle-radius": sized(2.2), "circle-opacity": 0.12, "circle-blur": 1 },
-      });
-      map.addLayer({
-        id: "startups", type: "circle", source: "startups", filter: NOT_CLUSTER,
+        id: "startups", type: "circle", source: "startups",
         paint: {
           "circle-color": ["get", "color"],
           // Companies with no round, valuation or traction data stay small until street zoom.
@@ -297,10 +267,10 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
             8, ["case", ["==", ["get", "nd"], 1], 2.6, ["interpolate", ["linear"], ["sqrt", ["get", "v"]], 0.5, 5, 1, 7, 11, 30]],
             13, ["case", ["==", ["get", "nd"], 1], 5, ["interpolate", ["linear"], ["sqrt", ["get", "v"]], 0.5, 7, 1, 9, 11, 34]],
           ],
-          "circle-opacity": startupOpacity(false),
+          "circle-opacity": DOT_OPACITY,
           "circle-stroke-color": ["case", ["boolean", ["feature-state", "hover"], false], "#FFFFFF", ["get", "color"]],
           "circle-stroke-width": ["case", ["boolean", ["feature-state", "hover"], false], 2, 1],
-          "circle-stroke-opacity": 0.9,
+          "circle-stroke-opacity": DOT_STROKE,
         },
       });
       map.addLayer({
@@ -312,14 +282,14 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
         paint: { "circle-color": "transparent", "circle-radius": sized(1, 6), "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 1.5, "circle-stroke-opacity": 0.9 },
       });
       map.addLayer({
-        id: "startups-labels", type: "symbol", source: "startups", minzoom: 5, filter: ["all", NOT_CLUSTER, ["==", ["get", "nd"], 0]],
+        id: "startups-labels", type: "symbol", source: "startups", minzoom: 6.5, filter: ["==", ["get", "nd"], 0],
         layout: { "text-field": ["get", "name"], "text-font": FONT, "text-size": 11, "text-offset": [0, 1.4], "text-anchor": "top", "text-optional": true,
           "symbol-sort-key": ["-", 0, ["get", "v"]] },
         paint: { "text-color": "#C5CBD3", "text-halo-color": "#111418", "text-halo-width": 1.5 },
       });
       // Details on zoom: names of companies without data appear only at street level.
       map.addLayer({
-        id: "startups-labels-minor", type: "symbol", source: "startups", minzoom: 11, filter: ["all", NOT_CLUSTER, ["==", ["get", "nd"], 1]],
+        id: "startups-labels-minor", type: "symbol", source: "startups", minzoom: 11, filter: ["==", ["get", "nd"], 1],
         layout: { "text-field": ["get", "name"], "text-font": FONT, "text-size": 10, "text-offset": [0, 1.1], "text-anchor": "top", "text-optional": true },
         paint: { "text-color": "#8F99A8", "text-halo-color": "#111418", "text-halo-width": 1.2 },
       });
@@ -353,31 +323,6 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
     });
 
     map.on("mousemove", (e) => cursorStore.set([e.lngLat.lng, e.lngLat.lat]));
-    // Cluster hover: VC summary plus the three most valuable companies inside.
-    let hoverCluster: number | null = null;
-    map.on("mousemove", "clusters", async (e) => {
-      const f = e.features?.[0];
-      if (!f) return;
-      map.getCanvas().style.cursor = "pointer";
-      const cid = f.properties.cluster_id as number;
-      if (cid === hoverCluster) return;
-      hoverCluster = cid;
-      const p = f.properties as { point_count: number; vb: number; f: number; r: number; h: number; nd: number };
-      const at = (f.geometry as GeoJSON.Point).coordinates as [number, number];
-      const pct = (n: number) => `${Math.round((n / p.point_count) * 100)}%`;
-      const head = `<b>${p.point_count.toLocaleString("en-US")} companies</b>` +
-        `<span>${p.r} funded in the last 24 months (${pct(p.r)}) · ${p.f} with any round</span>` +
-        `<span>${p.h} hiring now${p.vb >= 0.05 ? ` · ${fmtUsdB(p.vb)} known valuation` : ""}</span>`;
-      popup.setLngLat(at).setHTML(head + "<em>Click to zoom in</em>").addTo(map);
-      try {
-        const leaves = await (map.getSource("startups") as GeoJSONSource).getClusterLeaves(cid, 2000, 0);
-        if (hoverCluster !== cid) return;
-        const top = leaves.map((l) => latest.current.byId.get(l.properties?.id)).filter((x): x is Startup => !!x)
-          .sort((a, b) => (b.valuationUsdB ?? 0) - (a.valuationUsdB ?? 0) || (b.latestRound?.date ?? "").localeCompare(a.latestRound?.date ?? "")).slice(0, 3);
-        popup.setHTML(head + (top.length ? `<em>Top: ${top.map((t) => esc(t.name)).join(", ")}</em>` : "") + "<em>Click to zoom in</em>");
-      } catch { /* cluster gone after a data update */ }
-    });
-    map.on("mouseleave", "clusters", () => { hoverCluster = null; map.getCanvas().style.cursor = ""; popup.remove(); });
 
     map.on("mousemove", "startups", (e) => {
       const f = e.features?.[0];
@@ -450,14 +395,6 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
         graveyard.setLngLat(CHALLENGER_DEEP)
           .setHTML(`<b>☠ The Startup Graveyard</b><span>Challenger Deep, Mariana Trench · 20 of the largest startup bankruptcies by peak valuation (approx.)</span><ol>${rows}</ol>`)
           .addTo(map);
-        return;
-      }
-      const cl = map.queryRenderedFeatures(e.point, { layers: ["clusters"] })[0];
-      if (cl) {
-        popup.remove();
-        (map.getSource("startups") as GeoJSONSource).getClusterExpansionZoom(cl.properties.cluster_id as number)
-          .then((z) => map.easeTo({ center: (cl.geometry as GeoJSON.Point).coordinates as [number, number], zoom: Math.min(z + 0.3, 12), duration: 600 }))
-          .catch(() => {});
         return;
       }
       const hit = map.queryRenderedFeatures(e.point, { layers: ["startups"] })[0];
@@ -576,32 +513,6 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
     return () => { main.off("move", sync); cancelAnimationFrame(raf); mini.remove(); };
   }, [world.minimap]);
 
-  // Heatmap data; zoom to it when it is switched on.
-  const heatOn = heat != null;
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-    const apply = () => { try {
-      (map.getSource("heat") as GeoJSONSource | undefined)?.setData(heat ?? { type: "FeatureCollection", features: [] });
-      map.setLayoutProperty("heat", "visibility", heat ? "visible" : "none");
-      // With a heatmap on, companies and signals step back so the trend reads first.
-      map.setPaintProperty("startups", "circle-opacity", startupOpacity(!!heat));
-      map.setPaintProperty("clusters", "circle-opacity", heat ? 0.35 : 0.82);
-      map.setPaintProperty("startups", "circle-stroke-opacity", heat ? 0.4 : 0.9);
-      map.setPaintProperty("startups-glow", "circle-opacity", heat ? 0 : 0.12);
-      map.setPaintProperty("signals", "circle-stroke-opacity", sigOpacity(!!heat));
-      map.setPaintProperty("signals", "circle-opacity", heat ? 0.2 : 0.6);
-    } catch (e) { console.error("heat apply", e); } };
-    if (readyRef.current) apply(); else map.once("load", apply);
-  }, [heat]);
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !heat?.features.length) return;
-    const b = new maplibregl.LngLatBounds();
-    for (const f of heat.features) b.extend((f.geometry as GeoJSON.Point).coordinates as [number, number]);
-    const fit = () => map.fitBounds(b, { padding: 60, maxZoom: 6.5, duration: 900 });
-    if (readyRef.current) fit(); else map.once("load", fit);
-  }, [heatOn]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const coveredKey = coveredIsos.join("|");
   useEffect(() => {

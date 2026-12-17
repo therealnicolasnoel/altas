@@ -102,19 +102,9 @@ Webcam points open the camera page, or show the still image when the link is an 
 
 Not included (need an API key, a server-side proxy or raise privacy concerns): Windy webcams, live ship positions (AIS), live air traffic (the open ADS-B feeds block browser requests), and business-jet tracking.
 
-## Trend heatmap
+## Density map
 
-The **Trend heatmap** section at the top of the left panel draws a heatmap over every **actively covered** country. Finland, Norway, Sweden and Denmark are active; marking another country active in `coverage.json` adds it automatically. Each lens ([`src/heatmap.ts`](src/heatmap.ts)) turns a company into a weight:
-
-| Lens | Weight | Trend readout |
-| --- | --- | --- |
-| Startup density | 1 per company | — |
-| Funding momentum | Rounds and registered share issues in the last 24 months, scaled up by round size | Last 12 months vs the 12 before, overall and per city |
-| New companies | Founded in the last 4 years | Last 2 years vs the 2 before |
-| IP & EU research | Patents, EU research and EIC grants linked to the company (3 years) | — |
-| Deep tech, Software & AI, Gaming, Health, Climate & energy | Sector match on industry / tags / description | The sector's share of companies founded in the last 4 years vs older ones |
-
-The panel lists the cities that concentrate each trend. Companies located only to country level are left out, so they don't create a fake hotspot on the capital. To add a lens, add an entry to `TREND_LENSES`.
+Zoomed out, companies are drawn as a soft density heat map instead of thousands of dots. Each company's weight favours what matters to investors: having any funding / valuation / traction data at all, a round in the last 24 months, and known valuation. The heat map fades out from city zoom, while company dots (unicorns first) and names fade in; companies without any data stay small and faint until street level.
 
 ## Finland scraper (actively covered)
 

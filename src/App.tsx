@@ -11,8 +11,6 @@ import Inspector from "./components/Inspector";
 import SignalInspector from "./components/SignalInspector";
 import SignalsFeed from "./components/SignalsFeed";
 import FacetPanel from "./components/FacetPanel";
-import HeatPanel from "./components/HeatPanel";
-import { buildHeat, lensOf } from "./heatmap";
 import { applyOverrides, emptyOverrides, type Overrides } from "./overrides";
 import { activeIsos, emptyCoverage, type Coverage } from "./coverage";
 import OntologyView from "./components/OntologyView";
@@ -106,12 +104,6 @@ export default function App() {
   const coverage = coverageData.countries;
   const coveredIsos = useMemo(() => activeIsos(coverageData), [coverageData]);
 
-  // Trend heatmap over actively covered countries (scales with coverage.json).
-  const [heatOpen, setHeatOpen] = useState(() => localStorage.getItem("ui.heatOpen") !== "0");
-  const [heatLens, setHeatLens] = useState<string | null>(null);
-  const [lastLens, setLastLens] = useState("momentum");
-  useEffect(() => { localStorage.setItem("ui.heatOpen", heatOpen ? "1" : "0"); }, [heatOpen]);
-  const chooseLens = (k: string | null) => { setHeatLens(k); if (k) setLastLens(k); };
   const off = useMemo(() => new Set(view.off), [view]);
   const rawSignals = signalData?.signals ?? [];
   const signals = useMemo(() => (off.size ? rawSignals.filter((s) => !off.has(signalSourceOf(s))) : rawSignals), [rawSignals, off]);
@@ -121,12 +113,6 @@ export default function App() {
     for (const sig of signals) for (const id of sig.startupIds) m.set(id, [...(m.get(id) ?? []), sig]);
     return m;
   }, [signals]);
-  const heatScope = useMemo(() => coveredIsos.map((iso) => ({ iso, name: all.find((s) => s.countryCode === iso)?.country ?? iso })), [coveredIsos, all]);
-  const heat = useMemo(() => {
-    if (!heatLens || !coveredIsos.length) return null;
-    const scope = all.filter((s) => coveredIsos.includes(s.countryCode));
-    return buildHeat(lensOf(heatLens), scope, signalsByStartup);
-  }, [heatLens, coveredIsos, all, signalsByStartup]);
   const pool = useMemo(() => applyView(all, view), [all, view]);
   // Search text per company, built once per dataset instead of on every keystroke.
   const haystack = useMemo(() => new Map(all.map((s) => [s.id,
@@ -285,8 +271,7 @@ export default function App() {
             <span>{sheetOpen ? "Show map" : `${filtered.length.toLocaleString("en-US")} companies · filters`}</span>
           </div>
           <FacetPanel
-            top={<><HeatPanel open={heatOpen} onOpen={setHeatOpen} lens={heatLens} onLens={chooseLens} lastLens={lastLens}
-              scope={heatScope} result={heat} />
+            top={<>
             <div className={`signal-layer-panel ${layerOpen ? "" : "collapsed"}`}>
               <div className="panel-header slp-toggle" onClick={() => setLayerOpen((v) => !v)}>
                 <span><Icon icon={layerOpen ? "chevron-down" : "chevron-right"} size={12} /> Signals layer</span>
@@ -383,7 +368,6 @@ export default function App() {
                 onSelectSignal={openSignal}
                 highlightIds={[]}
                 coveredIsos={coveredIsos}
-                heat={heat?.points ?? null}
                 traction={tracPoints}
                 onSelectTraction={(id, layer) => setSelectedTrac({ id, layer })}
                 world={effWorld}
@@ -403,9 +387,7 @@ export default function App() {
                 <span className="legend-title">Latest round</span>
                 {ROUND_BUCKETS.map((b) => <span key={b.key}><i style={{ background: b.color }} />{b.key}</span>)}
                 {coveredIsos.length > 0 && <span><i className="legend-coverage" />Actively covered</span>}
-                <span className="legend-title">Clusters</span>
-                <span><i style={{ background: "#4A5768" }} /><i style={{ background: "#2D72D2" }} /><i style={{ background: "#00A396" }} /><i style={{ background: "#D1980B" }} /><i style={{ background: "#FF6E4A" }} />share funded in 24 mo</span>
-                <span className="dim">ring = hiring · $ = known valuation · ▲ = recently funded</span>
+                <span><i className="legend-density" />density (zoomed out): weighted by data, recent funding and valuation</span>
                 <span className="dim">● size = valuation · ○ signal{tracOn ? " · ◍ traction" : ""}</span>
               </div>
               {module === "ontology" && (
