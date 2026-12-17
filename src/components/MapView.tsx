@@ -62,6 +62,16 @@ const tracGeoJSON = (list: TracPoint[]): GeoJSON.FeatureCollection => ({
 
 
 const STYLE = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
+// "Recently funded" = latest round in the last 24 months ("YYYY-MM" or "YYYY" dates compare as strings).
+const RECENT = (() => { const d = new Date(); d.setMonth(d.getMonth() - 24); return d.toISOString().slice(0, 7); })();
+const NOT_CLUSTER: maplibregl.ExpressionSpecification = ["!", ["has", "point_count"]];
+// Momentum colour: share of the cluster's companies funded in the last 24 months.
+const MOMENTUM: maplibregl.ExpressionSpecification = ["step", ["/", ["get", "r"], ["get", "point_count"]],
+  "#4A5768", 0.02, "#2D72D2", 0.06, "#00A396", 0.12, "#D1980B", 0.25, "#FF6E4A"];
+// Signal rings fade in with zoom so the zoomed-out view reads as clusters.
+const sigOpacity = (heat: boolean): maplibregl.ExpressionSpecification => ["interpolate", ["linear"], ["zoom"], 3, heat ? 0.05 : 0.15, 5.5, heat ? 0.15 : 0.5, 7, heat ? 0.25 : 0.85];
+const startupOpacity = (heat: boolean): maplibregl.ExpressionSpecification =>
+  ["case", ["boolean", ["feature-state", "hover"], false], 0.95, ["==", ["get", "nd"], 1], heat ? 0.15 : 0.3, heat ? 0.35 : 0.75];
 const FONT = ["Open Sans Regular"];
 
 const toGeoJSON = (list: Startup[]): GeoJSON.FeatureCollection => ({
@@ -71,7 +81,15 @@ const toGeoJSON = (list: Startup[]): GeoJSON.FeatureCollection => ({
     id: s.id,
     geometry: { type: "Point", coordinates: [s.lon, s.lat] },
     // Unknown valuations draw at the minimum size.
-    properties: { id: s.id, name: s.name, v: s.valuationUsdB ?? 0.3, color: roundColor(s), approx: s.geoPrecision === "country" },
+    properties: {
+      id: s.id, name: s.name, v: s.valuationUsdB ?? 0.3, color: roundColor(s), approx: s.geoPrecision === "country",
+      // Cluster aggregates (VC lens): known valuation, has any round, funded in the last 24 months, hiring, no data at all.
+      vb: s.valuationUsdB ?? 0,
+      f: s.latestRound ? 1 : 0,
+      r: s.latestRound?.date && s.latestRound.date >= RECENT ? 1 : 0,
+      h: s.traction?.openRoles ? 1 : 0,
+      nd: !s.latestRound && s.valuationUsdB == null && !s.traction ? 1 : 0,
+    },
   })),
 });
 
@@ -207,7 +225,7 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
           "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 2.2, 8, 5, 12, 7],
           "circle-stroke-color": ["get", "color"],
           "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 3, 1, 8, 2],
-          "circle-stroke-opacity": 0.85,
+          "circle-stroke-opacity": sigOpacity(false),
         },
       });
       map.addLayer({
@@ -224,41 +242,86 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
         layout: { "text-field": ["get", "n"], "text-font": FONT, "text-size": 10, "text-offset": [0, 1.1], "text-anchor": "top", "text-optional": true },
         paint: { "text-color": ["get", "color"], "text-halo-color": "#111418", "text-halo-width": 1.2 } });
 
-      map.addSource("startups", { type: "geojson", data: toGeoJSON(latest.current.startups), promoteId: "id" });
+      // Companies cluster when zoomed out; each cluster carries VC-relevant totals.
+      map.addSource("startups", {
+        type: "geojson", data: toGeoJSON(latest.current.startups), promoteId: "id",
+        cluster: true, clusterMaxZoom: 8, clusterRadius: 48, clusterMinPoints: 4,
+        clusterProperties: { vb: ["+", ["get", "vb"]], f: ["+", ["get", "f"]], r: ["+", ["get", "r"]], h: ["+", ["get", "h"]], nd: ["+", ["get", "nd"]] },
+      });
+      // The selection ring uses its own source, so a selected company inside a cluster still shows.
+      map.addSource("focus", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
       // Zoom must be the outermost interpolate, so scale/offset are baked into each stop.
       const sized = (k = 1, add = 0): maplibregl.ExpressionSpecification => [
         "interpolate", ["linear"], ["zoom"],
         3, ["interpolate", ["linear"], ["sqrt", ["get", "v"]], 0.5, 2.5 * k + add, 1, 3.5 * k + add, 11, 16 * k + add],
         8, ["interpolate", ["linear"], ["sqrt", ["get", "v"]], 0.5, 5 * k + add, 1, 7 * k + add, 11, 30 * k + add],
       ];
-      const radius = sized();
+      const clusterR: maplibregl.ExpressionSpecification = ["step", ["get", "point_count"], 13, 25, 17, 100, 22, 400, 28, 1500, 35];
       map.addLayer({
-        id: "startups-glow", type: "circle", source: "startups",
+        id: "clusters-halo", type: "circle", source: "startups", filter: ["has", "point_count"],
+        paint: { "circle-color": MOMENTUM, "circle-radius": ["+", clusterR, 7], "circle-opacity": 0.14, "circle-blur": 0.4 },
+      });
+      map.addLayer({
+        id: "clusters", type: "circle", source: "startups", filter: ["has", "point_count"],
+        paint: {
+          "circle-color": MOMENTUM, "circle-radius": clusterR, "circle-opacity": 0.82,
+          // Ring thickness = share of companies hiring on a public job board.
+          "circle-stroke-color": "#E5E8EB", "circle-stroke-opacity": 0.75,
+          "circle-stroke-width": ["min", 4, ["+", 0.6, ["*", 30, ["/", ["get", "h"], ["get", "point_count"]]]]],
+        },
+      });
+      map.addLayer({
+        id: "clusters-label", type: "symbol", source: "startups", filter: ["has", "point_count"],
+        layout: {
+          "text-field": ["format",
+            ["get", "point_count_abbreviated"], { "font-scale": 1 },
+            ["case", [">=", ["get", "point_count"], 25], ["concat", "\n",
+              ["case", [">=", ["get", "vb"], 1], ["concat", "$", ["to-string", ["round", ["get", "vb"]]], "B"], ""],
+              ["case", [">", ["get", "r"], 0], ["concat", ["case", [">=", ["get", "vb"], 1], " · ", ""], "▲", ["to-string", ["get", "r"]]], ""]], ""], { "font-scale": 0.72 }],
+          "text-font": FONT, "text-size": 12, "text-allow-overlap": true, "text-line-height": 1.1,
+        },
+        paint: { "text-color": "#FFFFFF", "text-halo-color": "rgba(0,0,0,0.45)", "text-halo-width": 1 },
+      });
+      map.addLayer({
+        id: "startups-glow", type: "circle", source: "startups", filter: ["all", NOT_CLUSTER, ["==", ["get", "nd"], 0]],
         paint: { "circle-color": ["get", "color"], "circle-radius": sized(2.2), "circle-opacity": 0.12, "circle-blur": 1 },
       });
       map.addLayer({
-        id: "startups", type: "circle", source: "startups",
+        id: "startups", type: "circle", source: "startups", filter: NOT_CLUSTER,
         paint: {
           "circle-color": ["get", "color"],
-          "circle-radius": radius,
-          "circle-opacity": ["case", ["boolean", ["feature-state", "hover"], false], 0.95, 0.7],
+          // Companies with no round, valuation or traction data stay small until street zoom.
+          "circle-radius": [
+            "interpolate", ["linear"], ["zoom"],
+            3, ["case", ["==", ["get", "nd"], 1], 1.4, ["interpolate", ["linear"], ["sqrt", ["get", "v"]], 0.5, 2.5, 1, 3.5, 11, 16]],
+            8, ["case", ["==", ["get", "nd"], 1], 2.6, ["interpolate", ["linear"], ["sqrt", ["get", "v"]], 0.5, 5, 1, 7, 11, 30]],
+            13, ["case", ["==", ["get", "nd"], 1], 5, ["interpolate", ["linear"], ["sqrt", ["get", "v"]], 0.5, 7, 1, 9, 11, 34]],
+          ],
+          "circle-opacity": startupOpacity(false),
           "circle-stroke-color": ["case", ["boolean", ["feature-state", "hover"], false], "#FFFFFF", ["get", "color"]],
           "circle-stroke-width": ["case", ["boolean", ["feature-state", "hover"], false], 2, 1],
           "circle-stroke-opacity": 0.9,
         },
       });
       map.addLayer({
-        id: "startups-picked", type: "circle", source: "startups", filter: ["in", ["get", "id"], ["literal", []]],
+        id: "startups-picked", type: "circle", source: "focus", filter: ["in", ["get", "id"], ["literal", []]],
         paint: { "circle-color": "transparent", "circle-radius": sized(1, 4), "circle-stroke-color": "#FBB360", "circle-stroke-width": 2, "circle-stroke-opacity": 0.95 },
       });
       map.addLayer({
-        id: "startups-selected", type: "circle", source: "startups", filter: ["==", ["get", "id"], ""],
+        id: "startups-selected", type: "circle", source: "focus",
         paint: { "circle-color": "transparent", "circle-radius": sized(1, 6), "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 1.5, "circle-stroke-opacity": 0.9 },
       });
       map.addLayer({
-        id: "startups-labels", type: "symbol", source: "startups", minzoom: 5,
-        layout: { "text-field": ["get", "name"], "text-font": FONT, "text-size": 11, "text-offset": [0, 1.4], "text-anchor": "top", "text-optional": true },
+        id: "startups-labels", type: "symbol", source: "startups", minzoom: 5, filter: ["all", NOT_CLUSTER, ["==", ["get", "nd"], 0]],
+        layout: { "text-field": ["get", "name"], "text-font": FONT, "text-size": 11, "text-offset": [0, 1.4], "text-anchor": "top", "text-optional": true,
+          "symbol-sort-key": ["-", 0, ["get", "v"]] },
         paint: { "text-color": "#C5CBD3", "text-halo-color": "#111418", "text-halo-width": 1.5 },
+      });
+      // Details on zoom: names of companies without data appear only at street level.
+      map.addLayer({
+        id: "startups-labels-minor", type: "symbol", source: "startups", minzoom: 11, filter: ["all", NOT_CLUSTER, ["==", ["get", "nd"], 1]],
+        layout: { "text-field": ["get", "name"], "text-font": FONT, "text-size": 10, "text-offset": [0, 1.1], "text-anchor": "top", "text-optional": true },
+        paint: { "text-color": "#8F99A8", "text-halo-color": "#111418", "text-halo-width": 1.2 },
       });
       // Easter egg: the Mariana Trench, barely visible, where the biggest startup bankruptcies rest.
       map.addSource("trench", { type: "geojson", data: { type: "FeatureCollection", features: [
@@ -290,6 +353,32 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
     });
 
     map.on("mousemove", (e) => cursorStore.set([e.lngLat.lng, e.lngLat.lat]));
+    // Cluster hover: VC summary plus the three most valuable companies inside.
+    let hoverCluster: number | null = null;
+    map.on("mousemove", "clusters", async (e) => {
+      const f = e.features?.[0];
+      if (!f) return;
+      map.getCanvas().style.cursor = "pointer";
+      const cid = f.properties.cluster_id as number;
+      if (cid === hoverCluster) return;
+      hoverCluster = cid;
+      const p = f.properties as { point_count: number; vb: number; f: number; r: number; h: number; nd: number };
+      const at = (f.geometry as GeoJSON.Point).coordinates as [number, number];
+      const pct = (n: number) => `${Math.round((n / p.point_count) * 100)}%`;
+      const head = `<b>${p.point_count.toLocaleString("en-US")} companies</b>` +
+        `<span>${p.r} funded in the last 24 months (${pct(p.r)}) · ${p.f} with any round</span>` +
+        `<span>${p.h} hiring now${p.vb >= 0.05 ? ` · ${fmtUsdB(p.vb)} known valuation` : ""}</span>`;
+      popup.setLngLat(at).setHTML(head + "<em>Click to zoom in</em>").addTo(map);
+      try {
+        const leaves = await (map.getSource("startups") as GeoJSONSource).getClusterLeaves(cid, 2000, 0);
+        if (hoverCluster !== cid) return;
+        const top = leaves.map((l) => latest.current.byId.get(l.properties?.id)).filter((x): x is Startup => !!x)
+          .sort((a, b) => (b.valuationUsdB ?? 0) - (a.valuationUsdB ?? 0) || (b.latestRound?.date ?? "").localeCompare(a.latestRound?.date ?? "")).slice(0, 3);
+        popup.setHTML(head + (top.length ? `<em>Top: ${top.map((t) => esc(t.name)).join(", ")}</em>` : "") + "<em>Click to zoom in</em>");
+      } catch { /* cluster gone after a data update */ }
+    });
+    map.on("mouseleave", "clusters", () => { hoverCluster = null; map.getCanvas().style.cursor = ""; popup.remove(); });
+
     map.on("mousemove", "startups", (e) => {
       const f = e.features?.[0];
       if (!f) return;
@@ -361,6 +450,14 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
         graveyard.setLngLat(CHALLENGER_DEEP)
           .setHTML(`<b>☠ The Startup Graveyard</b><span>Challenger Deep, Mariana Trench · 20 of the largest startup bankruptcies by peak valuation (approx.)</span><ol>${rows}</ol>`)
           .addTo(map);
+        return;
+      }
+      const cl = map.queryRenderedFeatures(e.point, { layers: ["clusters"] })[0];
+      if (cl) {
+        popup.remove();
+        (map.getSource("startups") as GeoJSONSource).getClusterExpansionZoom(cl.properties.cluster_id as number)
+          .then((z) => map.easeTo({ center: (cl.geometry as GeoJSON.Point).coordinates as [number, number], zoom: Math.min(z + 0.3, 12), duration: 600 }))
+          .catch(() => {});
         return;
       }
       const hit = map.queryRenderedFeatures(e.point, { layers: ["startups"] })[0];
@@ -488,10 +585,11 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
       (map.getSource("heat") as GeoJSONSource | undefined)?.setData(heat ?? { type: "FeatureCollection", features: [] });
       map.setLayoutProperty("heat", "visibility", heat ? "visible" : "none");
       // With a heatmap on, companies and signals step back so the trend reads first.
-      map.setPaintProperty("startups", "circle-opacity", ["case", ["boolean", ["feature-state", "hover"], false], 0.95, heat ? 0.35 : 0.7]);
+      map.setPaintProperty("startups", "circle-opacity", startupOpacity(!!heat));
+      map.setPaintProperty("clusters", "circle-opacity", heat ? 0.35 : 0.82);
       map.setPaintProperty("startups", "circle-stroke-opacity", heat ? 0.4 : 0.9);
       map.setPaintProperty("startups-glow", "circle-opacity", heat ? 0 : 0.12);
-      map.setPaintProperty("signals", "circle-stroke-opacity", heat ? 0.25 : 0.85);
+      map.setPaintProperty("signals", "circle-stroke-opacity", sigOpacity(!!heat));
       map.setPaintProperty("signals", "circle-opacity", heat ? 0.2 : 0.6);
     } catch (e) { console.error("heat apply", e); } };
     if (readyRef.current) apply(); else map.once("load", apply);
@@ -540,8 +638,8 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
     const map = mapRef.current;
     if (!map) return;
     const apply = () => {
-      map.setFilter("startups-selected", ["==", ["get", "id"], selectedId ?? ""]);
       const s = latest.current.byId.get(selectedId ?? "");
+      (map.getSource("focus") as GeoJSONSource | undefined)?.setData(toGeoJSON(s ? [s] : []));
       if (s) map.flyTo({ center: [s.lon, s.lat], zoom: Math.max(map.getZoom(), 6), speed: 1.4 });
     };
     if (readyRef.current) apply(); else map.once("load", apply);

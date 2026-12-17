@@ -403,6 +403,9 @@ export default function App() {
                 <span className="legend-title">Latest round</span>
                 {ROUND_BUCKETS.map((b) => <span key={b.key}><i style={{ background: b.color }} />{b.key}</span>)}
                 {coveredIsos.length > 0 && <span><i className="legend-coverage" />Actively covered</span>}
+                <span className="legend-title">Clusters</span>
+                <span><i style={{ background: "#4A5768" }} /><i style={{ background: "#2D72D2" }} /><i style={{ background: "#00A396" }} /><i style={{ background: "#D1980B" }} /><i style={{ background: "#FF6E4A" }} />share funded in 24 mo</span>
+                <span className="dim">ring = hiring · $ = known valuation · ▲ = recently funded</span>
                 <span className="dim">● size = valuation · ○ signal{tracOn ? " · ◍ traction" : ""}</span>
               </div>
               {module === "ontology" && (
