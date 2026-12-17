@@ -9,7 +9,6 @@ import type { Signal, Startup } from "../types";
 import { categoryOf } from "../signals";
 import { roundColor } from "../buckets";
 import { esc, fmtUsdB } from "../format";
-import { COVERAGE_COLOR } from "../coverage";
 import { cursorStore, hoverStore } from "../live";
 import { CHALLENGER_DEEP, TRENCH_ARC, WRECKS } from "../graveyard";
 import { DEFAULT_WORLD, REGION_METRICS, placeCat, type Place, type World } from "../world";
@@ -22,7 +21,6 @@ interface Props {
   selectedSignalId: string | null;
   onSelectSignal: (id: string | null) => void;
   highlightIds?: string[]; // curated picks: gold ring
-  coveredIsos?: string[]; // countries highlighted as actively covered
   traction?: TracPoint[]; // traction overlay: proportional symbols per raw feed
   onSelectTraction?: (companyId: string, layer: string) => void;
   world?: World;
@@ -144,7 +142,7 @@ function ViewReadout({ map }: { map: MLMap | null }) {
   );
 }
 
-export default function MapView({ startups, selectedId, onSelect, signals, selectedSignalId, onSelectSignal, highlightIds = [], coveredIsos = [], traction = [], onSelectTraction, world = DEFAULT_WORLD, places = [], regions = null, regionStops = [] }: Props) {
+export default function MapView({ startups, selectedId, onSelect, signals, selectedSignalId, onSelectSignal, highlightIds = [], traction = [], onSelectTraction, world = DEFAULT_WORLD, places = [], regions = null, regionStops = [] }: Props) {
   const miniRef = useRef<HTMLDivElement>(null);
   const [mapObj, setMapObj] = useState<MLMap | null>(null);
   const container = useRef<HTMLDivElement>(null);
@@ -199,15 +197,6 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
       map.addSource("graticule", { type: "geojson", data: graticule() });
       map.addLayer({ id: "graticule", type: "line", source: "graticule", paint: { "line-color": "#2D72D2", "line-opacity": 0.08, "line-width": 1 } });
 
-      // Country coverage: actively covered countries get a tinted fill and a bright border.
-      map.addSource("countries", { type: "geojson", data: `${import.meta.env.BASE_URL}data/countries.geojson` });
-      const none: maplibregl.FilterSpecification = ["in", ["get", "iso"], ["literal", []]];
-      map.addLayer({ id: "coverage-fill", type: "fill", source: "countries", filter: none,
-        paint: { "fill-color": COVERAGE_COLOR, "fill-opacity": ["interpolate", ["linear"], ["zoom"], 3, 0.1, 7, 0.05] } });
-      map.addLayer({ id: "coverage-glow", type: "line", source: "countries", filter: none,
-        paint: { "line-color": COVERAGE_COLOR, "line-width": 6, "line-opacity": 0.12, "line-blur": 4 } });
-      map.addLayer({ id: "coverage-line", type: "line", source: "countries", filter: none,
-        paint: { "line-color": COVERAGE_COLOR, "line-width": 1.2, "line-opacity": 0.85 } });
 
       // 3D buildings (OpenFreeMap vector tiles), visible from street zoom.
       map.addSource("ofm", { type: "vector", url: "https://tiles.openfreemap.org/planet", attribution: "<a href='https://openfreemap.org'>OpenFreeMap</a>" });
@@ -530,16 +519,6 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
   }, [world.minimap]);
 
 
-  const coveredKey = coveredIsos.join("|");
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-    const apply = () => {
-      const f: maplibregl.FilterSpecification = ["in", ["get", "iso"], ["literal", coveredIsos]];
-      for (const id of ["coverage-fill", "coverage-glow", "coverage-line"]) map.setFilter(id, f);
-    };
-    if (readyRef.current) apply(); else map.once("load", apply);
-  }, [coveredKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const highlightKey = highlightIds.join("|");
   useEffect(() => {

@@ -366,7 +366,6 @@ export default function App() {
                 selectedSignalId={selectedSignalId}
                 onSelectSignal={openSignal}
                 highlightIds={[]}
-                coveredIsos={coveredIsos}
                 traction={tracPoints}
                 onSelectTraction={(id, layer) => setSelectedTrac({ id, layer })}
                 world={effWorld}
@@ -385,7 +384,6 @@ export default function App() {
               <div className="map-legend">
                 <span className="legend-title">Latest round</span>
                 {ROUND_BUCKETS.map((b) => <span key={b.key}><i style={{ background: b.color }} />{b.key}</span>)}
-                {coveredIsos.length > 0 && <span><i className="legend-coverage" />Actively covered</span>}
                 <span className="dim">● bright = funded ≤24 mo or valued · faint = no data yet</span>
                 <span className="dim">● size = valuation · ○ signal{tracOn ? " · ◍ traction" : ""}</span>
               </div>
