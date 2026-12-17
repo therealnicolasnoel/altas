@@ -132,6 +132,9 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
       maxZoom: 17,
       attributionControl: { compact: true },
       maxPitch: 75,
+      // Performance: cap the render resolution on very dense screens and shorten label fades.
+      pixelRatio: Math.min(2, window.devicePixelRatio || 1),
+      fadeDuration: 120,
       // Default view: tilted 3D globe. Rotation is free (no snapping back to north) and smooth.
       pitch: latest.current.world.terrain ? 45 : 0,
       bearing: latest.current.world.terrain ? -8 : 0,
@@ -198,7 +201,7 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
       });
 
       // Signals: hollow rings beneath the company dots, so companies stay clickable.
-      map.addSource("signals", { type: "geojson", data: signalsGeoJSON(latest.current.signals) });
+      map.addSource("signals", { type: "geojson", data: signalsGeoJSON(latest.current.signals), maxzoom: 12, buffer: 32 });
       map.addLayer({
         id: "signals", type: "circle", source: "signals",
         paint: {
@@ -214,7 +217,7 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
       });
 
       // Physical-world places: small squares-ish dots under the companies.
-      map.addSource("places", { type: "geojson", data: placesGeoJSON(latest.current.places) });
+      map.addSource("places", { type: "geojson", data: placesGeoJSON(latest.current.places), maxzoom: 12, buffer: 32 });
       map.addLayer({ id: "places", type: "circle", source: "places",
         paint: { "circle-color": ["get", "color"], "circle-radius": DOT_R, "circle-opacity": 0.85 } });
       map.addLayer({ id: "places-labels", type: "symbol", source: "places", minzoom: 9,
@@ -229,7 +232,7 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
         layout: { "line-cap": "round" }, paint: { "line-color": ["get", "color"], "line-width": 1.2, "line-opacity": 0.75 } });
       map.addLayer({ id: "links-end", type: "circle", source: "links", filter: ["==", ["geometry-type"], "Point"],
         paint: { "circle-color": "transparent", "circle-radius": 5, "circle-stroke-color": ["get", "color"], "circle-stroke-width": 1.2, "circle-stroke-opacity": 0.9 } });
-      map.addSource("startups", { type: "geojson", data: toGeoJSON(latest.current.startups), promoteId: "id" });
+      map.addSource("startups", { type: "geojson", data: toGeoJSON(latest.current.startups), promoteId: "id", maxzoom: 12, buffer: 32, tolerance: 0.5 });
       // The selection ring uses its own source, so a selected company inside a cluster still shows.
       map.addSource("focus", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
       // Zoom must be the outermost interpolate, so scale/offset are baked into each stop.
@@ -292,14 +295,18 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
         layout: { "text-field": "Startup Graveyard", "text-font": FONT, "text-size": 12, "text-offset": [0, 1.5], "text-anchor": "top", "text-allow-overlap": true },
         paint: { "text-color": "#FA999C", "text-halo-color": "#111418", "text-halo-width": 1.5 } });
       // Slow pulse so it catches the eye from afar.
+      // Runs only while the graveyard is on screen (otherwise it would repaint the whole map every frame), at ~15 fps.
       const t0 = performance.now();
+      let timer = 0;
       const pulse = () => {
-        if (!map.getLayer("deep-glow")) return;
+        timer = 0;
+        if (!map.getLayer("deep-glow") || !map.getBounds().contains(CHALLENGER_DEEP)) return;
         const k = ((performance.now() - t0) % 2400) / 2400;
         map.setPaintProperty("deep-glow", "circle-radius", 14 + 22 * k);
         map.setPaintProperty("deep-glow", "circle-opacity", 0.35 * (1 - k));
-        requestAnimationFrame(pulse);
+        timer = window.setTimeout(pulse, 66);
       };
+      map.on("moveend", () => { if (!timer) pulse(); });
       pulse();
       readyRef.current = true;
     });
@@ -460,6 +467,7 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
   }, [regions, world.region, regionStops.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Basemap, 3D, projection, infrastructure, grid.
+  const terrainRef = useRef<(() => void) | null>(null);
   const prev3d = useRef(world.terrain || world.buildings);
   useEffect(() => {
     const map = mapRef.current;
@@ -471,7 +479,13 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
       vis("power-lines", world.power);
       vis("telecom-lines", world.telecom);
       // Elevation is part of the dark map; it shows as 3D whenever the view is tilted.
-      map.setTerrain(world.relief !== false ? { source: "dem", exaggeration: 1.4 } : null);
+      // 3D elevation is costly and invisible at continent scale: only switch it on from regional zoom (6+).
+      const wantTerrain = () => world.relief !== false && map.getZoom() >= 6;
+      const syncTerrain = () => { const on = wantTerrain(); if (on !== !!map.getTerrain()) map.setTerrain(on ? { source: "dem", exaggeration: 1.4 } : null); };
+      syncTerrain();
+      map.off("zoomend", terrainRef.current ?? (() => {}));
+      terrainRef.current = syncTerrain;
+      map.on("zoomend", syncTerrain);
       map.setProjection({ type: world.globe ? "globe" : "mercator" });
       const is3d = world.terrain || world.buildings;
       if (is3d && !prev3d.current) map.easeTo({ pitch: 45, duration: 900 });
