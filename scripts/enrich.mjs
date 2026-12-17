@@ -10,6 +10,8 @@
  *   uk         Companies House bulk register (number, incorporation, status, SIC)      UK
  *   france     SIRENE / RNE via recherche-entreprises (SIREN, creation, headcount, officers, financials)  France
  *   openalex   research output (papers, citations, topics)                   all companies
+ *   norway / finland / czechia / estonia   national registers (Brønnøysund, PRH/YTJ, ARES, e-Business Register)
+ *   gleif      LEI records for every other country (GLEIF)
  *   ukri       UK public R&D grants (Innovate UK / UKRI Gateway to Research)  UK
  *
  *   npm run enrich                      all steps
@@ -21,11 +23,12 @@ import { ROOT } from "./enrich/lib.mjs";
 import { tranco, wayback } from "./enrich/web.mjs";
 import { jobs } from "./enrich/jobs.mjs";
 import { france, uk } from "./enrich/registers.mjs";
+import { czechia, estonia, finland, gleif, norway } from "./enrich/registers2.mjs";
 import { openalex, ukri } from "./enrich/research.mjs";
 
 const OUT = resolve(ROOT, "public/data/startups.json");
 const RESULTS = (n) => resolve(ROOT, `scripts/data/enrich/${n}.result.json`);
-const STEPS = { tranco, jobs, uk, france, openalex, ukri, wayback };
+const STEPS = { tranco, uk, france, norway, finland, czechia, estonia, gleif, openalex, ukri, jobs, wayback };
 const only = process.env.ENRICH_ONLY?.split(",").map((s) => s.trim()).filter(Boolean);
 
 const data = JSON.parse(await readFile(OUT, "utf8"));
@@ -53,7 +56,7 @@ const strip = ({ at: _a, none: _n, ...v }) => v;
 let n = 0;
 for (const s of startups) {
   const g = (k) => { const v = results[k].get(s.id); return v ? strip(v) : null; };
-  const web = g("tranco"), seen = g("wayback"), job = g("jobs"), reg = g("uk") ?? g("france"), oa = g("openalex"), gr = g("ukri");
+  const web = g("tranco"), seen = g("wayback"), job = g("jobs"), reg = g("uk") ?? g("france") ?? g("norway") ?? g("finland") ?? g("czechia") ?? g("estonia") ?? g("gleif"), oa = g("openalex"), gr = g("ukri");
   const summary = {
     webRank: web?.rank ?? null, webSince: seen?.firstSeen ?? null, openRoles: job?.open ?? null,
     registered: reg?.created ?? null, regStatus: reg?.status ?? null, headcount: reg?.headcount ?? null,
