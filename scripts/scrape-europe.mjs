@@ -48,6 +48,8 @@ data.countries = COUNTRIES.map((c) => {
 data.count = data.startups.length;
 await writeFile(OUT, JSON.stringify(data));
 
+// Keyless enrichment (cached, incremental): web rank, hiring, registers, research, UK grants.
+step("scripts/enrich.mjs");
 if (!args.includes("--no-signals")) step("scripts/build-signals.mjs");
 
 console.log("\nCountry            confirmed  candidates  source");

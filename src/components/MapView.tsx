@@ -23,7 +23,16 @@ interface Props {
   highlightIds?: string[]; // curated picks: gold ring
   coveredIsos?: string[]; // countries highlighted as actively covered
   heat?: GeoJSON.FeatureCollection | null; // trend heatmap points (weight in properties.w)
+  traction?: TracPoint[]; // traction overlay: proportional symbols per raw feed
+  onSelectTraction?: (companyId: string, layer: string) => void;
 }
+export interface TracPoint { id: string; layer: string; lon: number; lat: number; color: string; r: number; label: string; name: string }
+
+const tracGeoJSON = (list: TracPoint[]): GeoJSON.FeatureCollection => ({
+  type: "FeatureCollection",
+  features: list.map((p) => ({ type: "Feature", geometry: { type: "Point", coordinates: [p.lon, p.lat] },
+    properties: { id: p.id, layer: p.layer, color: p.color, r: p.r, label: p.label, name: p.name } })),
+});
 
 
 const STYLE = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
@@ -57,14 +66,14 @@ const graticule = (): GeoJSON.FeatureCollection => {
   return { type: "FeatureCollection", features: f };
 };
 
-export default function MapView({ startups, selectedId, onSelect, signals, selectedSignalId, onSelectSignal, highlightIds = [], coveredIsos = [], heat = null }: Props) {
+export default function MapView({ startups, selectedId, onSelect, signals, selectedSignalId, onSelectSignal, highlightIds = [], coveredIsos = [], heat = null, traction = [], onSelectTraction }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
   const readyRef = useRef(false);
   const byId = useMemo(() => new Map(startups.map((s) => [s.id, s])), [startups]);
   const sigById = useMemo(() => new Map(signals.map((s) => [s.id, s])), [signals]);
-  const latest = useRef({ startups, onSelect, signals, onSelectSignal, byId, sigById });
-  latest.current = { startups, onSelect, signals, onSelectSignal, byId, sigById };
+  const latest = useRef({ startups, onSelect, signals, onSelectSignal, byId, sigById, traction, onSelectTraction });
+  latest.current = { startups, onSelect, signals, onSelectSignal, byId, sigById, traction, onSelectTraction };
   const prevHover = useRef<string | null>(null);
 
   useEffect(() => {
@@ -110,6 +119,23 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
           "heatmap-color": ["interpolate", ["linear"], ["heatmap-density"],
             0, "rgba(0,0,0,0)", 0.1, "rgba(45,114,210,0.35)", 0.3, "rgba(46,230,214,0.6)",
             0.55, "rgba(209,242,109,0.75)", 0.8, "rgba(255,201,64,0.85)", 1, "rgba(255,102,90,0.95)"],
+        },
+      });
+
+      // Traction overlay: translucent proportional bubbles (size = value within the feed), under signals and companies.
+      map.addSource("traction", { type: "geojson", data: tracGeoJSON(latest.current.traction) });
+      map.addLayer({
+        id: "traction", type: "circle", source: "traction",
+        paint: {
+          "circle-color": ["get", "color"],
+          "circle-opacity": 0.28,
+          "circle-radius": ["interpolate", ["linear"], ["zoom"],
+            3, ["+", 2, ["*", 14, ["get", "r"]]],
+            8, ["+", 4, ["*", 34, ["get", "r"]]],
+            12, ["+", 6, ["*", 50, ["get", "r"]]]],
+          "circle-stroke-color": ["get", "color"],
+          "circle-stroke-width": 1,
+          "circle-stroke-opacity": 0.8,
         },
       });
 
@@ -226,6 +252,15 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
       popup.setLngLat(CHALLENGER_DEEP).setHTML(`<b>Challenger Deep</b><span>10,935 m below sea level</span><em>Something rests down here…</em>`).addTo(map);
     });
     map.on("mouseleave", "deep", () => { map.getCanvas().style.cursor = ""; popup.remove(); });
+    map.on("mousemove", "traction", (e) => {
+      if (map.queryRenderedFeatures(e.point, { layers: ["startups", "signals"] }).length) return;
+      const f = e.features?.[0];
+      if (!f) return;
+      map.getCanvas().style.cursor = "pointer";
+      const p = f.properties as { name: string; label: string; color: string };
+      popup.setLngLat(e.lngLat).setHTML(`<b>${esc(p.name)}</b><span style="color:${p.color}">${esc(p.label)}</span><em>Click for the raw data</em>`).addTo(map);
+    });
+    map.on("mouseleave", "traction", () => { map.getCanvas().style.cursor = ""; popup.remove(); });
     map.on("mouseleave", "signals", () => { map.getCanvas().style.cursor = ""; popup.remove(); });
     map.on("mouseleave", "startups", () => {
       map.getCanvas().style.cursor = "";
@@ -246,6 +281,8 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
       if (hit) return latest.current.onSelect(hit.properties.id as string);
       const sig = map.getLayer("signals") && map.queryRenderedFeatures(e.point, { layers: ["signals"] })[0];
       if (sig) return latest.current.onSelectSignal(sig.properties.id as string);
+      const tr = map.getLayer("traction") && map.queryRenderedFeatures(e.point, { layers: ["traction"] })[0];
+      if (tr) { popup.remove(); return latest.current.onSelectTraction?.(tr.properties.id as string, tr.properties.layer as string); }
       latest.current.onSelect(null);
       latest.current.onSelectSignal(null);
     });
@@ -278,6 +315,12 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
     };
     if (readyRef.current) apply(); else map.once("load", apply);
   }, [selectedSignalId]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const apply = () => (map?.getSource("traction") as GeoJSONSource | undefined)?.setData(tracGeoJSON(traction));
+    if (readyRef.current) apply(); else map?.once("load", apply);
+  }, [traction]);
 
   // Heatmap data; zoom to it when it is switched on.
   const heatOn = heat != null;

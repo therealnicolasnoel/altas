@@ -20,7 +20,7 @@ export function hydrate(d: Dataset): Dataset {
   return d;
 }
 
-interface Detail { sources: Startup["sources"]; evidence: string[]; roundEvidence: Record<string, string> }
+interface Detail { sources: Startup["sources"]; evidence: string[]; roundEvidence: Record<string, string>; traction?: Startup["tractionDetail"] }
 const roundKey = (r: Startup["rounds"][number]) => `${r.date ?? ""}|${r.stage ?? ""}|${r.amountText ?? ""}`;
 const cache = new Map<string, Promise<Record<string, Detail>>>();
 
@@ -39,6 +39,7 @@ export async function withDetails(s: Startup): Promise<Startup> {
     ...s,
     sources: [...d.sources, ...extra],
     evidence: d.evidence.length ? d.evidence : s.evidence,
+    tractionDetail: d.traction ?? null,
     rounds: s.rounds.map((r) => ({ ...r, evidence: r.evidence ?? d.roundEvidence[roundKey(r)] ?? "" })),
   };
 }

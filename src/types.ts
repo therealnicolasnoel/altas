@@ -46,6 +46,28 @@ export interface SignalDataset {
 export interface Memo { id: string; title: string; author?: string; date: string; body: string; }
 export interface InvestorRef { id: string; name: string; type?: string; round?: string; }
 
+/** Keyless enrichment summary (scripts/enrich.mjs); always loaded. */
+export interface Traction {
+  webRank?: number; // Tranco top-1M rank (lower = more traffic)
+  webSince?: string; // first Wayback Machine capture
+  openRoles?: number; // open roles on a public job board
+  registered?: string; // incorporation / creation date in the national register
+  regStatus?: string;
+  headcount?: string; // register headcount band (France)
+  papers?: number; // OpenAlex research works
+  grants?: number; // UK public R&D grants (UKRI)
+}
+/** Full enrichment detail; loaded when a company is opened. */
+export interface TractionDetail {
+  web: { rank: number; domain: string } | null;
+  seen: { firstSeen: string } | null;
+  jobs: { provider: string; board: string; open: number; jobs: { title: string; location: string | null; url: string; updated: string | null }[] } | null;
+  register: { register: string; id: string; url: string; legalName: string; created: string | null; status: string | null; activity: string | null; headcount?: string | null; category?: string | null; town?: string | null;
+    officers?: { name: string; role: string | null }[]; financials?: { year: string; revenue: number | null; netResult: number | null; currency: string } | null; ambiguous?: boolean } | null;
+  research: { id: string; url: string; works: number; citations: number; worksLast3y: number; topics: string[] } | null;
+  grants: { org: string; orgId: string; count: number; projects: { title: string; funder: string | null; start: string | null; category: string | null; url: string }[] } | null;
+}
+
 export interface Startup {
   id: string;
   name: string;
@@ -81,6 +103,9 @@ export interface Startup {
   tier?: "confirmed" | "candidate"; // candidate = found in a register, not yet confirmed as a startup
   evidence?: string[]; // why a dedicated country scraper included it
   reviewed?: boolean; // checked by an admin
+  traction?: Traction;
+  src?: string[]; // ontology discovery-source groups (scripts/slim-data.mjs)
+  tractionDetail?: TractionDetail | null;
 }
 
 export interface Dataset {

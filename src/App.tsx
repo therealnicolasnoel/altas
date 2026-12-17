@@ -15,9 +15,12 @@ import HeatPanel from "./components/HeatPanel";
 import { buildHeat, lensOf } from "./heatmap";
 import { applyOverrides, emptyOverrides, type Overrides } from "./overrides";
 import { activeIsos, emptyCoverage, type Coverage } from "./coverage";
+import OntologyView from "./components/OntologyView";
+import TractionCard from "./components/TractionCard";
+import { TRACTION_LAYERS, applyView, loadView, saveView, signalSourceOf, type OntologyView as View } from "./ontology";
 
-type SortKey = "valuation" | "recent" | "signals" | "name" | "completeness";
-type Module = "map" | "signals";
+type SortKey = "valuation" | "recent" | "signals" | "name" | "web" | "hiring" | "research";
+type Module = "map" | "signals" | "ontology";
 
 const toggle = <T,>(set: Set<T>, v: T) => {
   const n = new Set(set);
@@ -51,6 +54,14 @@ export default function App() {
   useEffect(() => { localStorage.setItem("ui.layerOpen", layerOpen ? "1" : "0"); }, [layerOpen]);
   const [layerCats, setLayerCats] = useState<Set<SignalCategory>>(new Set(MAP_CATEGORIES));
   const [layerPeriod, setLayerPeriod] = useState<PeriodKey>("1y");
+  // Ontology view (sources / properties the user has chosen) and the traction overlay
+  const [view, setViewState] = useState<View>(loadView);
+  const setView = (v: View) => { setViewState(v); saveView(v); };
+  const [tracOn, setTracOn] = useState(false);
+  const [tracOpen, setTracOpen] = useState(() => localStorage.getItem("ui.tracOpen") !== "0");
+  useEffect(() => { localStorage.setItem("ui.tracOpen", tracOpen ? "1" : "0"); }, [tracOpen]);
+  const [tracLayers, setTracLayers] = useState<Set<string>>(new Set(["hiring", "web", "research"]));
+  const [selectedTrac, setSelectedTrac] = useState<{ id: string; layer: string } | null>(null);
 
   useEffect(() => {
     getJson<Dataset>("data/app/startups.json").then((d) => setData(hydrate(d))).catch((e) => setError(String(e.message ?? e)));
@@ -87,7 +98,9 @@ export default function App() {
   const [lastLens, setLastLens] = useState("momentum");
   useEffect(() => { localStorage.setItem("ui.heatOpen", heatOpen ? "1" : "0"); }, [heatOpen]);
   const chooseLens = (k: string | null) => { setHeatLens(k); if (k) setLastLens(k); };
-  const signals = signalData?.signals ?? [];
+  const off = useMemo(() => new Set(view.off), [view]);
+  const rawSignals = signalData?.signals ?? [];
+  const signals = useMemo(() => (off.size ? rawSignals.filter((s) => !off.has(signalSourceOf(s))) : rawSignals), [rawSignals, off]);
   const startupsById = useMemo(() => new Map(all.map((s) => [s.id, s])), [all]);
   const signalsByStartup = useMemo(() => {
     const m = new Map<string, Signal[]>();
@@ -100,7 +113,7 @@ export default function App() {
     const scope = all.filter((s) => coveredIsos.includes(s.countryCode));
     return buildHeat(lensOf(heatLens), scope, signalsByStartup);
   }, [heatLens, coveredIsos, all, signalsByStartup]);
-  const pool = all;
+  const pool = useMemo(() => applyView(all, view), [all, view]);
   // Search text per company, built once per dataset instead of on every keystroke.
   const haystack = useMemo(() => new Map(all.map((s) => [s.id,
     [s.name, s.industry ?? "", s.country, s.hqCity ?? "", ...s.founders, ...s.tags, ...s.investors.map((i) => i.name)].join("\u0001").toLowerCase()])), [all]);
@@ -123,7 +136,9 @@ export default function App() {
       recent: (a, b) => (b.latestRound?.date ?? "").localeCompare(a.latestRound?.date ?? ""),
       signals: (a, b) => sigCount(b) - sigCount(a),
       name: (a, b) => a.name.localeCompare(b.name),
-      completeness: (a, b) => b.completeness.score - a.completeness.score,
+      web: (a, b) => (a.traction?.webRank ?? Infinity) - (b.traction?.webRank ?? Infinity),
+      hiring: (a, b) => (b.traction?.openRoles ?? -1) - (a.traction?.openRoles ?? -1),
+      research: (a, b) => (b.traction?.papers ?? -1) - (a.traction?.papers ?? -1),
     };
     return [...list].sort(cmp[sort]);
   }, [pool, deferredQuery, haystack, rounds, valuations, countries, coveredOnly, coveredIsos, withSignals, signalsByStartup, sort]);
@@ -132,6 +147,26 @@ export default function App() {
   const mapSignals = useMemo(() => !layerOn ? [] : signals.filter((s) =>
     s.lat != null && layerCats.has(s.category) && withinPeriod(s, layerPeriod) && (!countries.size || isoFilter.has(s.countryCode ?? ""))),
   [signals, layerOn, layerCats, layerPeriod, countries, isoFilter]);
+  // Traction overlay: one proportional symbol per company and chosen feed, sized within its layer.
+  const tracCounts = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const s of filtered) if (s.traction) for (const l of TRACTION_LAYERS) if (l.value(s.traction) != null) m.set(l.key, (m.get(l.key) ?? 0) + 1);
+    return m;
+  }, [filtered]);
+  const tracPoints = useMemo(() => {
+    if (!tracOn) return [];
+    const out: { id: string; layer: string; lon: number; lat: number; color: string; r: number; label: string; name: string }[] = [];
+    TRACTION_LAYERS.forEach((l, li) => {
+      if (!tracLayers.has(l.key)) return;
+      const vals = filtered.flatMap((s) => { const v = s.traction ? l.value(s.traction) : null; return v != null ? [{ s, v }] : []; });
+      const max = Math.max(1, ...vals.map((x) => x.v));
+      // A tiny per-layer offset so feeds at the same company sit side by side when zoomed in.
+      const a = (li / TRACTION_LAYERS.length) * Math.PI * 2;
+      for (const { s, v } of vals) out.push({ id: s.id, layer: l.key, lon: s.lon + Math.cos(a) * 0.012, lat: s.lat + Math.sin(a) * 0.008,
+        color: l.color, r: Math.sqrt(v / max), label: l.unit(s.traction!), name: s.name });
+    });
+    return out;
+  }, [tracOn, tracLayers, filtered]);
   const layerCounts = useMemo(() => {
     const m = new Map<SignalCategory, number>();
     for (const s of signals) if (s.lat != null && withinPeriod(s, layerPeriod)) m.set(s.category, (m.get(s.category) ?? 0) + 1);
@@ -160,13 +195,13 @@ export default function App() {
         <Navbar.Group align={Alignment.LEFT}>
           <div className="app-logo"><span className="app-logo-mark">◆</span></div>
           <Navbar.Divider />
-          {(["map", "signals"] as const).map((m) => (
+          {(["map", "signals", "ontology"] as const).map((m) => (
             <Button
               key={m}
               minimal
               small
               active={module === m}
-              icon={{ map: "globe-network", signals: "pulse" }[m] as never}
+              icon={{ map: "globe-network", signals: "pulse", ontology: "layout-hierarchy" }[m] as never}
               text={m[0].toUpperCase() + m.slice(1)}
               onClick={() => setModule(m)}
               rightIcon={m === "signals" && signals.length ? <Tag minimal round className="soon-tag">{signals.length}</Tag>
@@ -219,6 +254,29 @@ export default function App() {
                   ))}
                 </div>
               )}
+            </div>
+            <div className={`signal-layer-panel ${tracOpen ? "" : "collapsed"}`}>
+              <div className="panel-header slp-toggle" onClick={() => setTracOpen((v) => !v)}>
+                <span><Icon icon={tracOpen ? "chevron-down" : "chevron-right"} size={12} /> Traction layer</span>
+                <span className="mono dim">{tracOn ? tracPoints.length : "off"}</span>
+              </div>
+              {tracOpen && (
+                <div className="slp-body">
+                  <div className="slp-head">
+                    <Switch checked={tracOn} onChange={(e) => setTracOn(e.currentTarget.checked)} label="Show on map" />
+                    <span className="dim small">size = value</span>
+                  </div>
+                  {tracOn && TRACTION_LAYERS.map((l) => (
+                    <Tooltip key={l.key} content={<div className="evidence">Raw feed: {l.source === "companies-house" ? "Companies House / SIRENE" : l.source}</div>} placement="right">
+                      <div className={`slp-row ${tracLayers.has(l.key) ? "" : "off"} ${tracCounts.get(l.key) ? "" : "empty"}`} onClick={() => setTracLayers((s) => toggle(s, l.key))}>
+                        <i className="trac-swatch" style={{ background: l.color }} />
+                        <span>{l.label}</span>
+                        <span className="mono dim">{tracCounts.get(l.key) ?? 0}</span>
+                      </div>
+                    </Tooltip>
+                  ))}
+                </div>
+              )}
             </div></>}
             pool={pool}
             filtered={filtered}
@@ -242,6 +300,9 @@ export default function App() {
                 { value: "valuation", label: "Valuation ↓" },
                 { value: "recent", label: "Recently funded" },
                 { value: "signals", label: "Most signals" },
+                { value: "web", label: "Top web traffic" },
+                { value: "hiring", label: "Most open roles" },
+                { value: "research", label: "Most research" },
                 { value: "name", label: "Name A–Z" },
               ]} />
           </div>
@@ -266,13 +327,23 @@ export default function App() {
                 highlightIds={[]}
                 coveredIsos={coveredIsos}
                 heat={heat?.points ?? null}
+                traction={tracPoints}
+                onSelectTraction={(id, layer) => setSelectedTrac({ id, layer })}
               />
+              {selectedTrac && startupsById.get(selectedTrac.id) && (
+                <TractionCard startup={startupsById.get(selectedTrac.id)!} layer={selectedTrac.layer} onOpenStartup={openStartup} onClose={() => setSelectedTrac(null)} />
+              )}
               <div className="map-legend">
                 <span className="legend-title">Latest round</span>
                 {ROUND_BUCKETS.map((b) => <span key={b.key}><i style={{ background: b.color }} />{b.key}</span>)}
                 {coveredIsos.length > 0 && <span><i className="legend-coverage" />Actively covered</span>}
-                <span className="dim">● size = valuation · ○ signal</span>
+                <span className="dim">● size = valuation · ○ signal{tracOn ? " · ◍ traction" : ""}</span>
               </div>
+              {module === "ontology" && (
+                <div className="module-overlay solid">
+                  <OntologyView all={all} visible={pool} signals={rawSignals} view={view} onView={setView} />
+                </div>
+              )}
               {module === "signals" && (
                 <div className="module-overlay solid">
                   <SignalsFeed signals={signals} startupsById={startupsById} onOpenStartup={openStartup} onOpenSignal={openSignal} />
@@ -285,7 +356,7 @@ export default function App() {
         {selectedSignal ? (
           <SignalInspector signal={selectedSignal} startupsById={startupsById} onOpenStartup={openStartup} onClose={() => setSelectedSignalId(null)} />
         ) : selected ? (
-          <Inspector startup={selected} signals={signalsByStartup.get(selected.id) ?? []} coverage={coverage[selected.countryCode]} onOpenSignal={openSignal} onClose={() => setSelectedId(null)} />
+          <Inspector startup={selected} hidden={view.hidden} signals={signalsByStartup.get(selected.id) ?? []} coverage={coverage[selected.countryCode]} onOpenSignal={openSignal} onClose={() => setSelectedId(null)} />
         ) : null}
       </div>
 
@@ -293,6 +364,8 @@ export default function App() {
         <span><span className="live-dot" /> {data ? "DATASET LOADED" : "CONNECTING"}</span>
         <span>{filtered.length}/{all.length} OBJECTS</span>
         <span>{mapSignals.length} SIGNALS ON MAP</span>
+        {tracOn && <span>{tracPoints.length} TRACTION POINTS</span>}
+        {view.off.length > 0 && <a className="clear-link" onClick={() => setModule("ontology")}>{view.off.length} SOURCE{view.off.length > 1 ? "S" : ""} OFF</a>}
         {filtersActive > 0 && (
           <Tooltip content="Clear all filters">
             <a className="clear-link" onClick={clearFilters}>{filtersActive} FILTER{filtersActive > 1 ? "S" : ""} ✕</a>

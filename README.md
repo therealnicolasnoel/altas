@@ -52,6 +52,36 @@ Then:
 
 Round extraction is heuristic: every extracted round keeps the sentence it came from (hover the source in the profile).
 
+## Open-data enrichment (no API keys)
+
+`npm run enrich` (also run by `npm run scrape`) adds traction data (shown in the traction map layer and the company panel) to every company it can match, using only keyless open data. Each step caches what it fetched in `scripts/data/enrich/`, so reruns are incremental and a failing source keeps its previous results. `ENRICH_ONLY=tranco,jobs npm run enrich` reruns selected steps.
+
+| Step | Source | Adds |
+|---|---|---|
+| `tranco` | [Tranco](https://tranco-list.eu) top-1M list | web popularity rank of the company domain |
+| `wayback` | Internet Archive CDX | date of the first archived capture of the website |
+| `jobs` | public job boards: Greenhouse, Lever, Ashby, Workable, Recruitee | open roles (titles, locations, links) |
+| `uk` | Companies House free bulk company file | company number, incorporation date, status, SIC activity |
+| `france` | recherche-entreprises.api.gouv.fr (SIRENE / RNE) | SIREN, creation date, headcount band, officers' names and roles, published revenue and net result |
+| `openalex` | [OpenAlex](https://openalex.org) | publications, citations and research topics |
+| `ukri` | UKRI Gateway to Research | UK public R&D grants (Innovate UK, research councils) |
+
+Matching is on the company's own domain first, then its name (and city for registers). Shared platforms (LinkedIn, Twitter, Gmail, …) never count as a company domain, and a domain or research institution claimed by more than one company is dropped. Directors' birth dates from the French register are not stored. The list can be sorted by web traffic, open roles or research.
+
+## Ontology
+
+The **Ontology** tab (`src/ontology.ts`, `src/components/OntologyView.tsx`) describes what the map knows: object types (company, signal, funding round, investor), their properties, and the data source behind every property. Users tailor their own view, saved in the browser:
+
+- **Data sources**: switch any source off. A company stays only if at least one of its discovery sources is on; values from a disabled enrichment source and signals from a disabled signal source disappear everywhere (map, list, signals, company panel).
+- **Properties**: hide properties from the company panel; each row shows its sources and its coverage in the current view.
+- **Views**: presets such as *Official records only* (registers and EU data) or *Deep-tech / research*.
+
+Each company's discovery sources are grouped at build time (`src/sourceGroups.mjs`, used by `scripts/slim-data.mjs`).
+
+## Traction layer
+
+A map overlay like the signals layer: one translucent bubble per company and raw feed (hiring, web traffic, research output, UK R&D grants, register record, website age), sized by the value within that feed. Clicking a bubble opens the raw data behind it.
+
 ## Trend heatmap
 
 The **Trend heatmap** section at the top of the left panel draws a heatmap over every **actively covered** country. Finland, Norway, Sweden and Denmark are active; marking another country active in `coverage.json` adds it automatically. Each lens ([`src/heatmap.ts`](src/heatmap.ts)) turns a company into a weight:

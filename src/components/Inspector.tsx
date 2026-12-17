@@ -10,8 +10,8 @@ import { flag, fmtCoord, fmtNum, fmtUsdB } from "../format";
 const roundLine = (r: Round) =>
   [r.stage === "Undisclosed" ? "Round (stage undisclosed)" : r.stage, r.amountText, r.date].filter(Boolean).join(" · ");
 
-export default function Inspector({ startup: s, signals, coverage, onOpenSignal, onClose }: {
-  startup: Startup; signals: Signal[]; coverage?: CountryCoverage; onOpenSignal: (id: string) => void; onClose: () => void;
+export default function Inspector({ startup: s, hidden = [], signals, coverage, onOpenSignal, onClose }: {
+  startup: Startup; hidden?: string[]; signals: Signal[]; coverage?: CountryCoverage; onOpenSignal: (id: string) => void; onClose: () => void;
 }) {
   const selfMap = new Map([[s.id, s]]);
   const signalPanel = signals.length ? (
@@ -25,6 +25,7 @@ export default function Inspector({ startup: s, signals, coverage, onOpenSignal,
   const sec = sectorOf(s.industry);
   const host = s.website?.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
   const r = s.latestRound;
+  const show = (k: string) => !hidden.includes(k);
 
   const overview = (
     <div className="inspector-body">
@@ -37,7 +38,7 @@ export default function Inspector({ startup: s, signals, coverage, onOpenSignal,
       <div className="panel-header"><span>Properties</span></div>
       <table className="props">
         <tbody>
-          <tr>
+          {show("round") && <tr>
             <th>Latest round</th>
             <td>
               {r ? (
@@ -47,33 +48,44 @@ export default function Inspector({ startup: s, signals, coverage, onOpenSignal,
                 </>
               ) : "—"}
             </td>
-          </tr>
-          <tr>
+          </tr>}
+          {show("valuation") && <tr>
             <th>Valuation</th>
             <td className="mono">
               <span className="strong">{fmtUsdB(s.valuationUsdB)}</span>
               {s.valuationDate && <span className="dim"> · {s.valuationDate}</span>}
               {s.valuationSource && <div className="dim sans">{s.valuationSource}</div>}
             </td>
-          </tr>
-          <tr><th>Sector</th><td><span className="sector-chip" style={{ background: sec.color }} />{sec.key}</td></tr>
-          <tr><th>Industry</th><td>{s.industry ?? "—"}</td></tr>
-          <tr><th>Headquarters</th><td>{flag(s.countryCode)} {s.hqCity ? `${s.hqCity}, ` : ""}{s.country}</td></tr>
-          <tr><th>Coordinates</th><td className="mono">{fmtCoord(s.lat, s.lon)} <span className="dim">[{s.geoPrecision}]</span></td></tr>
-          <tr><th>Founded</th><td className="mono">{s.founded ?? "—"}</td></tr>
-          <tr><th>Team size</th><td className="mono">{fmtNum(s.employees)}</td></tr>
-          <tr><th>Founders</th><td>{s.founders.length ? s.founders.join(", ") : "—"}</td></tr>
-          <tr><th>Website</th><td>{s.website ? <a href={s.website} target="_blank" rel="noreferrer">{host}</a> : "—"}</td></tr>
-          {s.yc && <tr><th>Y Combinator</th><td><a href={s.yc.url} target="_blank" rel="noreferrer">{s.yc.batch}</a>{s.yc.stage && <span className="dim"> · {s.yc.stage} stage</span>}</td></tr>}
-          {s.tags.length > 0 && <tr><th>Tags</th><td className="tag-cell">{s.tags.map((t) => <Tag key={t} minimal>{t}</Tag>)}</td></tr>}
-          {s.businessId && <tr><th>{registerOf(s.countryCode)?.label ?? "Business ID"}</th><td className="mono">{registerOf(s.countryCode)
+          </tr>}
+          {show("sector") && <tr><th>Sector</th><td><span className="sector-chip" style={{ background: sec.color }} />{sec.key}</td></tr>}
+          {show("industry") && <tr><th>Industry</th><td>{s.industry ?? "—"}</td></tr>}
+          {show("hq") && <tr><th>Headquarters</th><td>{flag(s.countryCode)} {s.hqCity ? `${s.hqCity}, ` : ""}{s.country}</td></tr>}
+          {show("coords") && <tr><th>Coordinates</th><td className="mono">{fmtCoord(s.lat, s.lon)} <span className="dim">[{s.geoPrecision}]</span></td></tr>}
+          {show("founded") && <tr><th>Founded</th><td className="mono">{s.founded ?? "—"}</td></tr>}
+          {show("employees") && <tr><th>Team size</th><td className="mono">{fmtNum(s.employees)}</td></tr>}
+          {show("founders") && <tr><th>Founders</th><td>{s.founders.length ? s.founders.join(", ") : "—"}</td></tr>}
+          {show("website") && <tr><th>Website</th><td>{s.website ? <a href={s.website} target="_blank" rel="noreferrer">{host}</a> : "—"}</td></tr>}
+          {show("yc") && s.yc && <tr><th>Y Combinator</th><td><a href={s.yc.url} target="_blank" rel="noreferrer">{s.yc.batch}</a>{s.yc.stage && <span className="dim"> · {s.yc.stage} stage</span>}</td></tr>}
+          {show("tags") && s.tags.length > 0 && <tr><th>Tags</th><td className="tag-cell">{s.tags.map((t) => <Tag key={t} minimal>{t}</Tag>)}</td></tr>}
+          {show("businessId") && s.businessId && <tr><th>{registerOf(s.countryCode)?.label ?? "Business ID"}</th><td className="mono">{registerOf(s.countryCode)
             ? <a href={registerOf(s.countryCode)!.url(s.businessId)} target="_blank" rel="noreferrer">{s.businessId}</a> : s.businessId}{s.legalName && <span className="dim sans"> · {s.legalName}</span>}</td></tr>}
-          {s.evidence && s.evidence.length > 0 && <tr><th>Why listed</th><td><ul className="evidence-list">{s.evidence.map((e, i) => <li key={i}>{e}</li>)}</ul></td></tr>}
-          <tr><th>Object ID</th><td className="mono dim">{s.id}{s.wikidata ? ` · ${s.wikidata}` : ""}</td></tr>
+          {show("evidence") && s.evidence && s.evidence.length > 0 && <tr><th>Why listed</th><td><ul className="evidence-list">{s.evidence.map((e, i) => <li key={i}>{e}</li>)}</ul></td></tr>}
+          {([
+            ["webRank", "Web rank", s.traction?.webRank != null ? `Tranco #${s.traction.webRank.toLocaleString("en-US")}` : null],
+            ["webSince", "Website since", s.traction?.webSince],
+            ["openRoles", "Open roles", s.traction?.openRoles],
+            ["registered", "Incorporated (register)", s.traction?.registered && `${s.traction.registered}${s.traction.regStatus ? ` · ${s.traction.regStatus}` : ""}`],
+            ["headcount", "Headcount band", s.traction?.headcount],
+            ["papers", "Research papers", s.traction?.papers],
+            ["grants", "UK R&D grants", s.traction?.grants],
+          ] as const).filter(([k, , v]) => show(k) && v != null && v !== "").map(([k, label, v]) => (
+            <tr key={k}><th>{label}</th><td className="mono">{v}</td></tr>
+          ))}
+          {show("objectId") && <tr><th>Object ID</th><td className="mono dim">{s.id}{s.wikidata ? ` · ${s.wikidata}` : ""}</td></tr>}
         </tbody>
       </table>
 
-      {s.rounds.length > 0 && (
+      {show("fundingHistory") && s.rounds.length > 0 && (
         <>
           <div className="panel-header"><span>Funding history <span className="dim">(extracted)</span></span></div>
           <ul className="rounds">
@@ -93,7 +105,7 @@ export default function Inspector({ startup: s, signals, coverage, onOpenSignal,
         </>
       )}
 
-      <div className="panel-header"><span>Provenance</span></div>
+      {show("provenance") && <><div className="panel-header"><span>Provenance</span></div>
       <ul className="sources">
         {s.sources.map((src) => (
           <li key={src.name + src.url}>{src.url
@@ -102,7 +114,7 @@ export default function Inspector({ startup: s, signals, coverage, onOpenSignal,
         ))}
         {s.wikipedia && <li><Icon icon="link" size={12} /> <a href={s.wikipedia} target="_blank" rel="noreferrer">Wikipedia article</a></li>}
         {s.wikidata && <li><Icon icon="link" size={12} /> <a href={`https://www.wikidata.org/wiki/${s.wikidata}`} target="_blank" rel="noreferrer">Wikidata {s.wikidata}</a></li>}
-      </ul>
+      </ul></>}
     </div>
   );
 

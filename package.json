@@ -10,6 +10,7 @@
     "scrape": "node scripts/scrape-europe.mjs",
     "scrape:country": "node scripts/scrape-europe.mjs --no-signals",
     "signals": "node scripts/build-signals.mjs",
+    "enrich": "node scripts/enrich.mjs",
     "finland": "node scripts/finland/build.mjs",
     "nordics": "node scripts/nordics/build.mjs NO SE DK",
     "predev": "node scripts/slim-data.mjs",

@@ -30,6 +30,7 @@ const Row = memo(function Row({ s, top, selected, pick, nSig, onOpen }: RowProps
         <div className="result-name">
           {pick && <Icon icon="star" size={10} className="pick-star" title="Curated pick" />}
           {s.name}
+          {!!s.traction?.openRoles && <span className="sig-badge mono" title={`${s.traction.openRoles} open roles`}><Icon icon="people" size={9} /> {s.traction.openRoles}</span>}
           {nSig > 0 && <span className="sig-badge mono" title={`${nSig} signals`}><Icon icon="pulse" size={9} /> {nSig}</span>}
         </div>
         <div className="result-meta">

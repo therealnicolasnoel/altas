@@ -546,3 +546,51 @@ body { background: var(--bg-0); color: var(--text); font-size: 13px; overflow: h
 .ind-news { display: block; padding: 5px 0; border-bottom: 1px solid var(--line); color: var(--text-2); font-size: 12px; }
 .ind-news:hover { color: var(--text); text-decoration: none; }
 .ind-method { margin-top: 18px; }
+
+/* Traction tab (open-data enrichment) */
+.traction section { margin-bottom: 14px; }
+.traction h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-2); }
+.traction .kv-row { display: grid; grid-template-columns: 110px 1fr; gap: 8px; font-size: 12px; padding: 2px 0; }
+.traction .traction-item { font-size: 12px; padding: 3px 0; border-bottom: 1px solid var(--line); }
+.traction .traction-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.traction .small { font-size: 11px; font-weight: normal; text-transform: none; letter-spacing: 0; }
+
+/* Ontology view */
+.ontology { position: absolute; inset: 0; overflow: auto; padding: 20px 28px 40px; background: var(--bg, #111418); }
+.ont-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; }
+.ont-head h2 { margin: 0 0 4px; font-size: 18px; display: flex; gap: 8px; align-items: center; }
+.ont-head p { margin: 0; max-width: 640px; font-size: 12px; }
+.ont-presets { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ont-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 18px 0 12px; }
+.ont-stats > div { border: 1px solid var(--line); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.ont-stats b { font-size: 20px; }
+.ont-stats span { font-size: 11px; color: var(--text-2); }
+.ont-tabs { margin-bottom: 8px; }
+.ont-table { width: 100%; font-size: 12px; margin-bottom: 14px; }
+.ont-table td, .ont-table th { vertical-align: middle !important; }
+.ont-table .bp6-control { margin: 0; }
+.ont-table tr.off td:not(:first-child) { opacity: .4; }
+.ont-table .num { text-align: right; white-space: nowrap; }
+.ont-table .bp6-tag { margin: 1px 3px 1px 0; }
+.ont-table .src-off { text-decoration: line-through; opacity: .5; }
+.cov { display: inline-block; width: 80px; height: 4px; background: var(--line); margin-right: 8px; vertical-align: middle; }
+.cov i { display: block; height: 100%; background: #4C90F0; }
+.ont-objects { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.ont-object { border: 1px solid var(--line); padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+.ont-object-head { display: flex; gap: 8px; align-items: center; }
+.ont-object-head span { margin-left: auto; font-size: 11px; }
+.ont-links { display: flex; flex-wrap: wrap; gap: 4px; }
+@media (max-width: 760px) { .ontology { padding: 14px; } .ont-stats { grid-template-columns: repeat(2, 1fr); } .ont-table th:nth-child(3), .ont-table td:nth-child(3), .ont-table th:nth-child(6), .ont-table td:nth-child(6) { display: none; } }
+
+/* Traction overlay */
+.trac-swatch { width: 9px; height: 9px; border-radius: 50%; opacity: .75; flex: none; }
+.slp-row.empty { opacity: .35; }
+.small { font-size: 11px; }
+.traction-card { position: absolute; top: 12px; right: 12px; width: 340px; max-height: calc(100% - 60px); overflow: auto; z-index: 5;
+  background: rgba(17, 20, 24, .96); border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+.traction-card-head { display: flex; gap: 10px; align-items: flex-start; padding: 10px 10px 6px 12px; border-bottom: 1px solid var(--line); }
+.traction-card-head > i { width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; flex: none; }
+.traction-card-head > div { flex: 1; }
+.traction-card .inspector-body { padding: 10px 12px; }
+.traction-card-wait { padding: 20px; display: flex; justify-content: center; }
+@media (max-width: 760px) { .traction-card { left: 8px; right: 8px; width: auto; top: 8px; } }

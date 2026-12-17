@@ -19,17 +19,20 @@ const OUT_DIR = resolve(ROOT, "public/data/app");
 // Same key as roundKey() in src/dataset.ts.
 const roundKey = (r) => `${r.date ?? ""}|${r.stage ?? ""}|${r.amountText ?? ""}`;
 
+import { discoveryGroupOf } from "../src/sourceGroups.mjs";
+
 const t = Date.now();
 const data = JSON.parse(await readFile(IN, "utf8"));
-const details = new Map(); // country → { id: { sources, evidence, roundEvidence } }
+const details = new Map(); // country → { id: { sources, evidence, roundEvidence, traction } }
 const startups = data.startups.map((s) => {
-  const { sources, evidence, completeness, ...rest } = s;
+  const { sources, evidence, completeness, tractionDetail, ...rest } = s;
   const cc = s.countryCode || "XX";
   const d = details.get(cc) ?? {};
-  d[s.id] = { sources: sources ?? [], evidence: evidence ?? [], roundEvidence: Object.fromEntries((s.rounds ?? []).filter((r) => r.evidence).map((r) => [roundKey(r), r.evidence])) };
+  d[s.id] = { sources: sources ?? [], evidence: evidence ?? [], roundEvidence: Object.fromEntries((s.rounds ?? []).filter((r) => r.evidence).map((r) => [roundKey(r), r.evidence])), traction: tractionDetail ?? null };
   details.set(cc, d);
   // latestRound is always rounds[0] and null fields are restored on load (src/dataset.ts).
-  const out = { ...rest, rounds: (s.rounds ?? []).map(({ evidence: _e, ...r }) => r) };
+  const src = [...new Set((sources ?? []).map((x) => discoveryGroupOf(x.name)))];
+  const out = { ...rest, src, rounds: (s.rounds ?? []).map(({ evidence: _e, ...r }) => r) };
   delete out.latestRound;
   for (const k of Object.keys(out)) if (out[k] == null) delete out[k];
   return out;
