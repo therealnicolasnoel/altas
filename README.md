@@ -110,8 +110,6 @@ Not included (need an API key, a server-side proxy or raise privacy concerns): W
 | Internet exchanges (DE-CIX, AMS-IX, LINX…; size = member networks) | PeeringDB |
 | Large power plants, 100 MW+ (fuel colour, capacity, owner, year) | WRI Global Power Plant Database (CC BY 4.0) |
 
-**Markers:** every physical-world point is a dark badge ringed in its category colour with a pictogram (server rack, exchange hub, lightning bolt, plane, anchor, camera…). From street zoom (14+), the building footprint under each marker (OpenFreeMap) is extruded in the marker's colour, so you see which building the data centre or university is in.
-
 **Investor network:** with the switch on (default), selecting a company draws arcs to other companies on the map backed by the same investors, one colour per investor (specialist investors first, at most 25 companies each so EIC and Y Combinator don't swamp it). Hover an arc to see the investor. Built only from the round data already in the dataset.
 
 ## Map rendering
