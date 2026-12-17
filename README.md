@@ -4,9 +4,9 @@ A dark-themed (Blueprint) map of European startups. Live: https://therealnicolas
 
 - **Map**: MapLibre GL on a CARTO dark basemap; points coloured by **latest funding round**, sized by valuation.
 - **Filters**: latest round, valuation band, country, search (`/`) across names, founders, cities, tags and lead investors.
-- **Data quality**: profiles missing fields are flagged *incomplete*; *sparse* profiles (≤3 of 9 key fields and no valuation) are hidden by default — toggle them in the left panel.
+- **Everything shown**: every scraped company is on the map from the start, whatever its source or how complete its profile is.
 - **Profile**: properties (incl. sector/industry), latest round, extracted funding history with source sentences, lead investors, provenance; linked **Signals**.
-- **Signals**: research commercialisation, pre-inception and early-traction signals drawn as rings on the map (toggle per type and period), plus a **Signals** feed with startup, funding and fund news.
+- **Signals**: research commercialisation, pre-inception and early-traction signals drawn as rings on the map (toggle per type and period), plus a **Signals** feed.
 
 ## Curation (edited in the repo)
 
@@ -40,7 +40,7 @@ Adding depth for a country = a dedicated script next to `scripts/finland` / `scr
 | Y Combinator directory ([yc-oss](https://github.com/yc-oss/api)) | `scripts/sources/yc.mjs` | Active YC companies with a European HQ, city, team size, batch |
 | Wikidata "startup company" items | `scripts/sources/wikidata.mjs` | Smaller European startups |
 | CORDIS Horizon Europe (EIC Accelerator) | `scripts/sources/eic.mjs` | Deep-tech SMEs funded by the EIC, with exact address and grant |
-| CORDIS Horizon Europe SME participants | `scripts/sources/cordis-sme.mjs` | R&D-active small companies in every EU/associated country, as **candidates** (toggle in the left panel) with their EU projects as evidence; consultancies, associations and similar are filtered out |
+| CORDIS Horizon Europe SME participants | `scripts/sources/cordis-sme.mjs` | R&D-active small companies in every EU/associated country, with their EU projects as evidence; consultancies, associations and similar are filtered out |
 
 Then:
 
@@ -64,7 +64,7 @@ The **Trend heatmap** section at the top of the left panel draws a heatmap over 
 | IP & EU research | Patents, EU research and EIC grants linked to the company (3 years) | — |
 | Deep tech, Software & AI, Gaming, Health, Climate & energy | Sector match on industry / tags / description | The sector's share of companies founded in the last 4 years vs older ones |
 
-The panel lists the cities that concentrate each trend. Companies located only to country level are left out, so they don't create a fake hotspot on the capital. Register candidates can be included or excluded. To add a lens, add an entry to `TREND_LENSES`.
+The panel lists the cities that concentrate each trend. Companies located only to country level are left out, so they don't create a fake hotspot on the capital. To add a lens, add an entry to `TREND_LENSES`.
 
 ## Finland scraper (actively covered)
 
@@ -80,7 +80,7 @@ The panel lists the cities that concentrate each trend. Companies located only t
 Each company gets a **tier** and a list of **evidence** (shown on the profile as *Why listed*):
 
 - **Confirmed:** found by the main scraper or by the research list.
-- **Register candidate:** found only in the register. It is a young company in a tech or R&D business line with a website or an English trade name ("… Ltd"), or a Horizon Europe SME. Candidates are hidden on the map until *Show register candidates* is switched on.
+- **Register candidate:** found only in the register. It is a young company in a tech or R&D business line with a website or an English trade name ("… Ltd"), or a Horizon Europe SME.
 
 Clean-up (confirming, reviewing, hiding) is stored in `overrides.json`, so it survives re-scrapes.
 
@@ -108,9 +108,8 @@ Without CVR credentials Denmark runs on research, CORDIS and the main scraper, s
 | Share issue | PRH trade register (Finland), Brønnøysund register (Norway) | New shares or a share-capital change registered, usually an equity round; amounts are not public |
 | Patent | EPO Linked Data (SPARQL) | European patent applications and grants by tracked startups |
 | Public contract | TED (EU tenders) API | Public procurement contracts awarded to tracked startups |
-| News | Sifted, EU-Startups, Tech.eu, TechCrunch, ArcticStartup, Breakit, Techsavvy, Google News (incl. Finnish, Swedish, Norwegian and Danish) | Startup, funding round and fund news (feed only, not on the map) |
 
-Patents and contracts are matched on exact legal-name variants; grants on CORDIS organisation id, domain or name; news on case-sensitive company names in headlines. If a source is unreachable the previous signals for it are kept.
+Patents and contracts are matched on exact legal-name variants; grants on CORDIS organisation id, domain or name. If a source is unreachable the previous signals for it are kept.
 
 ## Performance
 
@@ -131,7 +130,7 @@ npm run dev
 
 ## Deploy (GitHub Pages)
 
-`.github/workflows/deploy.yml` builds and deploys the committed dataset on every push to `main`; every Monday (or on manual dispatch) it re-scrapes every country and the signals (about an hour, mostly the EPO patent queries), commits the refreshed data and redeploys. `SIGNALS_ONLY=cordis,news npm run signals` reruns only selected signal steps.
+`.github/workflows/deploy.yml` builds and deploys the committed dataset on every push to `main`; every Monday (or on manual dispatch) it re-scrapes every country and the signals (about an hour, mostly the EPO patent queries), commits the refreshed data and redeploys. `SIGNALS_ONLY=cordis,patents npm run signals` reruns only selected signal steps.
 
 ## Roadmap
 

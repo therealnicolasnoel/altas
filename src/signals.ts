@@ -13,17 +13,9 @@ export const SIGNAL_CATEGORIES: { key: SignalCategory; label: string; color: str
     help: "European patent applications and grants where a tracked startup is the applicant." },
   { key: "contract", label: "Public contract", color: "#FFC940", onMap: true,
     help: "EU public-procurement contract awards won by a tracked startup." },
-  { key: "news", label: "News", color: "#ABB3BF", onMap: false,
-    help: "Startup, funding and VC fund news from European tech press and Google News." },
 ];
 export const MAP_CATEGORIES = SIGNAL_CATEGORIES.filter((c) => c.onMap).map((c) => c.key);
 export const categoryOf = (k: SignalCategory) => SIGNAL_CATEGORIES.find((c) => c.key === k)!;
-
-export const NEWS_TYPES = [
-  { key: "funding", label: "Funding" },
-  { key: "fund", label: "Funds / VC" },
-  { key: "startup", label: "Startups" },
-] as const;
 
 export const PERIODS = [
   { key: "90d", label: "Last 90 days", days: 90 },

@@ -21,15 +21,7 @@ interface Props {
   coverage: Record<string, CountryCoverage>;
   coveredOnly: boolean;
   onCoveredOnly: (v: boolean) => void;
-  showSparse: boolean;
-  onlyComplete: boolean;
-  sparseCount: number;
-  onShowSparse: (v: boolean) => void;
-  onOnlyComplete: (v: boolean) => void;
   top?: ReactNode; // rendered above the facets (signals layer control)
-  showCandidates: boolean;
-  candidateCount: number;
-  onShowCandidates: (v: boolean) => void;
 }
 
 function count<K>(list: Startup[], key: (s: Startup) => K) {
@@ -111,7 +103,7 @@ export default function FacetPanel(p: Props) {
       )}
 
       {sigCounts.size > 0 && <div className="panel-header"><span>Has signal</span></div>}
-      {[...MAP_CATEGORIES, "news" as SignalCategory].filter((k) => sigCounts.get(k)).map((k) => {
+      {MAP_CATEGORIES.filter((k) => sigCounts.get(k)).map((k) => {
         const c = categoryOf(k);
         return (
           <FacetRow key={k} label={c.label} color={c.color} n={sigCounts.get(k) ?? 0} max={maxSig}
@@ -119,18 +111,6 @@ export default function FacetPanel(p: Props) {
         );
       })}
 
-      <div className="panel-header"><span>Data quality</span></div>
-      <div className="quality-switches">
-        <Switch checked={p.onlyComplete} onChange={(e) => p.onOnlyComplete(e.currentTarget.checked)} label="Only complete profiles" />
-        <Switch checked={p.showSparse} onChange={(e) => p.onShowSparse(e.currentTarget.checked)}
-          label={`Show sparse profiles (${p.sparseCount})`} />
-        {p.candidateCount > 0 && (
-          <Tooltip content="Companies found in a national trade register (young, tech/R&D business line, website or English trade name) that nobody has confirmed as a startup yet. Clean them up in Admin → Companies." placement="right">
-            <Switch checked={p.showCandidates} onChange={(e) => p.onShowCandidates(e.currentTarget.checked)}
-              label={`Show register candidates (${p.candidateCount})`} />
-          </Tooltip>
-        )}
-      </div>
     </div>
   );
 }

@@ -17,10 +17,9 @@ interface RowProps { s: Startup; top: number; selected: boolean; pick: boolean; 
 const Row = memo(function Row({ s, top, selected, pick, nSig, onOpen }: RowProps) {
   // Each row subscribes to "am I hovered", so a hover re-renders two rows, not the list.
   const hovered = useStore(hoverStore, (h) => h === s.id);
-  const q = s.completeness.quality;
   return (
     <div
-      className={`result-row ${selected ? "selected" : ""} ${hovered ? "hover" : ""} q-${q}`}
+      className={`result-row ${selected ? "selected" : ""} ${hovered ? "hover" : ""}`}
       style={{ top, height: ROW_H }}
       onClick={() => onOpen(s.id)}
       onMouseEnter={() => hoverStore.set(s.id)}
@@ -31,11 +30,6 @@ const Row = memo(function Row({ s, top, selected, pick, nSig, onOpen }: RowProps
         <div className="result-name">
           {pick && <Icon icon="star" size={10} className="pick-star" title="Curated pick" />}
           {s.name}
-          {q !== "complete" && (
-            <Tooltip content={`${q === "sparse" ? "Sparse" : "Incomplete"} profile — missing ${s.completeness.missing.join(", ")}`}>
-              <Icon icon={q === "sparse" ? "warning-sign" : "issue"} size={11} className={`quality-icon ${q}`} />
-            </Tooltip>
-          )}
           {nSig > 0 && <span className="sig-badge mono" title={`${nSig} signals`}><Icon icon="pulse" size={9} /> {nSig}</span>}
         </div>
         <div className="result-meta">

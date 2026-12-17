@@ -1,4 +1,4 @@
-import { Checkbox, HTMLSelect, Icon, Switch, Tooltip } from "@blueprintjs/core";
+import { HTMLSelect, Icon, Switch } from "@blueprintjs/core";
 import { flag } from "../format";
 import { TREND_LENSES, lensOf, type HeatResult } from "../heatmap";
 
@@ -9,8 +9,6 @@ interface Props {
   onLens: (k: string | null) => void;
   lastLens: string;
   scope: { iso: string; name: string }[]; // actively covered countries
-  includeCandidates: boolean;
-  onIncludeCandidates: (v: boolean) => void;
   result: HeatResult | null;
 }
 
@@ -40,9 +38,6 @@ export default function HeatPanel(p: Props) {
               <HTMLSelect fill minimal value={p.lens ?? p.lastLens} onChange={(e) => p.onLens(e.target.value)}
                 options={TREND_LENSES.map((l) => ({ value: l.key, label: l.label }))} />
               {lens && <div className="dim heat-note">{lens.help}</div>}
-              <Tooltip content="Register candidates are companies found only in the trade register. They widen coverage but include some non-startups." placement="right">
-                <Checkbox checked={p.includeCandidates} label="Include register candidates" onChange={(e) => p.onIncludeCandidates(e.currentTarget.checked)} />
-              </Tooltip>
               {lens && r && (
                 <div className="heat-insights">
                   <div className="heat-ramp"><span>low</span><i /><span>high</span></div>

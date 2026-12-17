@@ -8,10 +8,9 @@
  *   funding        Share issues registered in national trade registers (Finland: PRH)   startups.json rounds
  *   patent         European patent publications by tracked startups                       EPO Linked Data
  *   contract       EU public-contract awards won by tracked startups                      TED
- *   news           Startup, funding and VC-fund news                                      RSS + Google News
  *
  * Every signal carries `startupIds` linking it to companies in startups.json (may be empty).
- * Non-news signals carry coordinates and are drawn on the map.
+ * Signals carry coordinates and are drawn on the map.
  */
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
@@ -21,13 +20,12 @@ import { buildIndex } from "./lib/match.mjs";
 import { cordisSignals } from "./signals/cordis.mjs";
 import { patentSignals } from "./signals/patents.mjs";
 import { contractSignals } from "./signals/contracts.mjs";
-import { newsSignals } from "./signals/news.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const STARTUPS = resolve(ROOT, "public/data/startups.json");
 const OUT = resolve(ROOT, "public/data/signals.json");
 
-// SIGNALS_ONLY=cordis,news reruns only those steps and keeps the rest from the previous run.
+// SIGNALS_ONLY=cordis,patents reruns only those steps and keeps the rest from the previous run.
 const ONLY = process.env.SIGNALS_ONLY ? new Set(process.env.SIGNALS_ONLY.split(",")) : null;
 
 async function step(label, fn, key) {
@@ -80,23 +78,11 @@ async function main() {
   let previous = [];
   try { previous = JSON.parse(await readFile(OUT, "utf8")).signals; } catch { /* first run */ }
 
-  // Individually searched in the news: the most valuable / recently funded companies and the most active investors.
-  const companyQueries = [...startups]
-    .filter((s) => s.valuationUsdB != null || s.latestRound?.amountUsdM >= 20)
-    .sort((a, b) => (b.valuationUsdB ?? 0) - (a.valuationUsdB ?? 0))
-    .slice(0, 80).map((s) => s.name);
-  const investorFreq = new Map();
-  for (const s of startups) for (const i of s.investors) investorFreq.set(i.name, (investorFreq.get(i.name) ?? 0) + 1);
-  const fundQueries = [...investorFreq.entries()]
-    .filter(([n]) => !/^(Y Combinator|European Innovation Council)$/.test(n))
-    .sort((a, b) => b[1] - a[1]).slice(0, 40).map(([n]) => n);
-
   const parts = {
     cordis: await step("CORDIS grants (ERC PoC, EIC)", () => cordisSignals(index), "cordis"),
     funding: await step("Share issues (trade registers)", async () => registerSignals(startups), "funding"),
     patents: await step("EPO patents", () => patentSignals(startups, index), "patents"),
     contracts: await step("TED public contracts", () => contractSignals(startups, index), "contracts"),
-    news: await step(`News (${companyQueries.length} companies, ${fundQueries.length} funds)`, () => newsSignals(index, { companyQueries, fundQueries }), "news"),
   };
   // Reused signals were jittered last run; company-located ones follow their company's current position.
   const byId = new Map(startups.map((s) => [s.id, s]));
@@ -112,7 +98,6 @@ async function main() {
     ...(parts.funding ?? prevBy((s) => s.category === "funding")),
     ...(parts.patents ?? prevBy((s) => s.category === "patent")),
     ...(parts.contracts ?? prevBy((s) => s.category === "contract")),
-    ...(parts.news ?? prevBy((s) => s.category === "news")),
   ];
 
   const seen = new Set();

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
-import { Button, ButtonGroup, HTMLSelect, InputGroup, NonIdealState, Switch } from "@blueprintjs/core";
+import { Button, HTMLSelect, InputGroup, NonIdealState, Switch } from "@blueprintjs/core";
 import type { Signal, SignalCategory, Startup } from "../types";
-import { NEWS_TYPES, PERIODS, SIGNAL_CATEGORIES, withinPeriod, type PeriodKey } from "../signals";
+import { PERIODS, SIGNAL_CATEGORIES, withinPeriod, type PeriodKey } from "../signals";
 import SignalCard from "./SignalCard";
 
 interface Props {
@@ -15,7 +15,6 @@ const PAGE = 120;
 
 export default function SignalsFeed({ signals, startupsById, onOpenStartup, onOpenSignal }: Props) {
   const [cats, setCats] = useState<Set<SignalCategory>>(new Set());
-  const [newsType, setNewsType] = useState<string>("all");
   const [period, setPeriod] = useState<PeriodKey>("1y");
   const [linkedOnly, setLinkedOnly] = useState(false);
   const [q, setQ] = useState("");
@@ -32,15 +31,13 @@ export default function SignalsFeed({ signals, startupsById, onOpenStartup, onOp
     const query = q.trim().toLowerCase();
     return inPeriod.filter((s) => {
       if (cats.size && !cats.has(s.category)) return false;
-      if (newsType !== "all" && s.category === "news" && s.newsType !== newsType) return false;
       if (linkedOnly && !s.startupIds.length) return false;
       if (!query) return true;
       return [s.title, s.summary ?? "", s.org ?? "", s.place ?? "", s.source, s.fund ?? ""].some((f) => f.toLowerCase().includes(query));
     });
-  }, [inPeriod, cats, newsType, linkedOnly, q]);
+  }, [inPeriod, cats, linkedOnly, q]);
 
   const toggle = (k: SignalCategory) => setCats((s) => { const n = new Set(s); n.has(k) ? n.delete(k) : n.add(k); return n; });
-  const showNewsTypes = cats.size === 0 || cats.has("news");
 
   return (
     <div className="signals-feed">
@@ -54,17 +51,6 @@ export default function SignalsFeed({ signals, startupsById, onOpenStartup, onOp
             <span className="mono facet-n">{counts.get(c.key) ?? 0}</span>
           </div>
         ))}
-        {showNewsTypes && (
-          <>
-            <div className="panel-header"><span>News</span></div>
-            <div className="feed-pad">
-              <ButtonGroup fill>
-                <Button small text="All" active={newsType === "all"} onClick={() => setNewsType("all")} />
-                {NEWS_TYPES.map((t) => <Button key={t.key} small text={t.label} active={newsType === t.key} onClick={() => setNewsType(t.key)} />)}
-              </ButtonGroup>
-            </div>
-          </>
-        )}
         <div className="panel-header"><span>Period</span></div>
         <div className="feed-pad">
           <HTMLSelect fill value={period} onChange={(e) => setPeriod(e.target.value as PeriodKey)} options={PERIODS.map((p) => ({ value: p.key, label: p.label }))} />

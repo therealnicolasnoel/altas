@@ -11,7 +11,7 @@ export interface Round {
   evidence: string; // sentence the round was extracted from
 }
 
-export type SignalCategory = "pre-inception" | "research" | "grant" | "funding" | "patent" | "contract" | "news";
+export type SignalCategory = "pre-inception" | "research" | "grant" | "funding" | "patent" | "contract";
 
 export interface Signal {
   id: string;

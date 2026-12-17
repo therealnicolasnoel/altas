@@ -20,21 +20,15 @@ export default function Inspector({ startup: s, signals, coverage, onOpenSignal,
     </div>
   ) : (
     <NonIdealState icon="pulse" title="No signals yet"
-      description="No grants, patents, public contracts or news matched this company in the current signal sweep." />
+      description="No grants, patents or public contracts matched this company in the current signal sweep." />
   );
   const sec = sectorOf(s.industry);
   const host = s.website?.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
-  const { quality, missing, score } = s.completeness;
   const r = s.latestRound;
 
   const overview = (
     <div className="inspector-body">
       {s.summary && <p className="summary">{s.summary}</p>}
-      {quality !== "complete" && (
-        <Callout intent="warning" icon={quality === "sparse" ? "warning-sign" : "issue"} compact className="geo-warn">
-          <b>{quality === "sparse" ? "Sparse" : "Incomplete"} profile</b> ({Math.round(score * 100)}% of fields) — missing {missing.join(", ")}.
-        </Callout>
-      )}
       {s.geoPrecision === "country" && (
         <Callout intent="none" icon="geosearch" compact className="geo-warn">
           HQ city unknown — plotted near the {s.country} capital.
@@ -151,10 +145,8 @@ export default function Inspector({ startup: s, signals, coverage, onOpenSignal,
           </Tooltip>
         )}
         {s.valuationUsdB != null && <Tag minimal intent="primary" className="mono">{fmtUsdB(s.valuationUsdB)}</Tag>}
-        {s.tier === "candidate" && <Tooltip content="Found in the trade register; not yet confirmed as a startup"><Tag minimal intent="warning" icon="search-template">Register candidate</Tag></Tooltip>}
         {s.reviewed && <Tooltip content="Checked by an admin"><Tag minimal intent="success" icon="tick">Reviewed</Tag></Tooltip>}
         {s.manual && <Tooltip content="Some data on this profile was entered or corrected by hand"><Tag minimal intent="success" icon="edit">Curated</Tag></Tooltip>}
-        {quality !== "complete" && <Tag minimal intent="warning">{quality === "sparse" ? "Sparse" : "Incomplete"}</Tag>}
       </div>
       <Tabs id="inspector-tabs" className="inspector-tabs" renderActiveTabPanelOnly>
         <Tab id="overview" title="Overview" panel={overview} />

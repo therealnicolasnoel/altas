@@ -36,9 +36,6 @@ export default function App() {
   const [valuations, setValuations] = useState<Set<ValuationBucket>>(new Set());
   const [countries, setCountries] = useState<Set<string>>(new Set());
   const [withSignals, setWithSignals] = useState<Set<SignalCategory>>(new Set());
-  const [showSparse, setShowSparse] = useState(false);
-  const [showCandidates, setShowCandidates] = useState(false);
-  const [onlyComplete, setOnlyComplete] = useState(false);
   const [sort, setSort] = useState<SortKey>("valuation");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selectedSignalId, setSelectedSignalId] = useState<string | null>(null);
@@ -88,7 +85,6 @@ export default function App() {
   const [heatOpen, setHeatOpen] = useState(() => localStorage.getItem("ui.heatOpen") !== "0");
   const [heatLens, setHeatLens] = useState<string | null>(null);
   const [lastLens, setLastLens] = useState("momentum");
-  const [heatCandidates, setHeatCandidates] = useState(true);
   useEffect(() => { localStorage.setItem("ui.heatOpen", heatOpen ? "1" : "0"); }, [heatOpen]);
   const chooseLens = (k: string | null) => { setHeatLens(k); if (k) setLastLens(k); };
   const signals = signalData?.signals ?? [];
@@ -101,20 +97,10 @@ export default function App() {
   const heatScope = useMemo(() => coveredIsos.map((iso) => ({ iso, name: all.find((s) => s.countryCode === iso)?.country ?? iso })), [coveredIsos, all]);
   const heat = useMemo(() => {
     if (!heatLens || !coveredIsos.length) return null;
-    const scope = all.filter((s) => coveredIsos.includes(s.countryCode) && (heatCandidates || s.tier !== "candidate"));
+    const scope = all.filter((s) => coveredIsos.includes(s.countryCode));
     return buildHeat(lensOf(heatLens), scope, signalsByStartup);
-  }, [heatLens, coveredIsos, all, heatCandidates, signalsByStartup]);
-  const sparseCount = useMemo(() => all.filter((s) => s.completeness.quality === "sparse").length, [all]);
-
-  const candidateCount = useMemo(() => all.filter((s) => s.tier === "candidate").length, [all]);
-  const pool = useMemo(() => all.filter((s) => {
-    if (s.tier === "candidate" && !showCandidates) return false;
-    // Register / EU-project candidates are sparse by nature: the candidates switch alone controls them.
-    if (s.tier !== "candidate" && s.completeness.quality === "sparse" && !showSparse) return false;
-    if (onlyComplete && s.completeness.quality !== "complete") return false;
-    return true;
-  }), [all, showSparse, showCandidates, onlyComplete]);
-
+  }, [heatLens, coveredIsos, all, signalsByStartup]);
+  const pool = all;
   // Search text per company, built once per dataset instead of on every keystroke.
   const haystack = useMemo(() => new Map(all.map((s) => [s.id,
     [s.name, s.industry ?? "", s.country, s.hqCity ?? "", ...s.founders, ...s.tags, ...s.investors.map((i) => i.name)].join("\u0001").toLowerCase()])), [all]);
@@ -209,7 +195,7 @@ export default function App() {
           </div>
           <FacetPanel
             top={<><HeatPanel open={heatOpen} onOpen={setHeatOpen} lens={heatLens} onLens={chooseLens} lastLens={lastLens}
-              scope={heatScope} includeCandidates={heatCandidates} onIncludeCandidates={setHeatCandidates} result={heat} />
+              scope={heatScope} result={heat} />
             <div className={`signal-layer-panel ${layerOpen ? "" : "collapsed"}`}>
               <div className="panel-header slp-toggle" onClick={() => setLayerOpen((v) => !v)}>
                 <span><Icon icon={layerOpen ? "chevron-down" : "chevron-right"} size={12} /> Signals layer</span>
@@ -248,14 +234,6 @@ export default function App() {
             signalsByStartup={signalsByStartup}
             withSignals={withSignals}
             onToggleSignal={(k) => setWithSignals((s) => toggle(s, k))}
-            showSparse={showSparse}
-            onlyComplete={onlyComplete}
-            sparseCount={sparseCount}
-            onShowSparse={setShowSparse}
-            showCandidates={showCandidates}
-            candidateCount={candidateCount}
-            onShowCandidates={setShowCandidates}
-            onOnlyComplete={setOnlyComplete}
           />
           <div className="panel-header">
             <span>Objects <span className="mono dim">({filtered.length})</span></span>
@@ -264,7 +242,6 @@ export default function App() {
                 { value: "valuation", label: "Valuation ↓" },
                 { value: "recent", label: "Recently funded" },
                 { value: "signals", label: "Most signals" },
-                { value: "completeness", label: "Most complete" },
                 { value: "name", label: "Name A–Z" },
               ]} />
           </div>
@@ -316,8 +293,6 @@ export default function App() {
         <span><span className="live-dot" /> {data ? "DATASET LOADED" : "CONNECTING"}</span>
         <span>{filtered.length}/{all.length} OBJECTS</span>
         <span>{mapSignals.length} SIGNALS ON MAP</span>
-        {!showSparse && sparseCount > 0 && <span>{sparseCount} SPARSE HIDDEN</span>}
-        {!showCandidates && candidateCount > 0 && <span>{candidateCount} REGISTER CANDIDATES HIDDEN</span>}
         {filtersActive > 0 && (
           <Tooltip content="Clear all filters">
             <a className="clear-link" onClick={clearFilters}>{filtersActive} FILTER{filtersActive > 1 ? "S" : ""} ✕</a>
