@@ -12,6 +12,7 @@ import { esc, fmtUsdB } from "../format";
 import { COVERAGE_COLOR } from "../coverage";
 import { cursorStore, hoverStore } from "../live";
 import { CHALLENGER_DEEP, TRENCH_ARC, WRECKS } from "../graveyard";
+import { DEFAULT_WORLD, NIGHT_TILES, REGION_METRICS, placeCat, satTiles, type Place, type World } from "../world";
 
 interface Props {
   startups: Startup[];
@@ -25,7 +26,32 @@ interface Props {
   heat?: GeoJSON.FeatureCollection | null; // trend heatmap points (weight in properties.w)
   traction?: TracPoint[]; // traction overlay: proportional symbols per raw feed
   onSelectTraction?: (companyId: string, layer: string) => void;
+  world?: World;
+  places?: Place[]; // physical-world points to draw (already filtered to enabled categories)
+  regions?: GeoJSON.FeatureCollection | null; // Eurostat NUTS 2 regions
+  regionStops?: number[]; // 5 quantile breaks for the chosen metric
 }
+
+const placesGeoJSON = (list: Place[]): GeoJSON.FeatureCollection => ({
+  type: "FeatureCollection",
+  features: list.map((p, i) => ({ type: "Feature", geometry: { type: "Point", coordinates: [p.lon, p.lat] },
+    properties: { i, c: p.c, n: p.n ?? "", color: placeCat(p.c)?.color ?? "#ABB3BF" } })),
+});
+const REGION_RAMP = ["#14233B", "#184A90", "#2D72D2", "#4C90F0", "#8ABBFF", "#D1F26D"];
+const placeHtml = (p: Place, full: boolean) => {
+  const cat = placeCat(p.c);
+  const rows = [
+    p.venue && `${esc(p.venue)}${p.month ? ` · usually ${esc(p.month)}` : ""}`,
+    p.c === "power" && [p.src, p.mw].filter(Boolean).map((x) => esc(String(x))).join(" · "),
+    p.c === "airport" && p.iata && `IATA ${esc(p.iata)}`,
+    p.product && `Product: ${esc(p.product)}`,
+    p.op && `Operator: ${esc(p.op)}`,
+  ].filter(Boolean);
+  const img = full && p.c === "webcam" && p.url && /\.(jpe?g|png|gif|webp)(\?|$)/i.test(p.url) ? `<img class="cam-img" src="${esc(p.url)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<em>Live image unavailable (camera offline)</em>'" />` : "";
+  const link = full && p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noreferrer">${p.c === "webcam" ? "Open webcam ↗" : "Website ↗"}</a>` : "";
+  const osm = full ? `<a href="https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=16/${p.lat}/${p.lon}" target="_blank" rel="noreferrer">OSM ↗</a>` : "";
+  return `<b style="color:${cat?.color}">${esc(p.n || cat?.label || p.c)}</b><span>${esc(cat?.label ?? p.c)}${p.cc ? ` · ${esc(p.cc)}` : ""}</span>${rows.map((x) => `<em>${x}</em>`).join("")}${img}${link || osm ? `<div class="pop-links">${link} ${osm}</div>` : ""}`;
+};
 export interface TracPoint { id: string; layer: string; lon: number; lat: number; color: string; r: number; label: string; name: string }
 
 const tracGeoJSON = (list: TracPoint[]): GeoJSON.FeatureCollection => ({
@@ -66,14 +92,15 @@ const graticule = (): GeoJSON.FeatureCollection => {
   return { type: "FeatureCollection", features: f };
 };
 
-export default function MapView({ startups, selectedId, onSelect, signals, selectedSignalId, onSelectSignal, highlightIds = [], coveredIsos = [], heat = null, traction = [], onSelectTraction }: Props) {
+export default function MapView({ startups, selectedId, onSelect, signals, selectedSignalId, onSelectSignal, highlightIds = [], coveredIsos = [], heat = null, traction = [], onSelectTraction, world = DEFAULT_WORLD, places = [], regions = null, regionStops = [] }: Props) {
+  const miniRef = useRef<HTMLDivElement>(null);
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
   const readyRef = useRef(false);
   const byId = useMemo(() => new Map(startups.map((s) => [s.id, s])), [startups]);
   const sigById = useMemo(() => new Map(signals.map((s) => [s.id, s])), [signals]);
-  const latest = useRef({ startups, onSelect, signals, onSelectSignal, byId, sigById, traction, onSelectTraction });
-  latest.current = { startups, onSelect, signals, onSelectSignal, byId, sigById, traction, onSelectTraction };
+  const latest = useRef({ startups, onSelect, signals, onSelectSignal, byId, sigById, traction, onSelectTraction, places, world });
+  latest.current = { startups, onSelect, signals, onSelectSignal, byId, sigById, traction, onSelectTraction, places, world };
   const prevHover = useRef<string | null>(null);
 
   useEffect(() => {
@@ -83,17 +110,42 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
       center: [10, 51],
       zoom: 3.5,
       minZoom: 1.5,
-      maxZoom: 14,
+      maxZoom: 17,
       attributionControl: { compact: true },
-      dragRotate: false,
+      maxPitch: 75,
     });
     mapRef.current = map;
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+    if (import.meta.env.DEV) (window as unknown as { __map: MLMap }).__map = map; // debugging only
+    map.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), "top-right");
     map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
 
     const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12, className: "app-popup" });
 
     map.on("load", () => {
+      // ---- Physical world: basemaps, terrain, infrastructure, regions (under labels and our data) ----
+      const firstLabel = map.getStyle().layers.find((l) => l.type === "symbol")?.id;
+      const w = latest.current.world;
+      map.addSource("sat", { type: "raster", tiles: [satTiles(w.satYear)], tileSize: 256, maxzoom: 15,
+        attribution: "Sentinel-2 cloudless by <a href='https://s2maps.eu'>EOX IT Services</a> (modified Copernicus Sentinel data), CC BY-NC-SA 4.0" });
+      map.addLayer({ id: "sat", type: "raster", source: "sat", layout: { visibility: "none" } }, firstLabel);
+      map.addSource("night", { type: "raster", tiles: [NIGHT_TILES], tileSize: 256, maxzoom: 8, attribution: "NASA Black Marble (GIBS)" });
+      map.addLayer({ id: "night", type: "raster", source: "night", layout: { visibility: "none" } }, firstLabel);
+      map.addSource("dem", { type: "raster-dem", tiles: ["https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png"], encoding: "terrarium", tileSize: 256, maxzoom: 14, attribution: "Terrain: Mapzen / AWS Open Data" });
+      map.addSource("dem-shade", { type: "raster-dem", tiles: ["https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png"], encoding: "terrarium", tileSize: 256, maxzoom: 14 });
+      map.addLayer({ id: "hillshade", type: "hillshade", source: "dem-shade", layout: { visibility: "none" },
+        paint: { "hillshade-shadow-color": "#000000", "hillshade-highlight-color": "#3A4A60", "hillshade-exaggeration": 0.5 } }, firstLabel);
+      map.addSource("regions", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+      map.addLayer({ id: "regions-fill", type: "fill", source: "regions", layout: { visibility: "none" }, paint: { "fill-color": "#000", "fill-opacity": ["interpolate", ["linear"], ["zoom"], 4, 0.55, 8, 0.25, 11, 0] } }, firstLabel);
+      map.addLayer({ id: "regions-line", type: "line", source: "regions", layout: { visibility: "none" }, paint: { "line-color": "#5F6B7C", "line-width": 0.5, "line-opacity": 0.6 } }, firstLabel);
+      map.addSource("oim-power", { type: "vector", tiles: ["https://openinframap.org/map/power/{z}/{x}/{y}.pbf"], minzoom: 2, maxzoom: 17, attribution: "<a href='https://openinframap.org'>OpenInfraMap</a>" });
+      map.addLayer({ id: "power-lines", type: "line", source: "oim-power", "source-layer": "power_line", layout: { visibility: "none" },
+        filter: ["any", [">=", ["zoom"], 7], [">=", ["to-number", ["get", "voltage"], 0], 220000]],
+        paint: { "line-color": ["step", ["to-number", ["get", "voltage"], 0], "#7A6F57", 110000, "#B8913A", 220000, "#E0A526", 380000, "#FBD065"],
+          "line-width": ["interpolate", ["linear"], ["zoom"], 3, 0.4, 8, 1.4, 12, 2.5], "line-opacity": 0.75 } });
+      map.addSource("oim-telecom", { type: "vector", tiles: ["https://openinframap.org/map/telecoms/{z}/{x}/{y}.pbf"], minzoom: 2, maxzoom: 17 });
+      map.addLayer({ id: "telecom-lines", type: "line", source: "oim-telecom", "source-layer": "telecoms_communication_line", layout: { visibility: "none" },
+        paint: { "line-color": "#E76A6E", "line-width": ["interpolate", ["linear"], ["zoom"], 3, 0.6, 8, 1.5], "line-opacity": 0.7, "line-dasharray": [2, 1] } });
+
       map.addSource("graticule", { type: "geojson", data: graticule() });
       map.addLayer({ id: "graticule", type: "line", source: "graticule", paint: { "line-color": "#2D72D2", "line-opacity": 0.08, "line-width": 1 } });
 
@@ -106,6 +158,12 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
         paint: { "line-color": COVERAGE_COLOR, "line-width": 6, "line-opacity": 0.12, "line-blur": 4 } });
       map.addLayer({ id: "coverage-line", type: "line", source: "countries", filter: none,
         paint: { "line-color": COVERAGE_COLOR, "line-width": 1.2, "line-opacity": 0.85 } });
+
+      // 3D buildings (OpenFreeMap vector tiles), visible from street zoom.
+      map.addSource("ofm", { type: "vector", url: "https://tiles.openfreemap.org/planet", attribution: "<a href='https://openfreemap.org'>OpenFreeMap</a>" });
+      map.addLayer({ id: "buildings-3d", type: "fill-extrusion", source: "ofm", "source-layer": "building", minzoom: 12.5, layout: { visibility: "none" },
+        paint: { "fill-extrusion-color": ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 5], 0, "#1C2127", 40, "#2F343C", 150, "#404854"],
+          "fill-extrusion-height": ["coalesce", ["get", "render_height"], 5], "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0], "fill-extrusion-opacity": 0.85 } });
 
       // Trend heatmap: under signals and companies so dots stay readable and clickable.
       map.addSource("heat", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
@@ -156,6 +214,15 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
         id: "signals-selected", type: "circle", source: "signals", filter: ["==", ["get", "id"], ""],
         paint: { "circle-color": "transparent", "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 7, 8, 11], "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 1.5 },
       });
+
+      // Physical-world places: small squares-ish dots under the companies.
+      map.addSource("places", { type: "geojson", data: placesGeoJSON(latest.current.places) });
+      map.addLayer({ id: "places", type: "circle", source: "places",
+        paint: { "circle-color": ["get", "color"], "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 1.8, 8, 4, 13, 6], "circle-opacity": 0.85,
+          "circle-stroke-color": "#111418", "circle-stroke-width": 0.8, "circle-pitch-alignment": "map" } });
+      map.addLayer({ id: "places-labels", type: "symbol", source: "places", minzoom: 9,
+        layout: { "text-field": ["get", "n"], "text-font": FONT, "text-size": 10, "text-offset": [0, 1.1], "text-anchor": "top", "text-optional": true },
+        paint: { "text-color": ["get", "color"], "text-halo-color": "#111418", "text-halo-width": 1.2 } });
 
       map.addSource("startups", { type: "geojson", data: toGeoJSON(latest.current.startups), promoteId: "id" });
       // Zoom must be the outermost interpolate, so scale/offset are baked into each stop.
@@ -252,6 +319,25 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
       popup.setLngLat(CHALLENGER_DEEP).setHTML(`<b>Challenger Deep</b><span>10,935 m below sea level</span><em>Something rests down here…</em>`).addTo(map);
     });
     map.on("mouseleave", "deep", () => { map.getCanvas().style.cursor = ""; popup.remove(); });
+    map.on("mousemove", "places", (e) => {
+      if (map.queryRenderedFeatures(e.point, { layers: ["startups"] }).length) return;
+      const f = e.features?.[0];
+      const p = f && latest.current.places[f.properties.i as number];
+      if (!p) return;
+      map.getCanvas().style.cursor = "pointer";
+      popup.setLngLat([p.lon, p.lat]).setHTML(placeHtml(p, false) + "<em>Click for details</em>").addTo(map);
+    });
+    map.on("mouseleave", "places", () => { map.getCanvas().style.cursor = ""; popup.remove(); });
+    map.on("mousemove", "regions-fill", (e) => {
+      if (map.queryRenderedFeatures(e.point, { layers: ["startups", "places", "signals", "traction"] }).length) return;
+      const f = e.features?.[0];
+      const m = REGION_METRICS.find((x) => x.key === latest.current.world.region);
+      if (!f || !m || m.key === "off") return;
+      const v = f.properties[m.key], y = f.properties[`${m.key}Y`];
+      popup.setLngLat(e.lngLat).setHTML(`<b>${esc(f.properties.name)}</b><span>${esc(m.label)}</span><em>${v == null || v === "null" ? "no data" : `${Number(v).toLocaleString("en-US")} ${esc(m.unit)} (${esc(String(y))})`}</em>`).addTo(map);
+    });
+    map.on("mouseleave", "regions-fill", () => popup.remove());
+    const pinned = new maplibregl.Popup({ closeButton: true, closeOnClick: true, offset: 10, maxWidth: "320px", className: "app-popup" });
     map.on("mousemove", "traction", (e) => {
       if (map.queryRenderedFeatures(e.point, { layers: ["startups", "signals"] }).length) return;
       const f = e.features?.[0];
@@ -281,6 +367,9 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
       if (hit) return latest.current.onSelect(hit.properties.id as string);
       const sig = map.getLayer("signals") && map.queryRenderedFeatures(e.point, { layers: ["signals"] })[0];
       if (sig) return latest.current.onSelectSignal(sig.properties.id as string);
+      const pl = map.queryRenderedFeatures(e.point, { layers: ["places"] })[0];
+      const place = pl && latest.current.places[pl.properties.i as number];
+      if (place) { popup.remove(); pinned.setLngLat([place.lon, place.lat]).setHTML(placeHtml(place, true)).addTo(map); return; }
       const tr = map.getLayer("traction") && map.queryRenderedFeatures(e.point, { layers: ["traction"] })[0];
       if (tr) { popup.remove(); return latest.current.onSelectTraction?.(tr.properties.id as string, tr.properties.layer as string); }
       latest.current.onSelect(null);
@@ -321,6 +410,74 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
     const apply = () => (map?.getSource("traction") as GeoJSONSource | undefined)?.setData(tracGeoJSON(traction));
     if (readyRef.current) apply(); else map?.once("load", apply);
   }, [traction]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const apply = () => (map?.getSource("places") as GeoJSONSource | undefined)?.setData(placesGeoJSON(places));
+    if (readyRef.current) apply(); else map?.once("load", apply);
+  }, [places]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const apply = () => {
+      (map.getSource("regions") as GeoJSONSource | undefined)?.setData(regions ?? { type: "FeatureCollection", features: [] });
+      const on = !!regions && world.region !== "off" && regionStops.length === 5;
+      for (const id of ["regions-fill", "regions-line"]) map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
+      if (on) map.setPaintProperty("regions-fill", "fill-color", ["case", ["==", ["get", world.region], null], "#1C2127",
+        ["step", ["get", world.region], REGION_RAMP[0], regionStops[0], REGION_RAMP[1], regionStops[1], REGION_RAMP[2], regionStops[2], REGION_RAMP[3], regionStops[3], REGION_RAMP[4], regionStops[4], REGION_RAMP[5]]]);
+    };
+    if (readyRef.current) apply(); else map.once("load", apply);
+  }, [regions, world.region, regionStops.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Basemap, 3D, projection, infrastructure, grid.
+  const prev3d = useRef(false);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const apply = () => { try {
+      const vis = (id: string, on: boolean) => map.getLayer(id) && map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
+      (map.getSource("sat") as maplibregl.RasterTileSource | undefined)?.setTiles([satTiles(world.satYear)]);
+      vis("sat", world.basemap === "satellite");
+      vis("night", world.basemap === "night");
+      vis("hillshade", world.terrain && world.basemap === "dark");
+      vis("buildings-3d", world.buildings);
+      vis("power-lines", world.power);
+      vis("telecom-lines", world.telecom);
+      vis("graticule", world.grid);
+      map.setTerrain(world.terrain ? { source: "dem", exaggeration: 1.4 } : null);
+      map.setProjection({ type: world.globe ? "globe" : "mercator" });
+      const is3d = world.terrain || world.buildings;
+      if (is3d && !prev3d.current) map.easeTo({ pitch: 55, duration: 900 });
+      if (!is3d && prev3d.current) map.easeTo({ pitch: 0, bearing: 0, duration: 700 });
+      prev3d.current = is3d;
+    } catch (e) { console.error("world apply", e); } };
+    if (readyRef.current) apply(); else map.once("load", apply);
+  }, [world.basemap, world.satYear, world.terrain, world.buildings, world.globe, world.grid, world.power, world.telecom]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Minimap: a small overview with the main view's footprint.
+  useEffect(() => {
+    const main = mapRef.current;
+    if (!world.minimap || !miniRef.current || !main) return;
+    const mini = new maplibregl.Map({ container: miniRef.current, style: STYLE, center: main.getCenter(), zoom: 1, interactive: false, attributionControl: false });
+    const box = (): GeoJSON.Feature => {
+      const b = main.getBounds();
+      return { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [[[b.getWest(), b.getSouth()], [b.getEast(), b.getSouth()], [b.getEast(), b.getNorth()], [b.getWest(), b.getNorth()], [b.getWest(), b.getSouth()]]] } };
+    };
+    let raf = 0;
+    const sync = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+      mini.jumpTo({ center: main.getCenter(), zoom: Math.max(0, main.getZoom() - 4.5) });
+      (mini.getSource("view") as GeoJSONSource | undefined)?.setData(box());
+    }); };
+    mini.on("load", () => {
+      mini.addSource("view", { type: "geojson", data: box() });
+      mini.addLayer({ id: "view-fill", type: "fill", source: "view", paint: { "fill-color": "#2EE6D6", "fill-opacity": 0.12 } });
+      mini.addLayer({ id: "view-line", type: "line", source: "view", paint: { "line-color": "#2EE6D6", "line-width": 1.2 } });
+      sync();
+    });
+    main.on("move", sync);
+    return () => { main.off("move", sync); cancelAnimationFrame(raf); mini.remove(); };
+  }, [world.minimap]);
 
   // Heatmap data; zoom to it when it is switched on.
   const heatOn = heat != null;
@@ -390,5 +547,11 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
     if (readyRef.current) apply(); else map.once("load", apply);
   }, [selectedId]);
 
-  return <div ref={container} className="map" />;
+  return (
+    <>
+      <div ref={container} className="map" />
+      {world.minimap && <div ref={miniRef} className="minimap" />}
+      <div className="hud-crosshair" aria-hidden />
+    </>
+  );
 }

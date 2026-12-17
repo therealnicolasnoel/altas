@@ -22,9 +22,14 @@ export async function france(startups) {
     const q = (s.legalName ?? s.name).slice(0, 80);
     const r = await get(`https://recherche-entreprises.api.gouv.fr/search?q=${encodeURIComponent(q)}&per_page=10`);
     if (!r) return;
-    const hits = (r.body?.results ?? []).filter((x) => sameName(x.nom_complet, s.name) || sameName(x.nom_raison_sociale, s.name) || sameName(x.sigle, s.name) || (s.legalName && sameName(x.nom_complet, s.legalName)));
-    const city = (s.hqCity ?? "").toUpperCase();
-    const best = hits.find((x) => city && (x.siege?.libelle_commune ?? "").includes(city.split(" ")[0])) ?? (hits.length === 1 ? hits[0] : hits.find((x) => x.etat_administratif === "A"));
+    const city = (s.hqCity ?? "").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const sameCity = (x) => city && (x.siege?.libelle_commune ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(city.split(/[ -]/)[0]);
+    const exact = (x) => [x.nom_raison_sociale, x.sigle, x.nom_complet?.replace(/\s*\(.*\)\s*$/, "")].some((n) => n && (nameKey(n) === nameKey(s.name) || (s.legalName && nameKey(n) === nameKey(s.legalName))));
+    // Exact name, or a looser name match in the same city. Several exact matches need the city too.
+    const results = r.body?.results ?? [];
+    const exacts = results.filter(exact);
+    const best = exacts.length === 1 ? exacts[0] : exacts.find(sameCity) ??
+      results.find((x) => sameCity(x) && (sameName(x.nom_complet, s.name) || sameName(x.nom_raison_sociale, s.name)));
     if (!best) return c.set(s.id, { none: true });
     const fin = best.finances ? Object.entries(best.finances).sort((a, b) => b[0].localeCompare(a[0]))[0] : null;
     await c.set(s.id, {
@@ -83,8 +88,9 @@ export async function uk(startups) {
     const list = cands.get(s.id);
     if (!list) continue;
     const town = (s.hqCity ?? "").toUpperCase();
-    const pick = list.find((r) => town && (r["RegAddress.PostTown"] ?? "").toUpperCase().includes(town.split(" ")[0])) ??
-      list.filter((r) => r.CompanyStatus === "Active").sort((a, b) => (b.IncorporationDate ?? "").split("/").reverse().join("").localeCompare((a.IncorporationDate ?? "").split("/").reverse().join("")))[0] ?? list[0];
+    // One company with this name: take it. Several: only the one in the same town.
+    const pick = list.length === 1 ? list[0] : list.find((r) => town && (r["RegAddress.PostTown"] ?? "").toUpperCase().includes(town.split(" ")[0]));
+    if (!pick) continue;
     const [d, m, y] = (pick.IncorporationDate ?? "").split("/");
     out.set(s.id, {
       register: "Companies House", id: pick.CompanyNumber, url: `https://find-and-update.company-information.service.gov.uk/company/${pick.CompanyNumber}`,

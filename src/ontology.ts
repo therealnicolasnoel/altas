@@ -5,7 +5,7 @@
  */
 import type { Signal, Startup, Traction } from "./types";
 
-export type SourceKind = "discovery" | "enrichment" | "signal";
+export type SourceKind = "discovery" | "enrichment" | "signal" | "world";
 export interface DataSource {
   id: string;
   label: string;
@@ -40,6 +40,14 @@ export const SOURCES: DataSource[] = [
   { id: "sig-cordis", label: "CORDIS grants", kind: "signal", publisher: "European Commission", url: "https://cordis.europa.eu", cadence: "weekly", help: "ERC Proof of Concept, EIC Transition/Pathfinder and EIC Accelerator wins." },
   { id: "sig-registers", label: "Register share issues", kind: "signal", publisher: "PRH · Brønnøysund", url: "", cadence: "weekly", help: "New shares registered in the trade register." },
   { id: "sig-epo", label: "European Patent Office", kind: "signal", publisher: "EPO", url: "https://www.epo.org", cadence: "weekly", help: "Patent applications and grants." },
+  // Physical world
+  { id: "osm", label: "OpenStreetMap (Overpass)", kind: "world", publisher: "OpenStreetMap contributors (ODbL)", url: "https://www.openstreetmap.org", cadence: "monthly",
+    help: "Universities, research institutes, coworking, incubators, data centres, cable landings, factories, power plants, ports, airports, rail stations, public webcams." },
+  { id: "openinframap", label: "OpenInfraMap", kind: "world", publisher: "OpenInfraMap (OSM data)", url: "https://openinframap.org", cadence: "live tiles", help: "Power grid and telecom / submarine cable lines." },
+  { id: "eurostat", label: "Eurostat regional statistics", kind: "world", publisher: "Eurostat · GISCO", url: "https://ec.europa.eu/eurostat", cadence: "yearly", help: "GDP per inhabitant, R&D spend and high-tech employment by NUTS 2 region." },
+  { id: "eox", label: "Sentinel-2 cloudless", kind: "world", publisher: "EOX IT Services (Copernicus data)", url: "https://s2maps.eu", cadence: "yearly mosaics 2016–2025", help: "Satellite basemap by year, for before/after views of sites." },
+  { id: "nasa", label: "NASA Black Marble", kind: "world", publisher: "NASA GIBS", url: "https://earthdata.nasa.gov", cadence: "static", help: "Night-time lights basemap." },
+  { id: "terrain", label: "Terrain & 3D buildings", kind: "world", publisher: "AWS Terrain Tiles · OpenFreeMap", url: "https://openfreemap.org", cadence: "live tiles", help: "Elevation for 3D terrain and building heights for 3D buildings." },
   { id: "sig-ted", label: "TED public contracts", kind: "signal", publisher: "EU Publications Office", url: "https://ted.europa.eu", cadence: "weekly", help: "Public-procurement contract awards." },
 ];
 export const sourceOf = (id: string) => SOURCES.find((s) => s.id === id);

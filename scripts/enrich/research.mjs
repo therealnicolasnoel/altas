@@ -44,7 +44,8 @@ export async function ukri(startups) {
   await pool(gb, 3, async (s) => {
     const r = await get(`https://gtr.ukri.org/gtr/api/organisations?q=${encodeURIComponent(s.name)}&s=10`, { headers: { Accept: "application/vnd.rcuk.gtr.json-v7" } });
     if (!r) return;
-    const org = (r.body?.organisation ?? []).find((o) => sameName(o.name, s.name) || (s.legalName && sameName(o.name, s.legalName)));
+    // Exact name (legal suffixes ignored): "Broad" must not match "Broads Authority".
+    const org = (r.body?.organisation ?? []).find((o) => nameKey(o.name) === nameKey(s.name) || (s.legalName && nameKey(o.name) === nameKey(s.legalName)));
     if (!org) return c.set(s.id, { none: true });
     const p = await get(`https://gtr.ukri.org/gtr/api/organisations/${org.id}/projects?s=100`, { headers: { Accept: "application/vnd.rcuk.gtr.json-v7" } });
     const projects = (p?.body?.project ?? []).map((x) => ({ title: x.title, funder: x.leadFunder ?? null, start: (x.start ? new Date(x.start).toISOString().slice(0, 10) : null), category: x.grantCategory ?? null, url: `https://gtr.ukri.org/projects?ref=${x.grantReference ?? x.id}` }));

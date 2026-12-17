@@ -12,11 +12,11 @@ const has: Record<string, (s: Startup) => boolean> = {
   registered: (s) => !!s.traction?.registered, headcount: (s) => !!s.traction?.headcount, papers: (s) => s.traction?.papers != null,
   grants: (s) => s.traction?.grants != null, objectId: () => true, provenance: () => true,
 };
-const KIND_LABEL: Record<SourceKind, string> = { discovery: "Company discovery", enrichment: "Enrichment", signal: "Signals (events)" };
+const KIND_LABEL: Record<SourceKind, string> = { discovery: "Company discovery", enrichment: "Enrichment", signal: "Signals (events)", world: "Physical world (map layers)" };
 const pct = (n: number, d: number) => (d ? `${n >= d ? 100 : Math.round((n / d) * 1000) / 10}%` : "—");
 
-export default function OntologyView({ all, visible, signals, view, onView }: {
-  all: Startup[]; visible: Startup[]; signals: Signal[]; view: View; onView: (v: View) => void;
+export default function OntologyView({ all, visible, signals, view, onView, worldCounts }: {
+  all: Startup[]; visible: Startup[]; signals: Signal[]; view: View; onView: (v: View) => void; worldCounts?: Record<string, number>;
 }) {
   const [tab, setTab] = useState<"sources" | "properties" | "objects">("sources");
   const off = new Set(view.off), hidden = new Set(view.hidden);
@@ -33,8 +33,9 @@ export default function OntologyView({ all, visible, signals, view, onView }: {
       }
     }
     for (const sig of signals) add(signalSourceOf(sig));
+    for (const [k, v] of Object.entries(worldCounts ?? {})) m.set(k, v);
     return m;
-  }, [all, signals]);
+  }, [all, signals, worldCounts]);
   const coverage = useMemo(() => new Map(PROPERTIES.map((p) => [p.key, visible.filter(has[p.key] ?? (() => false)).length])), [visible]);
 
   const toggleSource = (id: string) => onView({ ...view, off: off.has(id) ? view.off.filter((x) => x !== id) : [...view.off, id] });
@@ -69,18 +70,18 @@ export default function OntologyView({ all, visible, signals, view, onView }: {
         <Button icon="cube" text="Object types" active={tab === "objects"} onClick={() => setTab("objects")} />
       </ButtonGroup>
 
-      {tab === "sources" && (["discovery", "enrichment", "signal"] as SourceKind[]).map((kind) => (
+      {tab === "sources" && (["discovery", "enrichment", "signal", "world"] as SourceKind[]).map((kind) => (
         <section key={kind}>
           <div className="panel-header"><span>{KIND_LABEL[kind]}</span></div>
           <HTMLTable compact className="ont-table">
-            <thead><tr><th /><th>Source</th><th>Publisher</th><th className="num">{kind === "signal" ? "Events" : kind === "discovery" ? "Companies" : "Values"}</th><th>Refresh</th><th>Description</th></tr></thead>
+            <thead><tr><th /><th>Source</th><th>Publisher</th><th className="num">{kind === "signal" ? "Events" : kind === "discovery" ? "Companies" : kind === "world" ? "Features" : "Values"}</th><th>Refresh</th><th>Description</th></tr></thead>
             <tbody>
               {SOURCES.filter((s) => s.kind === kind).map((s) => (
                 <tr key={s.id} className={off.has(s.id) ? "off" : ""}>
                   <td><Switch checked={!off.has(s.id)} onChange={() => toggleSource(s.id)} /></td>
                   <td className="strong">{s.url ? <a href={s.url} target="_blank" rel="noreferrer">{s.label}</a> : s.label}</td>
                   <td className="dim">{s.publisher}</td>
-                  <td className="mono num">{(counts.get(s.id) ?? 0).toLocaleString("en-US")}</td>
+                  <td className="mono num">{counts.has(s.id) ? counts.get(s.id)!.toLocaleString("en-US") : kind === "world" ? "tiles" : "0"}</td>
                   <td className="dim">{s.cadence}</td>
                   <td className="dim">{s.help}</td>
                 </tr>

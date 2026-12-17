@@ -17,6 +17,9 @@ import { applyOverrides, emptyOverrides, type Overrides } from "./overrides";
 import { activeIsos, emptyCoverage, type Coverage } from "./coverage";
 import OntologyView from "./components/OntologyView";
 import TractionCard from "./components/TractionCard";
+import WorldPanel from "./components/WorldPanel";
+import MapHud from "./components/MapHud";
+import { loadWorld, saveWorld, type Place, type World } from "./world";
 import { TRACTION_LAYERS, applyView, loadView, saveView, signalSourceOf, type OntologyView as View } from "./ontology";
 
 type SortKey = "valuation" | "recent" | "signals" | "name" | "web" | "hiring" | "research";
@@ -62,6 +65,17 @@ export default function App() {
   useEffect(() => { localStorage.setItem("ui.tracOpen", tracOpen ? "1" : "0"); }, [tracOpen]);
   const [tracLayers, setTracLayers] = useState<Set<string>>(new Set(["hiring", "web", "research"]));
   const [selectedTrac, setSelectedTrac] = useState<{ id: string; layer: string } | null>(null);
+  // Physical world
+  const [world, setWorldState] = useState<World>(loadWorld);
+  const setWorld = (w: World) => { setWorldState(w); saveWorld(w); };
+  const [worldOpen, setWorldOpen] = useState(() => localStorage.getItem("ui.worldOpen") === "1");
+  useEffect(() => { localStorage.setItem("ui.worldOpen", worldOpen ? "1" : "0"); }, [worldOpen]);
+  const [placeData, setPlaceData] = useState<{ counts: Record<string, number>; places: Place[] } | null>(null);
+  const [regionData, setRegionData] = useState<GeoJSON.FeatureCollection | null>(null);
+  const [timeYear, setTimeYear] = useState<number | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [tracking, setTracking] = useState(false);
+  const [trackIdx, setTrackIdx] = useState(0);
 
   useEffect(() => {
     getJson<Dataset>("data/app/startups.json").then((d) => setData(hydrate(d))).catch((e) => setError(String(e.message ?? e)));
@@ -122,6 +136,7 @@ export default function App() {
   const filtered = useMemo(() => {
     const q = deferredQuery.trim().toLowerCase();
     const list = pool.filter((s) => {
+      if (timeYear != null && !(s.founded != null && s.founded <= timeYear)) return false;
       if (rounds.size && !rounds.has(roundBucket(s))) return false;
       if (valuations.size && !valuations.has(valuationBucket(s))) return false;
       if (countries.size && !countries.has(s.country)) return false;
@@ -141,12 +156,53 @@ export default function App() {
       research: (a, b) => (b.traction?.papers ?? -1) - (a.traction?.papers ?? -1),
     };
     return [...list].sort(cmp[sort]);
-  }, [pool, deferredQuery, haystack, rounds, valuations, countries, coveredOnly, coveredIsos, withSignals, signalsByStartup, sort]);
+  }, [timeYear, pool, deferredQuery, haystack, rounds, valuations, countries, coveredOnly, coveredIsos, withSignals, signalsByStartup, sort]);
   // Signals drawn on the map: geolocated, chosen categories and period, and the country filter.
   const isoFilter = useMemo(() => new Set(all.filter((s) => countries.has(s.country)).map((s) => s.countryCode)), [all, countries]);
   const mapSignals = useMemo(() => !layerOn ? [] : signals.filter((s) =>
-    s.lat != null && layerCats.has(s.category) && withinPeriod(s, layerPeriod) && (!countries.size || isoFilter.has(s.countryCode ?? ""))),
-  [signals, layerOn, layerCats, layerPeriod, countries, isoFilter]);
+    s.lat != null && layerCats.has(s.category) && (timeYear != null ? s.date <= `${timeYear}-12-31` : withinPeriod(s, layerPeriod)) && (!countries.size || isoFilter.has(s.countryCode ?? ""))),
+  [signals, layerOn, layerCats, layerPeriod, countries, isoFilter, timeYear]);
+  // Physical-world data is loaded only when a layer needs it.
+  const needPlaces = world.places.length > 0 || worldOpen;
+  useEffect(() => {
+    if (!needPlaces || placeData) return;
+    getJson<{ counts: Record<string, number>; places: Place[] }>("data/places.json").then(setPlaceData).catch(() => setPlaceData({ counts: {}, places: [] }));
+  }, [needPlaces, placeData]);
+  useEffect(() => {
+    if (world.region === "off" || regionData) return;
+    getJson<GeoJSON.FeatureCollection>("data/regions.json").then(setRegionData).catch(() => {});
+  }, [world.region, regionData]);
+  // The ontology view can switch physical-world sources off; the map follows the effective world.
+  const effWorld = useMemo<World>(() => ({
+    ...world,
+    places: off.has("osm") ? [] : world.places,
+    power: world.power && !off.has("openinframap"), telecom: world.telecom && !off.has("openinframap"),
+    region: off.has("eurostat") ? "off" : world.region,
+    basemap: (world.basemap === "satellite" && off.has("eox")) || (world.basemap === "night" && off.has("nasa")) ? "dark" : world.basemap,
+    terrain: world.terrain && !off.has("terrain"), buildings: world.buildings && !off.has("terrain"),
+  }), [world, off]);
+  const mapPlaces = useMemo(() => {
+    if (!placeData || !effWorld.places.length) return [];
+    const on = new Set(effWorld.places);
+    return placeData.places.filter((p) => on.has(p.c) && (!countries.size || isoFilter.has(p.cc ?? "") || p.c === "event"));
+  }, [placeData, effWorld.places, countries, isoFilter]);
+  const regionStops = useMemo(() => {
+    if (!regionData || world.region === "off") return [];
+    const v = regionData.features.map((f) => f.properties?.[world.region]).filter((x): x is number => typeof x === "number").sort((a, b) => a - b);
+    return v.length ? [1, 2, 3, 4, 5].map((i) => v[Math.min(v.length - 1, Math.floor((i / 6) * v.length))]) : [];
+  }, [regionData, world.region]);
+  const yearRange = useMemo(() => {
+    const ys = all.map((s) => s.founded).filter((y): y is number => y != null && y >= 1980);
+    return { min: Math.max(1990, Math.min(...ys, 2000)), max: new Date().getFullYear() };
+  }, [all]);
+  // Track mode: fly through the top 20 of the current list.
+  useEffect(() => {
+    if (!tracking) return;
+    const list = filtered.slice(0, 20);
+    if (!list.length) { setTracking(false); return; }
+    const t = setTimeout(() => { const s = list[trackIdx % list.length]; setSelectedSignalId(null); setSelectedId(s.id); setTrackIdx((i) => i + 1); }, trackIdx === 0 ? 0 : 4500);
+    return () => clearTimeout(t);
+  }, [tracking, trackIdx, filtered]);
   // Traction overlay: one proportional symbol per company and chosen feed, sized within its layer.
   const tracCounts = useMemo(() => {
     const m = new Map<string, number>();
@@ -255,6 +311,7 @@ export default function App() {
                 </div>
               )}
             </div>
+            <WorldPanel open={worldOpen} onOpen={setWorldOpen} world={world} onWorld={setWorld} counts={placeData?.counts ?? null} />
             <div className={`signal-layer-panel ${tracOpen ? "" : "collapsed"}`}>
               <div className="panel-header slp-toggle" onClick={() => setTracOpen((v) => !v)}>
                 <span><Icon icon={tracOpen ? "chevron-down" : "chevron-right"} size={12} /> Traction layer</span>
@@ -329,7 +386,16 @@ export default function App() {
                 heat={heat?.points ?? null}
                 traction={tracPoints}
                 onSelectTraction={(id, layer) => setSelectedTrac({ id, layer })}
+                world={effWorld}
+                places={mapPlaces}
+                regions={effWorld.region !== "off" ? regionData : null}
+                regionStops={regionStops}
               />
+              {module === "map" && (
+                <MapHud year={timeYear} minYear={yearRange.min} maxYear={yearRange.max} onYear={setTimeYear} playing={playing} onPlaying={setPlaying}
+                  shown={filtered.length} tracking={tracking} onTracking={(v) => { setTracking(v); setTrackIdx(0); }}
+                  trackLabel={tracking && filtered.length ? `${(trackIdx - 1) % Math.min(20, filtered.length) + 1}/${Math.min(20, filtered.length)} · stop` : null} />
+              )}
               {selectedTrac && startupsById.get(selectedTrac.id) && (
                 <TractionCard startup={startupsById.get(selectedTrac.id)!} layer={selectedTrac.layer} onOpenStartup={openStartup} onClose={() => setSelectedTrac(null)} />
               )}
@@ -341,7 +407,8 @@ export default function App() {
               </div>
               {module === "ontology" && (
                 <div className="module-overlay solid">
-                  <OntologyView all={all} visible={pool} signals={rawSignals} view={view} onView={setView} />
+                  <OntologyView all={all} visible={pool} signals={rawSignals} view={view} onView={setView}
+                    worldCounts={{ ...(placeData ? { osm: placeData.places.filter((p) => p.c !== "event").length } : {}), ...(regionData ? { eurostat: regionData.features.length } : {}) }} />
                 </div>
               )}
               {module === "signals" && (
@@ -365,6 +432,8 @@ export default function App() {
         <span>{filtered.length}/{all.length} OBJECTS</span>
         <span>{mapSignals.length} SIGNALS ON MAP</span>
         {tracOn && <span>{tracPoints.length} TRACTION POINTS</span>}
+        {mapPlaces.length > 0 && <span>{mapPlaces.length} PLACES</span>}
+        {timeYear != null && <span>T = {timeYear}</span>}
         {view.off.length > 0 && <a className="clear-link" onClick={() => setModule("ontology")}>{view.off.length} SOURCE{view.off.length > 1 ? "S" : ""} OFF</a>}
         {filtersActive > 0 && (
           <Tooltip content="Clear all filters">

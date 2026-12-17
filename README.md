@@ -82,6 +82,26 @@ Each company's discovery sources are grouped at build time (`src/sourceGroups.mj
 
 A map overlay like the signals layer: one translucent bubble per company and raw feed (hiring, web traffic, research output, UK R&D grants, register record, website age), sized by the value within that feed. Clicking a bubble opens the raw data behind it.
 
+## Physical world
+
+The **Physical world** panel (left) adds real-world context. Everything is keyless open data:
+
+| Layer | Source |
+|---|---|
+| Satellite basemap by year (2016–2025), for before/after views of a site | Sentinel-2 cloudless by EOX (CC BY-NC-SA 4.0: non-commercial use) |
+| Night lights basemap | NASA Black Marble (GIBS) |
+| 3D terrain and hillshade | AWS Terrain Tiles (Mapzen) |
+| 3D buildings (street zoom) | OpenFreeMap |
+| Globe projection, grid, minimap, crosshair | MapLibre |
+| Power grid, telecom and subsea cables | OpenInfraMap vector tiles |
+| Universities, research institutes, incubators and science parks, coworking, data centres, cable landing stations, battery / hydrogen / chip works, power plants, ports, airports, main rail stations, public webcams | OpenStreetMap via Overpass (`npm run places`, cached per country for 30 days) |
+| Tech-event venues (with usual month) | curated list, geocoded with Nominatim |
+| GDP per inhabitant, R&D spend, high-tech employment by NUTS 2 region | Eurostat + GISCO boundaries |
+
+Webcam points open the camera page, or show the still image when the link is an image (many OSM webcam links are stale). The map HUD adds a **timeline** (replay companies by founding year and signals by date) and **track** mode (fly through the top 20 of the list). All physical-world sources also appear in the Ontology, where they can be switched off.
+
+Not included (need an API key, a server-side proxy or raise privacy concerns): Windy webcams, live ship positions (AIS), live air traffic (the open ADS-B feeds block browser requests), and business-jet tracking.
+
 ## Trend heatmap
 
 The **Trend heatmap** section at the top of the left panel draws a heatmap over every **actively covered** country. Finland, Norway, Sweden and Denmark are active; marking another country active in `coverage.json` adds it automatically. Each lens ([`src/heatmap.ts`](src/heatmap.ts)) turns a company into a weight:
