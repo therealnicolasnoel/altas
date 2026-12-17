@@ -11,6 +11,7 @@
     "scrape:country": "node scripts/scrape-europe.mjs --no-signals",
     "signals": "node scripts/build-signals.mjs",
     "enrich": "node scripts/enrich.mjs",
+    "infra": "node scripts/infra.mjs",
     "places": "node scripts/places.mjs",
     "finland": "node scripts/finland/build.mjs",
     "nordics": "node scripts/nordics/build.mjs NO SE DK",

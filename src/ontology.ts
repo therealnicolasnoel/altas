@@ -43,6 +43,8 @@ export const SOURCES: DataSource[] = [
   // Physical world
   { id: "osm", label: "OpenStreetMap (Overpass)", kind: "world", publisher: "OpenStreetMap contributors (ODbL)", url: "https://www.openstreetmap.org", cadence: "monthly",
     help: "Universities, research institutes, coworking, incubators, data centres, cable landings, factories, power plants, ports, airports, rail stations, public webcams." },
+  { id: "peeringdb", label: "PeeringDB", kind: "world", publisher: "PeeringDB (community-maintained, CC0-like terms)", url: "https://www.peeringdb.com", cadence: "on rebuild", help: "Colocation data centres and internet exchanges, with operators and connected-network counts." },
+  { id: "wri", label: "Global Power Plant Database", kind: "world", publisher: "World Resources Institute (CC BY 4.0)", url: "https://datasets.wri.org/dataset/globalpowerplantdatabase", cadence: "static (2021)", help: "Power plants of 100 MW or more: fuel, capacity, owner and commissioning year." },
   { id: "openinframap", label: "OpenInfraMap", kind: "world", publisher: "OpenInfraMap (OSM data)", url: "https://openinframap.org", cadence: "live tiles", help: "Power grid and telecom / submarine cable lines." },
   { id: "eurostat", label: "Eurostat regional statistics", kind: "world", publisher: "Eurostat · GISCO", url: "https://ec.europa.eu/eurostat", cadence: "yearly", help: "GDP per inhabitant, R&D spend and high-tech employment by NUTS 2 region." },
   { id: "terrain", label: "Terrain & 3D buildings", kind: "world", publisher: "AWS Terrain Tiles · OpenFreeMap", url: "https://openfreemap.org", cadence: "live tiles", help: "Elevation for the dark terrain basemap (relief and 3D) and building heights for 3D buildings." },

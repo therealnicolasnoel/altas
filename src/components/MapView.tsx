@@ -11,7 +11,7 @@ import { roundColor } from "../buckets";
 import { esc, fmtUsdB } from "../format";
 import { cursorStore, hoverStore } from "../live";
 import { CHALLENGER_DEEP, TRENCH_ARC, WRECKS } from "../graveyard";
-import { DEFAULT_WORLD, REGION_METRICS, placeCat, type Place, type World } from "../world";
+import { DEFAULT_WORLD, FUEL_COLORS, REGION_METRICS, placeCat, type Place, type World } from "../world";
 
 interface Props {
   startups: Startup[];
@@ -24,6 +24,7 @@ interface Props {
   traction?: TracPoint[]; // traction overlay: proportional symbols per raw feed
   onSelectTraction?: (companyId: string, layer: string) => void;
   world?: World;
+  links?: GeoJSON.FeatureCollection | null; // investor network arcs
   places?: Place[]; // physical-world points to draw (already filtered to enabled categories)
   regions?: GeoJSON.FeatureCollection | null; // Eurostat NUTS 2 regions
   regionStops?: number[]; // 5 quantile breaks for the chosen metric
@@ -32,7 +33,9 @@ interface Props {
 const placesGeoJSON = (list: Place[]): GeoJSON.FeatureCollection => ({
   type: "FeatureCollection",
   features: list.map((p, i) => ({ type: "Feature", geometry: { type: "Point", coordinates: [p.lon, p.lat] },
-    properties: { i, c: p.c, n: p.n ?? "", color: placeCat(p.c)?.color ?? "#BDADFF" } })),
+    properties: { i, c: p.c, n: p.n ?? "", color: (p.c === "plant" && FUEL_COLORS[p.src ?? ""]) || placeCat(p.c)?.color || "#BDADFF",
+      // Size weight 0–1: connected networks for data centres and exchanges, capacity for large plants.
+      w: p.nets != null ? Math.min(1, Math.sqrt(p.nets) / 28) : p.mwN != null ? Math.min(1, Math.sqrt(p.mwN) / 70) : 0 } })),
 });
 const REGION_RAMP = ["#14233B", "#184A90", "#2D72D2", "#4C90F0", "#8ABBFF", "#D1F26D"];
 const placeHtml = (p: Place, full: boolean) => {
@@ -40,6 +43,8 @@ const placeHtml = (p: Place, full: boolean) => {
   const rows = [
     p.venue && `${esc(p.venue)}${p.month ? ` · usually ${esc(p.month)}` : ""}`,
     p.c === "power" && [p.src, p.mw].filter(Boolean).map((x) => esc(String(x))).join(" · "),
+    p.c === "plant" && [p.src, p.mwN != null && `${p.mwN.toLocaleString("en-US")} MW`, p.year && `since ${p.year}`].filter(Boolean).map((x) => esc(String(x))).join(" · "),
+    (p.c === "dc" || p.c === "ix") && [p.city, p.nets != null && `${p.nets} networks`, p.ixs ? `${p.ixs} exchanges` : "", p.facs ? `${p.facs} facilities` : ""].filter(Boolean).map((x) => esc(String(x))).join(" · "),
     p.c === "airport" && p.iata && `IATA ${esc(p.iata)}`,
     p.product && `Product: ${esc(p.product)}`,
     p.op && `Operator: ${esc(p.op)}`,
@@ -109,7 +114,7 @@ const signalsGeoJSON = (list: Signal[]): GeoJSON.FeatureCollection => ({
 
 
 
-export default function MapView({ startups, selectedId, onSelect, signals, selectedSignalId, onSelectSignal, highlightIds = [], traction = [], onSelectTraction, world = DEFAULT_WORLD, places = [], regions = null, regionStops = [] }: Props) {
+export default function MapView({ startups, selectedId, onSelect, signals, selectedSignalId, onSelectSignal, highlightIds = [], traction = [], onSelectTraction, world = DEFAULT_WORLD, places = [], regions = null, regionStops = [], links = null }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
   const readyRef = useRef(false);
@@ -218,12 +223,20 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
       // Physical-world places: small squares-ish dots under the companies.
       map.addSource("places", { type: "geojson", data: placesGeoJSON(latest.current.places) });
       map.addLayer({ id: "places", type: "circle", source: "places",
-        paint: { "circle-color": ["get", "color"], "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 1.8, 8, 4, 13, 6], "circle-opacity": 0.85,
+        paint: { "circle-color": ["get", "color"], "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, ["+", 1.8, ["*", 6, ["get", "w"]]], 8, ["+", 4, ["*", 12, ["get", "w"]]], 13, ["+", 6, ["*", 16, ["get", "w"]]]], "circle-opacity": ["case", [">", ["get", "w"], 0], 0.7, 0.85],
           "circle-stroke-color": "#111418", "circle-stroke-width": 0.8, "circle-pitch-alignment": "map" } });
       map.addLayer({ id: "places-labels", type: "symbol", source: "places", minzoom: 9,
         layout: { "text-field": ["get", "n"], "text-font": FONT, "text-size": 10, "text-offset": [0, 1.1], "text-anchor": "top", "text-optional": true },
         paint: { "text-color": ["get", "color"], "text-halo-color": "#111418", "text-halo-width": 1.2 } });
 
+      // Investor network arcs (selected company → other portfolio companies of the same investors).
+      map.addSource("links", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+      map.addLayer({ id: "links-glow", type: "line", source: "links", filter: ["==", ["geometry-type"], "LineString"],
+        layout: { "line-cap": "round" }, paint: { "line-color": ["get", "color"], "line-width": 5, "line-opacity": 0.12, "line-blur": 3 } });
+      map.addLayer({ id: "links", type: "line", source: "links", filter: ["==", ["geometry-type"], "LineString"],
+        layout: { "line-cap": "round" }, paint: { "line-color": ["get", "color"], "line-width": 1.2, "line-opacity": 0.75 } });
+      map.addLayer({ id: "links-end", type: "circle", source: "links", filter: ["==", ["geometry-type"], "Point"],
+        paint: { "circle-color": "transparent", "circle-radius": 5, "circle-stroke-color": ["get", "color"], "circle-stroke-width": 1.2, "circle-stroke-opacity": 0.9 } });
       map.addSource("startups", { type: "geojson", data: toGeoJSON(latest.current.startups), promoteId: "id" });
       // The selection ring uses its own source, so a selected company inside a cluster still shows.
       map.addSource("focus", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
@@ -343,6 +356,13 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
       map.getCanvas().style.cursor = "pointer";
       popup.setLngLat([p.lon, p.lat]).setHTML(placeHtml(p, false) + "<em>Click for details</em>").addTo(map);
     });
+    map.on("mousemove", "links", (e) => {
+      if (map.queryRenderedFeatures(e.point, { layers: ["startups", "places"] }).length) return;
+      const f = e.features?.[0];
+      if (!f) return;
+      popup.setLngLat(e.lngLat).setHTML(`<b style="color:${f.properties.color}">${esc(f.properties.inv)}</b><span>also backs ${esc(f.properties.to)}</span><em>${f.properties.total} portfolio companies on the map</em>`).addTo(map);
+    });
+    map.on("mouseleave", "links", () => popup.remove());
     map.on("mouseleave", "places", () => { map.getCanvas().style.cursor = ""; popup.remove(); });
     map.on("mousemove", "regions-fill", (e) => {
       if (map.queryRenderedFeatures(e.point, { layers: ["startups", "places", "signals", "traction"] }).length) return;
@@ -426,6 +446,12 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
     const apply = () => (map?.getSource("traction") as GeoJSONSource | undefined)?.setData(tracGeoJSON(traction));
     if (readyRef.current) apply(); else map?.once("load", apply);
   }, [traction]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const apply = () => (map?.getSource("links") as GeoJSONSource | undefined)?.setData(links ?? { type: "FeatureCollection", features: [] });
+    if (readyRef.current) apply(); else map?.once("load", apply);
+  }, [links]);
 
   useEffect(() => {
     const map = mapRef.current;

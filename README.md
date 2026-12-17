@@ -100,6 +100,18 @@ Webcam points open the camera page, or show the still image when the link is an 
 
 Not included (need an API key, a server-side proxy or raise privacy concerns): Windy webcams, live ship positions (AIS), live air traffic (the open ADS-B feeds block browser requests), and business-jet tracking.
 
+## Strategic infrastructure and investor network
+
+`npm run infra` builds `public/data/infra.json` from keyless sources, shown under Physical world:
+
+| Layer | Source |
+|---|---|
+| Colocation data centres (operator; size = connected networks) | PeeringDB |
+| Internet exchanges (DE-CIX, AMS-IX, LINX…; size = member networks) | PeeringDB |
+| Large power plants, 100 MW+ (fuel colour, capacity, owner, year) | WRI Global Power Plant Database (CC BY 4.0) |
+
+**Investor network:** with the switch on (default), selecting a company draws arcs to other companies on the map backed by the same investors, one colour per investor (specialist investors first, at most 25 companies each so EIC and Y Combinator don't swamp it). Hover an arc to see the investor. Built only from the round data already in the dataset.
+
 ## Map rendering
 
 Every company is always drawn, as a crisp point, so the scale of the data is visible at any zoom without heat maps or clusters. Points are tiered: companies with no data are faint specks, companies with data are medium, and companies funded in the last 24 months or with a known valuation are bright with a soft glow. Size grows with zoom and valuation. Labels are progressive: valued companies get small uppercase callouts from country zoom, every company with data is named from city zoom, and the rest at street level.

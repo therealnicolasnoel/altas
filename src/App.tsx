@@ -16,7 +16,8 @@ import { activeIsos, emptyCoverage, type Coverage } from "./coverage";
 import OntologyView from "./components/OntologyView";
 import TractionCard from "./components/TractionCard";
 import WorldPanel from "./components/WorldPanel";
-import { loadWorld, saveWorld, type Place, type World } from "./world";
+import { loadWorld, placeSource, saveWorld, type Place, type World } from "./world";
+import { investorLinks } from "./links";
 import { TRACTION_LAYERS, applyView, loadView, saveView, signalSourceOf, type OntologyView as View } from "./ontology";
 
 type SortKey = "valuation" | "recent" | "signals" | "name" | "web" | "hiring" | "research";
@@ -146,7 +147,10 @@ export default function App() {
   const needPlaces = world.places.length > 0 || worldOpen;
   useEffect(() => {
     if (!needPlaces || placeData) return;
-    getJson<{ counts: Record<string, number>; places: Place[] }>("data/places.json").then(setPlaceData).catch(() => setPlaceData({ counts: {}, places: [] }));
+    type PD = { counts: Record<string, number>; places: Place[] };
+    const empty: PD = { counts: {}, places: [] };
+    Promise.all([getJson<PD>("data/places.json").catch(() => empty), getJson<PD>("data/infra.json").catch(() => empty)])
+      .then(([a, b]) => setPlaceData({ counts: { ...a.counts, ...b.counts }, places: [...a.places, ...b.places] }));
   }, [needPlaces, placeData]);
   useEffect(() => {
     if (world.region === "off" || regionData) return;
@@ -155,7 +159,7 @@ export default function App() {
   // The ontology view can switch physical-world sources off; the map follows the effective world.
   const effWorld = useMemo<World>(() => ({
     ...world,
-    places: off.has("osm") ? [] : world.places,
+    places: world.places.filter((k) => !off.has(placeSource(k))),
     power: world.power && !off.has("openinframap"), telecom: world.telecom && !off.has("openinframap"),
     region: off.has("eurostat") ? "off" : world.region,
     relief: !off.has("terrain"), buildings: world.buildings && !off.has("terrain"),
@@ -165,6 +169,8 @@ export default function App() {
     const on = new Set(effWorld.places);
     return placeData.places.filter((p) => on.has(p.c) && (!countries.size || isoFilter.has(p.cc ?? "") || p.c === "event"));
   }, [placeData, effWorld.places, countries, isoFilter]);
+  // Investor network: arcs from the selected company to other companies backed by the same investors.
+  const links = useMemo(() => (world.links && selectedId ? investorLinks(selectedId, pool) : null), [world.links, selectedId, pool]);
   const regionStops = useMemo(() => {
     if (!regionData || world.region === "off") return [];
     const v = regionData.features.map((f) => f.properties?.[world.region]).filter((x): x is number => typeof x === "number").sort((a, b) => a - b);
@@ -352,6 +358,7 @@ export default function App() {
                 onSelectTraction={(id, layer) => setSelectedTrac({ id, layer })}
                 world={effWorld}
                 places={mapPlaces}
+                links={links}
                 regions={effWorld.region !== "off" ? regionData : null}
                 regionStops={regionStops}
               />
@@ -367,7 +374,7 @@ export default function App() {
               {module === "ontology" && (
                 <div className="module-overlay solid">
                   <OntologyView all={all} visible={pool} signals={rawSignals} view={view} onView={setView}
-                    worldCounts={{ ...(placeData ? { osm: placeData.places.filter((p) => p.c !== "event").length } : {}), ...(regionData ? { eurostat: regionData.features.length } : {}) }} />
+                    worldCounts={{ ...(placeData ? { osm: placeData.places.filter((p) => placeSource(p.c) === "osm" && p.c !== "event").length, peeringdb: placeData.places.filter((p) => placeSource(p.c) === "peeringdb").length, wri: placeData.places.filter((p) => p.c === "plant").length } : {}), ...(regionData ? { eurostat: regionData.features.length } : {}) }} />
                 </div>
               )}
               {module === "signals" && (

@@ -26,6 +26,13 @@ export default function WorldPanel({ open, onOpen, world, onWorld, counts }: {
           </div>
           <div className="dim heat-note">Rotate and tilt by dragging with the right mouse button or Ctrl + drag; on a phone, twist or slide two fingers.</div>
 
+          <div className="world-sub">Networks</div>
+          <div className="world-switches">
+            <Tooltip content="Select a company to draw arcs to other companies backed by the same investors (from our round data)." placement="right">
+              <Switch checked={world.links} label="Investor network (on select)" onChange={(e) => set("links", e.currentTarget.checked)} />
+            </Tooltip>
+          </div>
+
           <div className="world-sub">Infrastructure (OpenInfraMap)</div>
           <div className="world-switches">
             <Switch checked={world.power} label="Power grid" onChange={(e) => set("power", e.currentTarget.checked)} />
