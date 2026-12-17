@@ -100,9 +100,9 @@ Webcam points open the camera page, or show the still image when the link is an 
 
 Not included (need an API key, a server-side proxy or raise privacy concerns): Windy webcams, live ship positions (AIS), live air traffic (the open ADS-B feeds block browser requests), and business-jet tracking.
 
-## Density map
+## Map rendering
 
-Zoomed out, companies are drawn as a soft density heat map instead of thousands of dots. Each company's weight favours what matters to investors: having any funding / valuation / traction data at all, a round in the last 24 months, and known valuation. The heat map fades out from city zoom, while company dots (unicorns first) and names fade in; companies without any data stay small and faint until street level.
+Every company is always drawn, as a crisp point, so the scale of the data is visible at any zoom without heat maps or clusters. Points are tiered: companies with no data are faint specks, companies with data are medium, and companies funded in the last 24 months or with a known valuation are bright with a soft glow. Size grows with zoom and valuation. Labels are progressive: valued companies get small uppercase callouts from country zoom, every company with data is named from city zoom, and the rest at street level. A live **In view** readout counts the objects on screen.
 
 ## Finland scraper (actively covered)
 
