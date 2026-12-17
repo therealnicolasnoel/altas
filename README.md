@@ -3,43 +3,36 @@
 A dark-themed (Blueprint) map of European startups. Live: https://therealnicolasnoel.github.io/altas/
 
 - **Map**: MapLibre GL on a CARTO dark basemap; points coloured by **latest funding round**, sized by valuation.
-- **Filters**: latest round, valuation band, country, search (`/`) across names, founders, tags and investors.
+- **Filters**: latest round, valuation band, country, search (`/`) across names, founders, cities, tags and lead investors.
 - **Data quality**: profiles missing fields are flagged *incomplete*; *sparse* profiles (≤3 of 9 key fields and no valuation) are hidden by default — toggle them in the left panel.
-- **Profile**: properties (incl. sector/industry), latest round, extracted funding history with source sentences, lead investors, provenance; linked **Signals**; tab reserved for **Memos**.
+- **Profile**: properties (incl. sector/industry), latest round, extracted funding history with source sentences, lead investors, provenance; linked **Signals**.
 - **Signals**: research commercialisation, pre-inception and early-traction signals drawn as rings on the map (toggle per type and period), plus a **Signals** feed with startup, funding and fund news.
-
-## Fund views
-
-Visitors are asked **which VC fund they represent** on arrival and get a view curated for that fund: a brief (thesis note, hand-picked companies with notes, their portfolio found in the data, the latest signals in their focus and the fund in the news), and the map opens with the fund's focus applied as filters, with picks ringed in gold. Each fund has a direct link, `?fund=<id>`, which skips the question.
 
 ## Curation (edited in the repo)
 
-The public site has no admin: curation is plain JSON and Markdown in the repo, applied on top of the scraped data. A locally hosted admin connected to the repo is planned.
+Curation is plain JSON in the repo, applied on top of the scraped data:
 
 | File | What it holds |
 | --- | --- |
-| `public/data/funds.json` | Fund views: focus, aliases, thesis note, curated companies with notes |
 | `public/data/overrides.json` | Company corrections, added companies, hidden / reviewed flags (survives re-scrapes) |
 | `public/data/coverage.json` | Countries **actively covered** vs **scraped**, with a public note and start date |
-| `content/memos/<slug>.md` | Memos |
 
-Memos are plain Markdown with a front-matter block (`title`, `date`, `author`, `companies`, `funds`) and can also be written in any editor and pushed; `npm run memos` (run automatically before `dev` and `build`) bundles them into `public/data/memos.json`. Files starting with `_` are ignored.
+## Data pipeline: one scraper per country
 
-Everything published is public (repo and site), including notes addressed to a specific fund.
+`npm run scrape` runs [`scripts/scrape-europe.mjs`](scripts/scrape-europe.mjs) over every European country listed in [`scripts/countries.mjs`](scripts/countries.mjs) (44+ countries):
 
-## Investors
+1. **Shared pipeline per country** ([`scripts/scrape.mjs`](scripts/scrape.mjs)), sources below filtered to that country.
+2. **Dedicated register scrapers** where a national register adapter exists: Finland (PRH), Norway (Brønnøysund), Sweden (Bolagsverket), Denmark (CVR). These replace the generic EU-project candidates with register-checked ones.
+3. A **per-country report** (`countries` in `startups.json`: confirmed vs candidate companies, and which source covers it).
+4. **Signals** linked to the companies.
 
-The **Investors** tab holds 50 VC firms most active in the Nordics (14 Finland, 15 Sweden, 8 other Nordics, 13 pan-European), from the *Top 50 European VCs – Nordic focus (Dec 2026)* shortlist plus AI research of each firm's own site and deal press. Each firm has its fund status, current fund, stage and ticket, a "what they look for" deep-dive, its partners with the companies each one leads or sits on the board of (only where a source says so), and its full reported portfolio.
+```bash
+npm run scrape                     # all countries
+npm run scrape -- PL CZ EE         # only these; the rest of the map is kept
+npm run scrape:country -- DE       # one country, without re-running signals
+```
 
-- **Network** (toggle at the top of the tab): a force graph of the selected firm, its partners and portfolio, and the tracked firms that co-invest in the same companies; or all firms linked through shared companies. Scroll to zoom, drag to pan, click a node to open it.
-- **Scouted startups** (network option): companies linked from memos join the graph, with solid links to firms that already back them and dashed links to firms whose thesis covers their sector and to same-sector portfolio companies.
-- **Show portfolio on map** filters the map and list to the firm's companies that have a profile; profiles list their tracked investors and the partner on the deal.
-- Data: `scripts/data/investors/firms.json` (edit by hand) → `npm run investors` ([`scripts/build-investors.mjs`](scripts/build-investors.mjs)) → `public/data/investors.json`. Portfolio companies are matched to profiles by website domain, then name; companies whose funding rounds name a firm are added as "round data".
-- Partner links come mostly from firms' team pages (Northzone, Index, Accel, Earlybird, Tesi, Industrifonden, Inventure publish them); many firms publish none, so those lists stay empty rather than guessed. Each firm's caveats note what could not be verified.
-
-## Data pipeline
-
-`npm run scrape` runs [`scripts/scrape.mjs`](scripts/scrape.mjs). All sources are free and need no API keys:
+Adding depth for a country = a dedicated script next to `scripts/finland` / `scripts/nordics` and an entry in `scripts/countries.mjs`. All sources are free and need no API keys (Denmark's CVR needs free credentials):
 
 | Source | Module | What it adds |
 | --- | --- | --- |
@@ -47,6 +40,7 @@ The **Investors** tab holds 50 VC firms most active in the Nordics (14 Finland, 
 | Y Combinator directory ([yc-oss](https://github.com/yc-oss/api)) | `scripts/sources/yc.mjs` | Active YC companies with a European HQ, city, team size, batch |
 | Wikidata "startup company" items | `scripts/sources/wikidata.mjs` | Smaller European startups |
 | CORDIS Horizon Europe (EIC Accelerator) | `scripts/sources/eic.mjs` | Deep-tech SMEs funded by the EIC, with exact address and grant |
+| CORDIS Horizon Europe SME participants | `scripts/sources/cordis-sme.mjs` | R&D-active small companies in every EU/associated country, as **candidates** (toggle in the left panel) with their EU projects as evidence; consultancies, associations and similar are filtered out |
 
 Then:
 
@@ -132,19 +126,17 @@ Built to stay smooth as coverage grows to the whole of Europe:
 ```bash
 npm install
 npm run scrape
-npm run signals
 npm run dev
 ```
 
 ## Deploy (GitHub Pages)
 
-`.github/workflows/deploy.yml` builds and deploys the committed dataset on every push to `main`; every Monday (or on manual dispatch) it re-scrapes startups and signals (about an hour, mostly the EPO patent queries), commits the refreshed data and redeploys. `SIGNALS_ONLY=cordis,news npm run signals` reruns only selected signal steps.
+`.github/workflows/deploy.yml` builds and deploys the committed dataset on every push to `main`; every Monday (or on manual dispatch) it re-scrapes every country and the signals (about an hour, mostly the EPO patent queries), commits the refreshed data and redeploys. `SIGNALS_ONLY=cordis,news npm run signals` reruns only selected signal steps.
 
 ## Roadmap
 
-- **Signals** — add hiring velocity and web traffic.
-- **Memos** — per-company investment memos.
-- **Investors** — investor entities linked to companies (lead investors are already extracted per round).
+- **More national registers** — dedicated scrapers for the largest ecosystems (UK Companies House, France SIRENE, Germany Handelsregister, Netherlands KvK, Estonia e-Business Register).
+- **Signals** — hiring velocity and web traffic.
 
 Country boundaries (`public/data/countries.geojson`) are Natural Earth 1:50m admin-0 countries (public domain), cut to Europe.
 

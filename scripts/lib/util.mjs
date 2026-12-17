@@ -64,6 +64,7 @@ export const EUROPE = {
   "Turkey": ["TR", 41.01, 28.98], "Belarus": ["BY", 53.90, 27.57], "Monaco": ["MC", 43.73, 7.42],
   "Liechtenstein": ["LI", 47.14, 9.52], "Bosnia and Herzegovina": ["BA", 43.86, 18.41], "Moldova": ["MD", 47.01, 28.86],
   "North Macedonia": ["MK", 41.99, 21.43], "Montenegro": ["ME", 42.44, 19.26], "Armenia": ["AM", 40.18, 44.51],
+  "Kosovo": ["XK", 42.66, 21.17], "Andorra": ["AD", 42.51, 1.52], "San Marino": ["SM", 43.94, 12.45],
 };
 
 const COUNTRY_ALIASES = {
@@ -96,7 +97,7 @@ export const ISO_TO_COUNTRY = Object.fromEntries(Object.entries(EUROPE).map(([na
 ISO_TO_COUNTRY.UK = "United Kingdom";
 ISO_TO_COUNTRY.EL = "Greece";
 
-const LEGAL_SUFFIX = /[\s,]+(gmbh|ag|se|sas|sasu|sa|s\.a\.|sarl|ltd\.?|limited|plc|b\.?v\.?|n\.?v\.?|ab|oy|oyj|aps|a\/s|as|asa|s\.?l\.?u?|s\.?r\.?l\.?|s\.?p\.?a\.?|sp\.? z o\.?o\.?|uab|oü|ou|lda|kft|d\.o\.o\.|s\.r\.o\.|a\.s\.|ug|kg|gmbh & co\.? kg|bvba|srl|spa)\.?$/i;
+const LEGAL_SUFFIX = /[\s,]+(sp[oó][lł]ka z ograniczon[aą] odpowiedzialno[sś]ci[aą]|sp\.? ?z\.? ?o\.? ?o\.?|sp\.? ?zoo|spolka akcyjna|eood|ood|ead|d\.?o\.?o\.?|zrt\.?|nyrt\.?|oü|sia|uab|s\.?r\.?l\.?|s\.?a\.?r\.?l\.?|ltda|lda|ike|e\.?e\.?|a\.?e\.?|gmbh|ag|se|sas|sasu|sa|s\.a\.|sarl|ltd\.?|limited|plc|b\.?v\.?|n\.?v\.?|ab|oy|oyj|aps|a\/s|as|asa|s\.?l\.?u?|s\.?r\.?l\.?|s\.?p\.?a\.?|sp\.? z o\.?o\.?|uab|oü|ou|lda|kft|d\.o\.o\.|s\.r\.o\.|a\.s\.|ug|kg|gmbh & co\.? kg|bvba|srl|spa)\.?$/i;
 /** "AZALEA VISION SAS" -> "Azalea Vision" */
 export function prettyCompanyName(legal) {
   let n = legal.trim();

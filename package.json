@@ -7,16 +7,13 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "scrape": "node scripts/scrape.mjs",
-    "signals": "node scripts/build-signals.mjs && node scripts/build-industries.mjs",
+    "scrape": "node scripts/scrape-europe.mjs",
+    "scrape:country": "node scripts/scrape-europe.mjs --no-signals",
+    "signals": "node scripts/build-signals.mjs",
     "finland": "node scripts/finland/build.mjs",
     "nordics": "node scripts/nordics/build.mjs NO SE DK",
-    "investors": "node scripts/build-investors.mjs",
-    "industries": "node scripts/build-industries.mjs",
-    "scrape:all": "node scripts/scrape.mjs && node scripts/finland/build.mjs && node scripts/nordics/build.mjs NO SE DK && node scripts/build-investors.mjs && node scripts/build-signals.mjs",
-    "memos": "node scripts/build-memos.mjs",
-    "predev": "node scripts/build-memos.mjs && node scripts/slim-data.mjs",
-    "prebuild": "node scripts/build-memos.mjs && node scripts/slim-data.mjs"
+    "predev": "node scripts/slim-data.mjs",
+    "prebuild": "node scripts/slim-data.mjs"
   },
   "dependencies": {
     "@blueprintjs/core": "^6.24.0",

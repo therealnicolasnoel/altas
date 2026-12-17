@@ -52,13 +52,12 @@ const Row = memo(function Row({ s, top, selected, pick, nSig, onOpen }: RowProps
 interface Props {
   items: Startup[];
   selectedId: string | null;
-  pickIds: string[];
   signalsByStartup: Map<string, Signal[]>;
   onOpen: (id: string) => void;
   empty?: React.ReactNode;
 }
 
-export default function ResultList({ items, selectedId, pickIds, signalsByStartup, onOpen, empty }: Props) {
+export default function ResultList({ items, selectedId, signalsByStartup, onOpen, empty }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [scroll, setScroll] = useState(0);
   const [height, setHeight] = useState(600);
@@ -82,13 +81,12 @@ export default function ResultList({ items, selectedId, pickIds, signalsByStartu
 
   const first = Math.max(0, Math.floor(scroll / ROW_H) - OVERSCAN);
   const last = Math.min(items.length, Math.ceil((scroll + height) / ROW_H) + OVERSCAN);
-  const picks = new Set(pickIds);
 
   return (
     <div className="result-list" ref={ref} onScroll={(e) => setScroll(e.currentTarget.scrollTop)}>
       <div className="result-spacer" style={{ height: items.length * ROW_H }}>
         {items.slice(first, last).map((s, k) => (
-          <Row key={s.id} s={s} top={(first + k) * ROW_H} selected={s.id === selectedId} pick={picks.has(s.id)}
+          <Row key={s.id} s={s} top={(first + k) * ROW_H} selected={s.id === selectedId} pick={false}
             nSig={signalsByStartup.get(s.id)?.length ?? 0} onOpen={onOpen} />
         ))}
       </div>

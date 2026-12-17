@@ -268,7 +268,7 @@ async function main() {
         ...r.sources.filter((x, i, a) => a.findIndex((y) => y.url === x.url) === i),
         ...(p ? [{ name: "PRH trade register (YTJ)", url: PRH_URL(p.bid) }] : []),
       ],
-      signals: [], memos: [],
+      signals: [],
       investors: investorNames.map((n) => ex?.investors?.find((i) => i.name === n) ?? { id: slug(n), name: n, type: "Investor" }),
     };
     s.completeness = completeness(s);

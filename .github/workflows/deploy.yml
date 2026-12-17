@@ -28,13 +28,8 @@ jobs:
           cache: npm
       - run: npm ci
 
-      # Pushes deploy the committed dataset; the weekly / manual runs re-scrape (≈1 h, mostly EPO).
-      - name: Scrape startups
-        if: github.event_name != 'push'
-        run: npm run scrape
-
-      # Finland (actively covered): PRH trade register + CORDIS + AI research list.
-      # The PRH notices cache (share issues) persists between runs; the API is throttled,
+      # Pushes deploy the committed dataset; the weekly / manual runs re-scrape every European country.
+      # The PRH notices cache (Finnish share issues) persists between runs; the API is throttled,
       # so each run fetches what fits in its time box and the cache fills up over weeks.
       - name: Restore PRH cache
         if: github.event_name != 'push'
@@ -43,34 +38,16 @@ jobs:
           path: .scrape-cache/prh/notices.json
           key: prh-notices-${{ github.run_id }}
           restore-keys: prh-notices-
-      - name: Scrape Finland
+
+      # One scraper per country (scripts/countries.mjs): shared sources for all, national register
+      # scrapers for FI/NO/SE/DK, then signals. Each step keeps the previous data if a source fails.
+      - name: Scrape Europe
         if: github.event_name != 'push'
-        run: npm run finland
+        run: npm run scrape
         env:
           FI_NOTICES_MINUTES: 25
-        continue-on-error: true
-
-      # Norway, Sweden, Denmark (actively covered): national registers (Brønnøysund, Bolagsverket,
-      # CVR when CVR_USER / CVR_PASSWORD secrets are set) + CORDIS + AI research lists.
-      - name: Scrape Norway, Sweden, Denmark
-        if: github.event_name != 'push'
-        run: npm run nordics
-        env:
           CVR_USER: ${{ secrets.CVR_USER }}
           CVR_PASSWORD: ${{ secrets.CVR_PASSWORD }}
-        continue-on-error: true
-
-      # Re-match tracked investors' portfolios to the refreshed companies (no network).
-      - name: Build investors
-        if: github.event_name != 'push'
-        run: npm run investors
-        continue-on-error: true
-
-      # Grants, patents, public contracts and news. Each source falls back to the
-      # previously committed signals if it is unreachable.
-      - name: Scrape signals
-        if: github.event_name != 'push'
-        run: npm run signals
         continue-on-error: true
 
       - name: Commit refreshed dataset
@@ -78,7 +55,7 @@ jobs:
         run: |
           git config user.name "atlas-bot"
           git config user.email "atlas-bot@users.noreply.github.com"
-          git add public/data/startups.json public/data/signals.json public/data/investors.json
+          git add public/data/startups.json public/data/signals.json
           if ! git diff --cached --quiet; then
             git commit -m "data: refresh startups and signals"
             git push
