@@ -1,3 +1,5 @@
+import TrendPanel from "./components/TrendPanel";
+import { TRENDS, trendMembers, type TrendData } from "./trends";
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Alignment, Button, HTMLSelect, Icon, InputGroup, Navbar, NonIdealState, Spinner, Switch, Tag, Tooltip } from "@blueprintjs/core";
 import type { Dataset, Signal, SignalCategory, SignalDataset, Startup } from "./types";
@@ -6,7 +8,7 @@ import { MAP_CATEGORIES, PERIODS, SIGNAL_CATEGORIES, withinPeriod, type PeriodKe
 import ResultList from "./components/ResultList";
 import { hydrate, withDetails } from "./dataset";
 import CursorReadout from "./components/CursorReadout";
-import MapView, { C_INFRA, C_SIGNAL, C_STARTUP } from "./components/MapView";
+import MapView, { C_INFRA, C_SIGNAL, C_STARTUP, type TracPoint } from "./components/MapView";
 import Inspector from "./components/Inspector";
 import SignalInspector from "./components/SignalInspector";
 import SignalsFeed from "./components/SignalsFeed";
@@ -60,6 +62,10 @@ export default function App() {
   const [tracLayers, setTracLayers] = useState<Set<string>>(new Set(["hiring", "web", "research"]));
   const [selectedTrac, setSelectedTrac] = useState<{ id: string; layer: string } | null>(null);
   // Physical world
+  const [trendData, setTrendData] = useState<TrendData | null>(null);
+  const [trendKey, setTrendKey] = useState<string | null>(null);
+  const [trendOnMap, setTrendOnMap] = useState(true);
+  useEffect(() => { getJson<TrendData>("data/trends.json").then(setTrendData).catch(() => {}); }, []);
   const [world, setWorldState] = useState<World>(loadWorld);
   const setWorld = (w: World) => { setWorldState(w); saveWorld(w); };
   const [placeData, setPlaceData] = useState<{ counts: Record<string, number>; places: Place[] } | null>(null);
@@ -277,6 +283,16 @@ export default function App() {
     { key: "terrain", label: "Terrain & 3D", icon: "mountain", color: "#8F99A8", group: "Map layers",
       on: true, sources: ["terrain"], body: <WorldView world={world} onWorld={setWorld} /> },
   ];
+  const trendDef = TRENDS.find((t) => t.key === trendKey) ?? null;
+  const trendMap = useMemo(() => {
+    if (!trendDef || !trendOnMap) return null;
+    const members = trendMembers(trendDef, filtered, trendData);
+    const linkedIds = members.filter((s) => { const l = trendData?.byCompany[s.id]; return l && (l.ted?.length || l.trials?.length || (l.hf?.models ?? 0) > 0 || l.sats?.length); }).map((s) => s.id);
+    const sites: TracPoint[] = [];
+    for (const s of members) for (const t of trendData?.byCompany[s.id]?.trials ?? []) for (const x of t.sites)
+      sites.push({ id: s.id, layer: "trial", lon: x.lon, lat: x.lat, color: trendDef.color, r: 1, label: `${t.id} · ${x.city}`, name: s.name });
+    return { members, linkedIds: linkedIds.slice(0, 3000), sites };
+  }, [trendDef, trendOnMap, filtered, trendData]);
   return (
     <div className="app">
       <Navbar className={`app-nav ${query ? "has-query" : ""}`}>
@@ -312,9 +328,7 @@ export default function App() {
 
       <div className="app-body">
         <aside className={`panel left ${sheetOpen ? "sheet-open" : ""}`}>
-          <div className="side-placeholder">
-            <span className="mono dim">RESERVED</span>
-          </div>
+          <TrendPanel pool={pool} data={trendData} active={trendKey} onActive={setTrendKey} onMap={trendOnMap} onOnMap={setTrendOnMap} onOpen={(id) => openStartup(id)} />
         </aside>
 
         <main className="map-wrap">
@@ -325,15 +339,15 @@ export default function App() {
           ) : (
             <>
               <MapView
-                startups={filtered}
+                startups={trendMap ? trendMap.members : filtered}
                 selectedId={selectedId}
                 onSelect={openStartup}
-                signals={mapSignals}
+                signals={trendMap ? [] : mapSignals}
                 selectedSignalId={selectedSignalId}
                 onSelectSignal={openSignal}
-                highlightIds={[]}
-                traction={tracPoints}
-                onSelectTraction={(id, layer) => setSelectedTrac({ id, layer })}
+                highlightIds={trendMap?.linkedIds ?? []}
+                traction={trendMap ? [...trendMap.sites, ...tracPoints] : tracPoints}
+                onSelectTraction={(id, layer) => (layer === "trial" ? openStartup(id) : setSelectedTrac({ id, layer }))}
                 world={effWorld}
                 places={mapPlaces}
                 links={links}
@@ -344,6 +358,7 @@ export default function App() {
                 <TractionCard startup={startupsById.get(selectedTrac.id)!} layer={selectedTrac.layer} onOpenStartup={openStartup} onClose={() => setSelectedTrac(null)} />
               )}
               <div className="map-legend">
+                {trendDef && trendOnMap && <span><i style={{ background: "transparent", border: "2px solid #FBB360" }} />{trendDef.label}: ringed = linked records{trendMap?.sites.length ? " · dots = trial sites" : ""}</span>}
                 <span><i style={{ background: C_STARTUP }} />Startups{tracOn ? " & traction" : ""}</span>
                 <span><i style={{ background: C_SIGNAL }} />Signals</span>
                 <span><i style={{ background: C_INFRA }} />Infrastructure &amp; places</span>

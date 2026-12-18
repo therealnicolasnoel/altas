@@ -58,7 +58,7 @@ export interface TracPoint { id: string; layer: string; lon: number; lat: number
 const tracGeoJSON = (list: TracPoint[]): GeoJSON.FeatureCollection => ({
   type: "FeatureCollection",
   features: list.map((p) => ({ type: "Feature", geometry: { type: "Point", coordinates: [p.lon, p.lat] },
-    properties: { id: p.id, layer: p.layer, color: C_STARTUP, r: p.r, label: p.label, name: p.name } })),
+    properties: { id: p.id, layer: p.layer, color: p.layer === "trial" ? p.color : C_STARTUP, r: p.r, label: p.label, name: p.name } })),
 });
 
 

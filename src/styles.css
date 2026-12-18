@@ -636,3 +636,41 @@ body { background: var(--bg-0); color: var(--text); font-size: 13px; overflow: h
   .ont-stack { position: static; max-width: 460px; }
   .ont-companies { grid-template-columns: 1fr; }
 }
+
+/* Trend tabs (sidebar) */
+.trend-panel { display: flex; flex-direction: column; min-height: 0; flex: 1; overflow-y: auto; }
+.trend-tabs { display: flex; flex-direction: column; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.trend-tab { display: grid; grid-template-columns: 10px 1fr auto; gap: 8px; align-items: center; background: none; border: 0; color: inherit; text-align: left; padding: 5px 6px; font-size: 12px; cursor: pointer; border-radius: 2px; }
+.trend-tab i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--c); }
+.trend-tab:hover { background: rgba(255,255,255,.04); }
+.trend-tab.on { background: rgba(255,255,255,.07); }
+.trend-tab.on i { background: var(--c); }
+.trend-empty { padding: 16px 12px; font-size: 12px; line-height: 1.5; }
+.trend-detail { padding: 10px 12px 20px; font-size: 12px; }
+.trend-title { display: flex; justify-content: space-between; align-items: center; border-left: 2px solid var(--c); padding-left: 8px; }
+.trend-title h3 { margin: 0; font-size: 14px; }
+.trend-title .bp6-switch, .trend-title .bp5-switch { margin: 0; font-size: 11px; }
+.trend-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
+.trend-stats div { border: 1px solid var(--line); padding: 6px; display: flex; flex-direction: column; }
+.trend-stats b { font-size: 16px; font-family: var(--mono, monospace); color: var(--c); }
+.trend-stats span { font-size: 10px; opacity: .6; text-transform: uppercase; letter-spacing: .06em; }
+.trend-subtabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.trend-subtabs button { background: none; border: 0; color: inherit; opacity: .6; padding: 5px 8px; font-size: 11px; cursor: pointer; border-bottom: 2px solid transparent; }
+.trend-subtabs button.on { opacity: 1; border-bottom-color: var(--c); }
+.trend-detail h4 { margin: 14px 0 6px; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; opacity: .6; font-weight: 600; }
+.trend-insights { margin: 0; padding-left: 14px; display: flex; flex-direction: column; gap: 8px; line-height: 1.45; }
+.trend-src { display: block; font-size: 10px; opacity: .45; margin-top: 2px; }
+.trend-bars { display: flex; flex-direction: column; gap: 3px; }
+.trend-bar { display: grid; grid-template-columns: 96px 1fr 34px; gap: 6px; align-items: center; font-size: 11px; }
+.trend-bar span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trend-bar b { height: 6px; background: rgba(255,255,255,.05); display: block; }
+.trend-bar b i { display: block; height: 100%; opacity: .8; }
+.trend-bar span:last-child { text-align: right; }
+.trend-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.trend-table td { padding: 3px 4px 3px 0; border-bottom: 1px solid rgba(255,255,255,.04); max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trend-research p { line-height: 1.55; margin: 0 0 8px; }
+.trend-research ul { padding-left: 14px; margin: 0; line-height: 1.5; }
+.trend-co { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; padding: 4px 2px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,.04); }
+.trend-co:hover { background: rgba(255,255,255,.04); }
+.trend-co i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid #FBB360; margin-left: 6px; vertical-align: middle; }
+.trend-more { padding: 8px 2px; }

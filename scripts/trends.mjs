@@ -82,7 +82,10 @@ async function ted() {
   // Link: winner name equals a company name (normalised) and a winner country matches the company's country.
   const out = new Map();
   for (const n of Object.values(notices)) for (const w of n.winners) {
-    for (const s of byKey.get(nameKey(w)) ?? []) {
+    const wk = nameKey(w);
+    // Short single-word names ("Cyber", "Init", "Specs") collide with unrelated contractors; require ≥ 6 characters.
+    if (wk.length < 6) continue;
+    for (const s of byKey.get(wk) ?? []) {
       if (n.winnerCountries.length && !n.winnerCountries.includes(s.countryCode)) continue;
       const l = out.get(s.id) ?? [];
       if (!l.some((x) => x.id === n.id)) l.push({ id: n.id, title: n.title, buyer: n.buyer, buyerCountry: n.buyerCountry, buyerCity: n.buyerCity, value: n.value, cur: n.cur, date: n.date, area: n.area,
