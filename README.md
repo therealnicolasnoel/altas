@@ -70,13 +70,7 @@ Matching is on the company's own domain first, then its name (and city for regis
 
 ## Ontology
 
-The **Ontology** tab (`src/ontology.ts`, `src/components/OntologyView.tsx`) describes what the map knows: object types (company, signal, funding round, investor), their properties, and the data source behind every property. Users tailor their own view, saved in the browser:
-
-- **Data sources**: switch any source off. A company stays only if at least one of its discovery sources is on; values from a disabled enrichment source and signals from a disabled signal source disappear everywhere (map, list, signals, company panel).
-- **Properties**: hide properties from the company panel; each row shows its sources and its coverage in the current view.
-- **Views**: presets such as *Official records only* (registers and EU data) or *Deep-tech / research*.
-
-Each company's discovery sources are grouped at build time (`src/sourceGroups.mjs`, used by `scripts/slim-data.mjs`).
+All controls live in the **Ontology** module, drawn as a stacked wireframe of layers. Map layers on top: Companies (filters and the object list), Signals, Traction, Investor network, Infrastructure & places, Regional economy, Terrain & 3D. Model layers below: Properties, Object types, All data sources. Selecting a plane opens its controls, an on-map switch where it has one, and the sources that feed it, each of which can be switched off. Presets (Everything, Official records only, Traction scout, Deep-tech / research) apply to the whole stack. The left sidebar is kept as an empty placeholder for now.
 
 ## Traction layer
 

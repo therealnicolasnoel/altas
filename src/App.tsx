@@ -13,12 +13,12 @@ import SignalsFeed from "./components/SignalsFeed";
 import FacetPanel from "./components/FacetPanel";
 import { applyOverrides, emptyOverrides, type Overrides } from "./overrides";
 import { activeIsos, emptyCoverage, type Coverage } from "./coverage";
-import OntologyView from "./components/OntologyView";
+import OntologyView, { type OntLayer } from "./components/OntologyView";
 import TractionCard from "./components/TractionCard";
-import WorldPanel from "./components/WorldPanel";
+import { WorldInfra, WorldNetwork, WorldRegions, WorldView } from "./components/WorldPanel";
 import { loadWorld, placeSource, saveWorld, type Place, type World } from "./world";
 import { investorLinks } from "./links";
-import { TRACTION_LAYERS, applyView, loadView, saveView, signalSourceOf, type OntologyView as View } from "./ontology";
+import { SOURCES, TRACTION_LAYERS, applyView, loadView, saveView, signalSourceOf, type OntologyView as View } from "./ontology";
 
 type SortKey = "valuation" | "recent" | "signals" | "name" | "web" | "hiring" | "research";
 type Module = "map" | "signals" | "ontology";
@@ -51,23 +51,17 @@ export default function App() {
   const [coveredOnly, setCoveredOnly] = useState(false);
   // Map signals layer
   const [layerOn, setLayerOn] = useState(true);
-  const [layerOpen, setLayerOpen] = useState(() => localStorage.getItem("ui.layerOpen") !== "0");
-  useEffect(() => { localStorage.setItem("ui.layerOpen", layerOpen ? "1" : "0"); }, [layerOpen]);
   const [layerCats, setLayerCats] = useState<Set<SignalCategory>>(new Set(MAP_CATEGORIES));
   const [layerPeriod, setLayerPeriod] = useState<PeriodKey>("1y");
   // Ontology view (sources / properties the user has chosen) and the traction overlay
   const [view, setViewState] = useState<View>(loadView);
   const setView = (v: View) => { setViewState(v); saveView(v); };
   const [tracOn, setTracOn] = useState(false);
-  const [tracOpen, setTracOpen] = useState(() => localStorage.getItem("ui.tracOpen") !== "0");
-  useEffect(() => { localStorage.setItem("ui.tracOpen", tracOpen ? "1" : "0"); }, [tracOpen]);
   const [tracLayers, setTracLayers] = useState<Set<string>>(new Set(["hiring", "web", "research"]));
   const [selectedTrac, setSelectedTrac] = useState<{ id: string; layer: string } | null>(null);
   // Physical world
   const [world, setWorldState] = useState<World>(loadWorld);
   const setWorld = (w: World) => { setWorldState(w); saveWorld(w); };
-  const [worldOpen, setWorldOpen] = useState(() => localStorage.getItem("ui.worldOpen") === "1");
-  useEffect(() => { localStorage.setItem("ui.worldOpen", worldOpen ? "1" : "0"); }, [worldOpen]);
   const [placeData, setPlaceData] = useState<{ counts: Record<string, number>; places: Place[] } | null>(null);
   const [regionData, setRegionData] = useState<GeoJSON.FeatureCollection | null>(null);
 
@@ -144,7 +138,7 @@ export default function App() {
     s.lat != null && layerCats.has(s.category) && withinPeriod(s, layerPeriod) && (!countries.size || isoFilter.has(s.countryCode ?? ""))),
   [signals, layerOn, layerCats, layerPeriod, countries, isoFilter]);
   // Physical-world data is loaded only when a layer needs it.
-  const needPlaces = world.places.length > 0 || worldOpen;
+  const needPlaces = world.places.length > 0 || module === "ontology";
   useEffect(() => {
     if (!needPlaces || placeData) return;
     type PD = { counts: Record<string, number>; places: Place[] };
@@ -218,6 +212,71 @@ export default function App() {
   const filtersActive = rounds.size + valuations.size + countries.size + withSignals.size + (query ? 1 : 0) + (coveredOnly ? 1 : 0);
   const clearFilters = () => { setRounds(new Set()); setValuations(new Set()); setCountries(new Set()); setWithSignals(new Set()); setQuery(""); setCoveredOnly(false); };
 
+  // Ontology layers: everything that used to live in the sidebar, one layer per type of data.
+  const srcIds = (kind: string) => SOURCES.filter((x) => x.kind === kind).map((x) => x.id);
+  const ontLayers: OntLayer[] = [
+    { key: "companies", label: "Companies", icon: "office", color: C_STARTUP, group: "Map layers", count: filtered.length, unit: `of ${pool.length.toLocaleString("en-US")}`,
+      sources: srcIds("discovery"),
+      body: (
+        <div className="ont-companies">
+          <div className="ont-col">
+            <FacetPanel pool={pool} filtered={filtered} rounds={rounds} valuations={valuations} countries={countries}
+              onToggleRound={(k) => setRounds((x) => toggle(x, k))} onToggleValuation={(k) => setValuations((x) => toggle(x, k))}
+              onToggleCountry={(c) => setCountries((x) => toggle(x, c))} coverage={coverage} coveredOnly={coveredOnly} onCoveredOnly={setCoveredOnly}
+              signalsByStartup={signalsByStartup} withSignals={withSignals} onToggleSignal={(k) => setWithSignals((x) => toggle(x, k))} />
+          </div>
+          <div className="ont-col ont-list">
+            <div className="panel-header">
+              <span>Objects <span className="mono dim">({filtered.length})</span></span>
+              <HTMLSelect minimal value={sort} onChange={(e) => setSort(e.target.value as SortKey)}
+                options={[
+                  { value: "valuation", label: "Valuation ↓" }, { value: "recent", label: "Recently funded" }, { value: "signals", label: "Most signals" },
+                  { value: "web", label: "Top web traffic" }, { value: "hiring", label: "Most open roles" }, { value: "research", label: "Most research" }, { value: "name", label: "Name A–Z" },
+                ]} />
+            </div>
+            <ResultList items={filtered} selectedId={selectedId} signalsByStartup={signalsByStartup} onOpen={openStartup}
+              empty={data ? <NonIdealState icon="search" title="No matches" description="Adjust filters or search." /> : null} />
+          </div>
+        </div>
+      ) },
+    { key: "signals", label: "Signals", icon: "pulse", color: C_SIGNAL, group: "Map layers", count: layerOn ? mapSignals.length : null, unit: "on map",
+      on: layerOn, onToggle: setLayerOn, sources: srcIds("signal"),
+      body: (
+        <div className="slp-body">
+          <div className="slp-head">
+            <span className="dim">Period</span>
+            <HTMLSelect minimal value={layerPeriod} onChange={(e) => setLayerPeriod(e.target.value as PeriodKey)} options={PERIODS.map((x) => ({ value: x.key, label: x.label }))} />
+          </div>
+          {SIGNAL_CATEGORIES.filter((c) => c.onMap).map((c) => (
+            <Tooltip key={c.key} content={<div className="evidence">{c.help}</div>} placement="right">
+              <div className={`slp-row ${layerCats.has(c.key) ? "" : "off"}`} onClick={() => setLayerCats((x) => toggle(x, c.key))}>
+                <i style={{ borderColor: c.color }} /><span>{c.label}</span><span className="mono dim">{layerCounts.get(c.key) ?? 0}</span>
+              </div>
+            </Tooltip>
+          ))}
+        </div>
+      ) },
+    { key: "traction", label: "Traction", icon: "trending-up", color: "#72CA9B", group: "Map layers", count: tracOn ? tracPoints.length : null, unit: "on map",
+      on: tracOn, onToggle: setTracOn, sources: srcIds("enrichment"),
+      body: (
+        <div className="slp-body">
+          {TRACTION_LAYERS.map((l) => (
+            <div key={l.key} className={`slp-row ${tracLayers.has(l.key) ? "" : "off"} ${tracCounts.get(l.key) ? "" : "empty"}`} onClick={() => setTracLayers((x) => toggle(x, l.key))}>
+              <i className="trac-swatch" style={{ background: l.color }} /><span>{l.label}</span><span className="mono dim">{tracCounts.get(l.key) ?? 0}</span>
+            </div>
+          ))}
+        </div>
+      ) },
+    { key: "network", label: "Investor network", icon: "graph", color: "#3FE0FF", group: "Map layers",
+      on: world.links, onToggle: (v) => setWorld({ ...world, links: v }), body: <WorldNetwork world={world} onWorld={setWorld} /> },
+    { key: "infra", label: "Infrastructure & places", icon: "office", color: C_INFRA, group: "Map layers",
+      count: mapPlaces.length || null, unit: "on map", on: world.places.length > 0 || world.power || world.telecom,
+      sources: ["osm", "peeringdb", "wri", "openinframap"], body: <WorldInfra world={world} onWorld={setWorld} counts={placeData?.counts ?? null} /> },
+    { key: "regions", label: "Regional economy", icon: "heat-grid", color: "#D1F26D", group: "Map layers",
+      on: world.region !== "off", sources: ["eurostat"], body: <WorldRegions world={world} onWorld={setWorld} /> },
+    { key: "terrain", label: "Terrain & 3D", icon: "mountain", color: "#8F99A8", group: "Map layers",
+      on: true, sources: ["terrain"], body: <WorldView world={world} onWorld={setWorld} /> },
+  ];
   return (
     <div className="app">
       <Navbar className={`app-nav ${query ? "has-query" : ""}`}>
@@ -253,90 +312,9 @@ export default function App() {
 
       <div className="app-body">
         <aside className={`panel left ${sheetOpen ? "sheet-open" : ""}`}>
-          <div className="sheet-handle" onClick={() => setSheetOpen((v) => !v)}>
-            <i />
-            <span>{sheetOpen ? "Show map" : `${filtered.length.toLocaleString("en-US")} companies · filters`}</span>
+          <div className="side-placeholder">
+            <span className="mono dim">RESERVED</span>
           </div>
-          <FacetPanel
-            top={<>
-            <div className={`signal-layer-panel ${layerOpen ? "" : "collapsed"}`}>
-              <div className="panel-header slp-toggle" onClick={() => setLayerOpen((v) => !v)}>
-                <span><Icon icon={layerOpen ? "chevron-down" : "chevron-right"} size={12} /> Signals layer</span>
-                <span className="mono dim">{layerOn ? mapSignals.length : "off"}</span>
-              </div>
-              {layerOpen && (
-                <div className="slp-body">
-                  <div className="slp-head">
-                    <Switch checked={layerOn} onChange={(e) => setLayerOn(e.currentTarget.checked)} label="Show on map" />
-                    <HTMLSelect minimal value={layerPeriod} onChange={(e) => setLayerPeriod(e.target.value as PeriodKey)}
-                      options={PERIODS.map((p) => ({ value: p.key, label: p.label }))} />
-                  </div>
-                  {layerOn && SIGNAL_CATEGORIES.filter((c) => c.onMap).map((c) => (
-                    <Tooltip key={c.key} content={<div className="evidence">{c.help}</div>} placement="right">
-                      <div className={`slp-row ${layerCats.has(c.key) ? "" : "off"}`} onClick={() => setLayerCats((s) => toggle(s, c.key))}>
-                        <i style={{ borderColor: c.color }} />
-                        <span>{c.label}</span>
-                        <span className="mono dim">{layerCounts.get(c.key) ?? 0}</span>
-                      </div>
-                    </Tooltip>
-                  ))}
-                </div>
-              )}
-            </div>
-            <WorldPanel open={worldOpen} onOpen={setWorldOpen} world={world} onWorld={setWorld} counts={placeData?.counts ?? null} />
-            <div className={`signal-layer-panel ${tracOpen ? "" : "collapsed"}`}>
-              <div className="panel-header slp-toggle" onClick={() => setTracOpen((v) => !v)}>
-                <span><Icon icon={tracOpen ? "chevron-down" : "chevron-right"} size={12} /> Traction layer</span>
-                <span className="mono dim">{tracOn ? tracPoints.length : "off"}</span>
-              </div>
-              {tracOpen && (
-                <div className="slp-body">
-                  <div className="slp-head">
-                    <Switch checked={tracOn} onChange={(e) => setTracOn(e.currentTarget.checked)} label="Show on map" />
-                    <span className="dim small">size = value</span>
-                  </div>
-                  {tracOn && TRACTION_LAYERS.map((l) => (
-                    <Tooltip key={l.key} content={<div className="evidence">Raw feed: {l.source === "companies-house" ? "Companies House / SIRENE" : l.source}</div>} placement="right">
-                      <div className={`slp-row ${tracLayers.has(l.key) ? "" : "off"} ${tracCounts.get(l.key) ? "" : "empty"}`} onClick={() => setTracLayers((s) => toggle(s, l.key))}>
-                        <i className="trac-swatch" style={{ background: l.color }} />
-                        <span>{l.label}</span>
-                        <span className="mono dim">{tracCounts.get(l.key) ?? 0}</span>
-                      </div>
-                    </Tooltip>
-                  ))}
-                </div>
-              )}
-            </div></>}
-            pool={pool}
-            filtered={filtered}
-            rounds={rounds}
-            valuations={valuations}
-            countries={countries}
-            onToggleRound={(k) => setRounds((s) => toggle(s, k))}
-            onToggleValuation={(k) => setValuations((s) => toggle(s, k))}
-            onToggleCountry={(c) => setCountries((s) => toggle(s, c))}
-            coverage={coverage}
-            coveredOnly={coveredOnly}
-            onCoveredOnly={setCoveredOnly}
-            signalsByStartup={signalsByStartup}
-            withSignals={withSignals}
-            onToggleSignal={(k) => setWithSignals((s) => toggle(s, k))}
-          />
-          <div className="panel-header">
-            <span>Objects <span className="mono dim">({filtered.length})</span></span>
-            <HTMLSelect minimal value={sort} onChange={(e) => setSort(e.target.value as SortKey)}
-              options={[
-                { value: "valuation", label: "Valuation ↓" },
-                { value: "recent", label: "Recently funded" },
-                { value: "signals", label: "Most signals" },
-                { value: "web", label: "Top web traffic" },
-                { value: "hiring", label: "Most open roles" },
-                { value: "research", label: "Most research" },
-                { value: "name", label: "Name A–Z" },
-              ]} />
-          </div>
-          <ResultList items={filtered} selectedId={selectedId} signalsByStartup={signalsByStartup} onOpen={openStartup}
-            empty={data ? <NonIdealState icon="search" title="No matches" description="Adjust filters or search." /> : null} />
         </aside>
 
         <main className="map-wrap">
@@ -373,7 +351,7 @@ export default function App() {
               </div>
               {module === "ontology" && (
                 <div className="module-overlay solid">
-                  <OntologyView all={all} visible={pool} signals={rawSignals} view={view} onView={setView}
+                  <OntologyView all={all} visible={pool} signals={rawSignals} view={view} onView={setView} layers={ontLayers}
                     worldCounts={{ ...(placeData ? { osm: placeData.places.filter((p) => placeSource(p.c) === "osm" && p.c !== "event").length, peeringdb: placeData.places.filter((p) => placeSource(p.c) === "peeringdb").length, wri: placeData.places.filter((p) => p.c === "plant").length } : {}), ...(regionData ? { eurostat: regionData.features.length } : {}) }} />
                 </div>
               )}
