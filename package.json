@@ -12,6 +12,7 @@
     "signals": "node scripts/build-signals.mjs",
     "enrich": "node scripts/enrich.mjs",
     "infra": "node scripts/infra.mjs",
+    "trends": "node scripts/trends.mjs",
     "places": "node scripts/places.mjs",
     "finland": "node scripts/finland/build.mjs",
     "nordics": "node scripts/nordics/build.mjs NO SE DK",
