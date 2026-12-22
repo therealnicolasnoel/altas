@@ -77,7 +77,19 @@ export async function wikidata() {
   if (failed) console.warn(`  ! ${failed} of ${jobs.length} Wikidata queries failed`);
   if (failed > jobs.length / 4) throw new Error("too many Wikidata queries failed");
   console.log(`  wikidata: ${found.size} ids, fetching details`);
-  const info = await enrichFromWikidata([...found.keys()]);
+  // Saved every 500 companies (Wikidata rate-limits), so an interrupted run resumes. Details are refreshed after 30 days.
+  const file = resolve(CACHE_DIR, "wikidata-info.json");
+  let info = {};
+  try { info = JSON.parse(await readFile(file, "utf8")); } catch { /* first run */ }
+  const todo = [...found.keys()].filter((id) => !(Date.now() - (info[id]?.at ?? 0) < 30 * 864e5));
+  const t0 = Date.now();
+  for (let i = 0; i < todo.length; i += 500) {
+    const got = await enrichFromWikidata(todo.slice(i, i + 500));
+    for (const [id, w] of Object.entries(got)) info[id] = { ...w, at: Date.now() };
+    await writeFile(file, JSON.stringify(info));
+    const done = Math.min(i + 500, todo.length), min = (Date.now() - t0) / 60000;
+    console.log(`  wikidata details ${done}/${todo.length}, about ${Math.ceil((min / done) * (todo.length - done))} min left`);
+  }
   return [...found].flatMap(([id, f]) => {
     const w = info[id], desc = w?.description ?? "";
     if (!w?.label || !w.website || WD_NOT.test(`${desc} ${w.industry ?? ""}`) || NOT_STARTUP.test(w.label)) return [];

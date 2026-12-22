@@ -3,7 +3,7 @@
  * Coverage step: adds companies from official startup lists and Europe-wide open datasets to
  * public/data/startups.json, for every country. Runs after scrape.mjs and the register scrapers.
  *
- *   npm run expand                       all sources
+ *   npm run expand                       all sources except Wikidata companies (EXPAND_ONLY=wikidata)
  *   EXPAND_ONLY=h2020,ror npm run expand   refresh only these; the others keep their companies
  *
  * Additive: companies found by the other scrapers keep their data and only get missing fields and
@@ -24,6 +24,8 @@ const HUB_RE = new RegExp(`(?:based|headquartered|located) in (${HUB_NAMES.join(
 const OUT = resolve(ROOT, "public/data/startups.json");
 // Best data first: the first source to list a company sets its name and tier.
 const SOURCES = { htgf, france, italy, portugal, govtech, h2020, innovateUk, ror, wikidata };
+// Slow (rate-limited, 30+ minutes): runs only when named in EXPAND_ONLY.
+const OPT_IN = new Set(["wikidata"]);
 const only = process.env.EXPAND_ONLY?.split(",").map((s) => s.trim());
 const empty = (v) => v == null || v === "" || (Array.isArray(v) && !v.length);
 
@@ -36,7 +38,7 @@ await mkdir(CACHE_DIR, { recursive: true });
 await Promise.all(Object.entries(SOURCES).map(async ([key, fn]) => {
   const t = Date.now();
   try {
-    if (only && !only.includes(key)) throw null;
+    if (only ? !only.includes(key) : OPT_IN.has(key)) throw null;
     batches[key] = await fn();
     if (!batches[key].length) throw new Error("no companies returned");
     console.log(`  ${key}: ${batches[key].length} companies (${Math.round((Date.now() - t) / 1000)}s)`);
@@ -125,7 +127,7 @@ async function placeAnywhere(r) {
 
 const LABELS = { htgf: "HTGF portfolio", france: "French state startup lists", italy: "Italian startup registers", portugal: "Startup Portugal", govtech: "EU GovTech", h2020: "Horizon 2020 SMEs", innovateUk: "Innovate UK", ror: "ROR companies", wikidata: "Wikidata companies" };
 const names = new Set(Object.values(LABELS));
-data.sources = [...data.sources.filter((x) => !names.has(x.name)), ...Object.entries(stats).map(([k, s]) => ({ name: LABELS[k], count: s.added + s.merged }))];
+data.sources = [...data.sources.filter((x) => !names.has(x.name)), ...Object.entries(stats).filter(([, s]) => s.added + s.merged).map(([k, s]) => ({ name: LABELS[k], count: s.added + s.merged }))];
 data.startups = startups;
 data.count = startups.length;
 data.generatedAt = new Date().toISOString();

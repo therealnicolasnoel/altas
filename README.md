@@ -118,7 +118,7 @@ Every dot on the map is the same size, in one colour per object class: blue for 
 | Source | Countries | Tier |
 |---|---|---|
 | Horizon 2020 SMEs (CORDIS) | all | candidate; SME Instrument / EIC winners confirmed |
-| Wikidata companies founded since 2008 with a website | all | candidate |
+| Wikidata companies founded since 2008 with a website (optional and slow, not in the dataset: `EXPAND_ONLY=wikidata`) | all | candidate |
 | ROR research-active companies founded since 2008 | all | candidate |
 | EU GovTech catalogue (European Commission) | all | confirmed |
 | Innovate UK funded micro / small companies since 2016/17 | UK | candidate |

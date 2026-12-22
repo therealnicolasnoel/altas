@@ -31,7 +31,7 @@ export const SOURCES: DataSource[] = [
     help: "Companies listed on portfolio pages, ecosystem directories and funding trackers." },
   { id: "yc", label: "Y Combinator directory", kind: "discovery", publisher: "yc-oss", url: "https://github.com/yc-oss/api", cadence: "weekly", help: "European YC companies." },
   { id: "wikipedia", label: "Wikipedia", kind: "discovery", publisher: "Wikimedia", url: "https://en.wikipedia.org/wiki/List_of_unicorn_startup_companies", cadence: "weekly", help: "Unicorn list and valuations." },
-  { id: "wikidata", label: "Wikidata", kind: "discovery", publisher: "Wikimedia", url: "https://www.wikidata.org", cadence: "weekly", help: "Startup companies, and companies founded since 2008 that have a website." },
+  { id: "wikidata", label: "Wikidata", kind: "discovery", publisher: "Wikimedia", url: "https://www.wikidata.org", cadence: "weekly", help: "Entities typed as startup companies." },
   { id: "curated", label: "Curated / other", kind: "discovery", publisher: "Manual edits and smaller sources", url: "", cadence: "on edit", help: "Hand-entered or corrected data and small one-off sources." },
   // What is added to companies
   { id: "tranco", label: "Tranco web ranking", kind: "enrichment", publisher: "Tranco (KU Leuven et al.)", url: "https://tranco-list.eu", cadence: "weekly", help: "Popularity rank of the company domain among the top 1M sites." },
