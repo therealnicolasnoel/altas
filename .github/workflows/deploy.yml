@@ -19,7 +19,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -46,6 +46,7 @@ jobs:
         run: npm run scrape
         env:
           FI_NOTICES_MINUTES: 25
+          ENRICH_MINUTES: 6 # per enrichment source; the caches resume next week
           CVR_USER: ${{ secrets.CVR_USER }}
           CVR_PASSWORD: ${{ secrets.CVR_PASSWORD }}
         continue-on-error: true
@@ -55,7 +56,7 @@ jobs:
         run: |
           git config user.name "atlas-bot"
           git config user.email "atlas-bot@users.noreply.github.com"
-          git add public/data/startups.json public/data/signals.json scripts/data/enrich
+          git add public/data/startups.json public/data/signals.json scripts/data/enrich scripts/data/geocache.json
           if ! git diff --cached --quiet; then
             git commit -m "data: refresh startups and signals"
             git push

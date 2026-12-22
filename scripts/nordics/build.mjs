@@ -98,7 +98,7 @@ async function buildCountry(cfg, data) {
   console.log(`\n━━ ${cfg.name} ━━`);
   const SRC = new RegExp(`^(${cfg.roundSource}|${(await cfg.register?.())?.label?.replace(/[()]/g, "\\$&") ?? "—"}|CORDIS — Horizon Europe participant|AI research)`);
   const existing = data.startups
-    .filter((s) => s.countryCode === iso && s.sources.some((x) => !SRC.test(x.name)))
+    .filter((s) => s.countryCode === iso && !s.via && s.sources.some((x) => !SRC.test(x.name)))
     .map((s) => ({ ...s, sources: s.sources.filter((x) => !SRC.test(x.name)), rounds: s.rounds.filter((x) => x.source !== "AI research" && x.source !== cfg.roundSource) }));
 
   const reg = cfg.register ? await cfg.register() : null;

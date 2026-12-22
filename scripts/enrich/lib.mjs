@@ -40,17 +40,18 @@ export async function get(url, { json = true, timeout = 20000, tries = 4, header
   return null;
 }
 
-/** Run fn over items with limited concurrency; logs progress. */
+/** Run fn over items with limited concurrency; logs progress. ENRICH_MINUTES time-boxes each call: caches resume next run. */
 export async function pool(items, n, fn, label = "") {
   let i = 0, done = 0;
-  const t0 = Date.now();
+  const t0 = Date.now(), limit = (Number(process.env.ENRICH_MINUTES) || Infinity) * 60000;
   await Promise.all(Array.from({ length: n }, async () => {
-    while (i < items.length) {
+    while (i < items.length && Date.now() - t0 < limit) {
       const it = items[i++];
       try { await fn(it); } catch (e) { /* one bad item never stops the run */ }
       if (++done % 250 === 0) console.log(`  ${label} ${done}/${items.length} (${Math.round((Date.now() - t0) / 1000)}s)`);
     }
   }));
+  if (i < items.length) console.log(`  ${label} time box reached: ${items.length - i} left for the next run`);
 }
 
 // Platforms and hosts that are not a company's own domain.

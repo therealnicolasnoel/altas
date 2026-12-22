@@ -34,7 +34,8 @@ SELECT ?pub ?fn ?date ?title WHERE {
 }
 
 export async function patentSignals(startups, index) {
-  const names = [...new Set(startups.flatMap(variantsFor))];
+  // One query per batch of names: limited to companies from the core scrapers, not the wider coverage step.
+  const names = [...new Set(startups.filter((s) => !s.via).flatMap(variantsFor))];
   const rows = [];
   let failed = 0, batches = 0;
   for (const batch of chunk(names, 250)) {

@@ -53,6 +53,10 @@
   56.1563,
   10.1653
  ],
+ "Adria|IT": [
+  45.0545,
+  12.056
+ ],
  "Agia paraskevi athina|GR": null,
  "Agia paraskevi|GR": [
   38.0167,
@@ -62,9 +66,17 @@
   60.4031,
   5.0193
  ],
+ "Ahrensburg|DE": [
+  53.6766,
+  10.237
+ ],
  "Åhus|SE": [
   55.9167,
   14.2833
+ ],
+ "Aiton|FR": [
+  45.5612,
+  6.2595
  ],
  "Akaa|FI": [
   61.1667,
@@ -86,6 +98,10 @@
   62.5833,
   23.6167
  ],
+ "Albstadt|DE": [
+  48.2164,
+  9.026
+ ],
  "Ålem|SE": [
   56.95,
   16.3833
@@ -102,6 +118,8 @@
   57.9303,
   12.5335
  ],
+ "Allschwil|DE": null,
+ "Allschwill|DE": null,
  "Almeria|ES": [
   36.8381,
   -2.4597
@@ -146,6 +164,14 @@
  "Älvsjö|SE": [
   59.2769,
   18.0022
+ ],
+ "Ameno|IT": [
+  45.789,
+  8.44
+ ],
+ "Amersfoort|NL": [
+  52.155,
+  5.3875
  ],
  "Åminnefors|FI": [
   60.0928,
@@ -194,6 +220,10 @@
  "Arnhem|NL": [
   51.98,
   5.9111
+ ],
+ "Arona|IT": [
+  45.7589,
+  8.5572
  ],
  "Åros|NO": [
   59.7061,
@@ -275,6 +305,10 @@
   46.4951,
   6.3915
  ],
+ "Augsburg|DE": [
+  48.3715,
+  10.8985
+ ],
  "Aura|FI": [
   60.6471,
   22.5876
@@ -287,9 +321,14 @@
   59.3546,
   5.277
  ],
+ "Aventura|FR": null,
  "Averøy|NO": [
   62.9872,
   7.5563
+ ],
+ "Bad Oldesloe|DE": [
+  53.8117,
+  10.3742
  ],
  "Bad salzdetfurth|DE": [
   52.0578,
@@ -314,6 +353,10 @@
  "Bærums Verk|NO": [
   59.9415,
   10.5027
+ ],
+ "Baesweiler|DE": [
+  50.9096,
+  6.1887
  ],
  "Bälinge|SE": [
   59.95,
@@ -352,10 +395,12 @@
   59.3186,
   10.3896
  ],
+ "Bath and North East Somerset|GB": null,
  "Bath|GB": [
   51.3751,
   -2.3617
  ],
+ "Bavaria|DE": null,
  "Bayreuth|DE": [
   49.9478,
   11.5789
@@ -368,6 +413,10 @@
  "Bellaterra|ES": [
   41.5026,
   2.0875
+ ],
+ "Bellinzago novarese|IT": [
+  45.5688,
+  8.6432
  ],
  "Bengtsfors|SE": [
   59.0291,
@@ -385,14 +434,23 @@
   48.2567,
   11.3649
  ],
+ "Berlin | Germany|DE": null,
  "Bern|CH": [
   46.9481,
   7.4474
+ ],
+ "Bernau Bei Berlin|DE": [
+  52.6798,
+  13.5871
  ],
  "Biaystok|PL": null,
  "Bielefeld|DE": [
   52.0333,
   8.5333
+ ],
+ "Biella|IT": [
+  45.563,
+  8.058
  ],
  "Bierbeek|BE": [
   50.8288,
@@ -502,6 +560,14 @@
   -0.5805
  ],
  "Borgenhaugen|NO": null,
+ "Borgomanero|IT": [
+  45.6987,
+  8.4623
+ ],
+ "Borgosesia|IT": [
+  45.7204,
+  8.2747
+ ],
  "Borlänge|SE": [
   60.4858,
   15.4371
@@ -514,7 +580,12 @@
   48.8355,
   2.2413
  ],
+ "Boulogne-Billancourt|FR": [
+  48.8355,
+  2.2413
+ ],
  "Bourgoin-jallieu|FR": null,
+ "Bournemouth, Christchurch and Poole|GB": null,
  "Bräkne-Hoby|SE": [
   56.2333,
   15.1167
@@ -570,6 +641,11 @@
   9.185
  ],
  "Brevik|NO": null,
+ "Briona|IT": [
+  45.5425,
+  8.4797
+ ],
+ "Bristol, City of|GB": null,
  "Brndby|DK": null,
  "Brno stred|CZ": [
   49.1934,
@@ -583,6 +659,10 @@
  "Brondby|DK": [
   55.6455,
   12.4101
+ ],
+ "Bronshoj|DK": [
+  55.7057,
+  12.4964
  ],
  "Brumunddal|NO": [
   60.8809,
@@ -614,9 +694,21 @@
   39.6963,
   2.6995
  ],
+ "Burghaslach|DE": [
+  49.7331,
+  10.6007
+ ],
+ "Burgwedel|DE": [
+  53.6515,
+  9.9077
+ ],
  "Bussum|NL": [
   52.2733,
   5.1611
+ ],
+ "Buxtehude|DE": [
+  53.4699,
+  9.6897
  ],
  "BY|DE": null,
  "Bygdeå|SE": [
@@ -640,17 +732,40 @@
   9.4376
  ],
  "Cambiago mi|IT": null,
+ "Camden|GB": [
+  51.5406,
+  -0.1433
+ ],
+ "Campegine Re|IT": null,
+ "Candelo|IT": [
+  45.5409,
+  8.1066
+ ],
+ "Candia lomellina|IT": [
+  45.1767,
+  8.5955
+ ],
+ "Canneto Sull'Oglio Mn|IT": null,
  "Cantanhede|PT": [
   40.3467,
   -8.5942
+ ],
+ "Canterbury|GB": [
+  51.279,
+  1.0799
  ],
  "Canzo|IT": [
   45.8487,
   9.2706
  ],
+ "Caparica|DE": null,
  "Caparica|PT": [
   38.6618,
   -9.2003
+ ],
+ "Capriolo|IT": [
+  45.6333,
+  9.9319
  ],
  "Carate brianza|IT": [
   45.6757,
@@ -661,6 +776,10 @@
   -3.18
  ],
  "Casarrubios del monte toledo|ES": null,
+ "Casteggio|IT": [
+  45.014,
+  9.1253
+ ],
  "Castelldefels|ES": [
   41.2779,
   1.9703
@@ -677,6 +796,14 @@
   37.4922,
   15.0704
  ],
+ "Cavarzere|IT": [
+  45.1352,
+  12.0845
+ ],
+ "Ceggia|IT": [
+  45.687,
+  12.6423
+ ],
  "Celje|SI": [
   46.2309,
   15.2604
@@ -684,6 +811,19 @@
  "Cerdanyola del valles|ES": [
   41.4911,
   2.1408
+ ],
+ "Cerdanyola Del Valles|ES": [
+  41.4911,
+  2.1408
+ ],
+ "Ceredigion|GB": null,
+ "Certosa di pavia|IT": [
+  45.2542,
+  9.1329
+ ],
+ "Cham|CH": [
+  47.1821,
+  8.4636
  ],
  "Champs sur marne|FR": [
   48.85,
@@ -693,9 +833,27 @@
   48.85,
   2.6
  ],
+ "Charleroi|BE": [
+  50.4114,
+  4.4445
+ ],
  "Chemnitz|DE": [
   50.8357,
   12.9292
+ ],
+ "Cheshire East|GB": null,
+ "Chilworth|GB": [
+  51.2163,
+  -0.5313
+ ],
+ "Chisinau|MD": [
+  47.009,
+  28.8594
+ ],
+ "City of Edinburgh|GB": null,
+ "City of London|GB": [
+  51.5128,
+  -0.0918
  ],
  "Cluj napoca|RO": [
   46.7667,
@@ -704,6 +862,10 @@
  "Cluj-napoca|RO": [
   46.7667,
   23.6
+ ],
+ "Concordia sagittaria|IT": [
+  45.7612,
+  12.8236
  ],
  "Copenhagen East|DK": null,
  "Copenhagen N|DK": null,
@@ -716,15 +878,24 @@
   37.8916,
   -4.7728
  ],
+ "Cornwall|GB": null,
  "Coventry|GB": [
   52.4066,
   -1.5122
  ],
  "Cranfield - bedfordshire|GB": null,
+ "Croydon|GB": [
+  51.3833,
+  -0.1
+ ],
  "CT|ES": null,
  "Cugnaux|FR": [
   43.5363,
   1.3443
+ ],
+ "Cura carpignano|IT": [
+  45.2125,
+  9.2556
  ],
  "Dalmose|DK": [
   55.2942,
@@ -738,6 +909,7 @@
   49.8717,
   8.6503
  ],
+ "Deinze|DE": null,
  "Delfgauw|NL": [
   52.0075,
   4.3958
@@ -747,6 +919,10 @@
   16.5557
  ],
  "Den haag|NL": null,
+ "Derby|GB": [
+  52.9228,
+  -1.4766
+ ],
  "Derio bizkaia|ES": null,
  "Derio vizcaya|ES": null,
  "Derio|ES": [
@@ -769,6 +945,10 @@
   48.4666,
   35.0407
  ],
+ "Dolo|IT": [
+  45.4253,
+  12.0843
+ ],
  "Domsten|SE": [
   56.1189,
   12.6069
@@ -782,6 +962,10 @@
   -1.975
  ],
  "Donostia/san sebastian|ES": null,
+ "Dorno|IT": [
+  45.1535,
+  8.9508
+ ],
  "Dortmund|DE": [
   51.5149,
   7.466
@@ -810,6 +994,7 @@
   47.3972,
   8.6187
  ],
+ "Dübendorf|DE": null,
  "Duisburg|DE": [
   51.4325,
   6.7652
@@ -823,6 +1008,7 @@
   63.4,
   12.8667
  ],
+ "East Riding of Yorkshire|GB": null,
  "Ede|NL": [
   52.0333,
   5.6583
@@ -840,9 +1026,17 @@
   58.4513,
   5.9997
  ],
+ "Eggenstein-Leopoldshafen|DE": [
+  49.0901,
+  8.3988
+ ],
  "Egham|GB": [
   51.4316,
   -0.5524
+ ],
+ "Eibenstock|DE": [
+  50.4943,
+  12.5998
  ],
  "Eidsvåg I Åsane|NO": null,
  "Eiksmarka|NO": [
@@ -942,7 +1136,15 @@
   55.9946,
   12.5473
  ],
+ "Essen|DE": [
+  51.4566,
+  7.0123
+ ],
  "Esslingen am necka|DE": [
+  48.7396,
+  9.3047
+ ],
+ "Esslingen|DE": [
   48.7396,
   9.3047
  ],
@@ -959,9 +1161,18 @@
   13.7333
  ],
  "Evry-courcouronnes|FR": null,
+ "Exeter|GB": [
+  50.7236,
+  -3.5275
+ ],
+ "Eybens|DE": null,
  "Eybens|FR": [
   45.1477,
   5.7501
+ ],
+ "Eydelstedt|DE": [
+  52.6924,
+  8.5467
  ],
  "Faaborg|DK": [
   55.0951,
@@ -976,6 +1187,10 @@
   60.6036,
   15.626
  ],
+ "Farnborough|GB": [
+  51.2942,
+  -0.7557
+ ],
  "Farsta|SE": [
   62.4362,
   17.3428
@@ -987,6 +1202,14 @@
  "Fetsund|NO": [
   59.9246,
   11.1571
+ ],
+ "Filderstadt|DE": [
+  48.657,
+  9.2205
+ ],
+ "Filighera|IT": [
+  45.175,
+  9.3165
  ],
  "Finnøy|NO": [
   68.2565,
@@ -1017,6 +1240,10 @@
   58.297,
   6.6607
  ],
+ "Flensburg|DE": [
+  54.788,
+  9.4372
+ ],
  "Flintbek|DE": [
   54.25,
   10.0667
@@ -1037,6 +1264,7 @@
   61.4522,
   5.8572
  ],
+ "Forest of Dean|GB": null,
  "Fornebu|NO": [
   59.8995,
   10.6287
@@ -1062,6 +1290,10 @@
   5.634
  ],
  "Frankfurt am main|DE": [
+  50.1155,
+  8.6842
+ ],
+ "Frankfurt am Main|DE": [
   50.1155,
   8.6842
  ],
@@ -1094,6 +1326,10 @@
   47.9959,
   7.8522
  ],
+ "Freiburg im Breisgau|DE": [
+  47.9959,
+  7.8522
+ ],
  "Freiburg|DE": [
   47.9959,
   7.8522
@@ -1113,6 +1349,10 @@
  "Friedberg|DE": [
   48.3569,
   10.9846
+ ],
+ "Friedrichshafen|DE": [
+  47.6569,
+  9.4755
  ],
  "Friedrichsthal|DE": [
   49.3279,
@@ -1154,6 +1394,12 @@
  ],
  "Garching b. münchen|DE": null,
  "Garching bei munchen|DE": null,
+ "Garching bei München|DE": null,
+ "Garching bei München|DE": null,
+ "Garlasco|IT": [
+  45.1954,
+  8.9231
+ ],
  "Gärsnäs|SE": [
   55.5495,
   14.1792
@@ -1166,6 +1412,10 @@
   54.3523,
   18.6491
  ],
+ "Gdynia|PL": [
+  54.5189,
+  18.5319
+ ],
  "GE|CH": null,
  "Geel|BE": [
   51.1656,
@@ -1175,6 +1425,7 @@
   51.4217,
   5.5597
  ],
+ "Geleen|DE": null,
  "Geleen|NL": [
   50.9742,
   5.8292
@@ -1227,6 +1478,10 @@
   57.3044,
   13.5408
  ],
+ "Giussago|IT": [
+  45.2842,
+  9.14
+ ],
  "Gjæsingen|NO": [
   64.1167,
   10.9667
@@ -1246,6 +1501,10 @@
  "Gjøvik|NO": [
   60.7957,
   10.6915
+ ],
+ "Glasgow City|GB": [
+  55.8614,
+  -4.2969
  ],
  "Glasgow|GB": [
   55.8651,
@@ -1282,6 +1541,10 @@
   52.2333,
   6.5861
  ],
+ "Gorlitz|DE": [
+  51.1552,
+  14.9885
+ ],
  "Goteborg|SE": [
   57.6832,
   11.9511
@@ -1294,11 +1557,28 @@
   51.5344,
   9.9323
  ],
+ "Göttingen|DE": [
+  51.5344,
+  9.9323
+ ],
+ "Graefelfing|DE": null,
  "Granada|ES": [
   37.1882,
   -3.6067
  ],
  "Granbergsdal|SE": null,
+ "Gravellona toce|IT": [
+  45.9286,
+  8.4321
+ ],
+ "Greggio|IT": [
+  45.4515,
+  8.3849
+ ],
+ "Greifswald|DE": [
+  54.0891,
+  13.4024
+ ],
  "Grenaa|DK": [
   56.4158,
   10.8782
@@ -1307,6 +1587,10 @@
  "Greve|DK": [
   55.5833,
   12.3
+ ],
+ "Grignasco|IT": [
+  45.6798,
+  8.3444
  ],
  "Grimsås|SE": [
   57.4838,
@@ -1321,6 +1605,10 @@
   6.5667
  ],
  "Guijon|ES": null,
+ "Guildford|GB": [
+  51.2354,
+  -0.5743
+ ],
  "Guimaraes|PT": [
   41.4444,
   -8.2962
@@ -1349,6 +1637,10 @@
   57.9119,
   14.0744
  ],
+ "Hackney|GB": [
+  51.55,
+  -0.05
+ ],
  "Hadsund|DK": [
   56.7148,
   10.1168
@@ -1371,9 +1663,18 @@
   59.1248,
   11.3875
  ],
+ "Halle/Saale|DE": null,
+ "Halle|DE": [
+  51.4816,
+  11.9795
+ ],
  "Halli|FI": [
   61.8641,
   24.819
+ ],
+ "Hallingsjo|SE": [
+  57.6167,
+  12.4333
  ],
  "Hällingsjö|SE": [
   57.6167,
@@ -1427,6 +1728,7 @@
   52.3705,
   9.7332
  ],
+ "Hardthausen|DE": null,
  "Harestua|NO": [
   60.1944,
   10.719
@@ -1468,6 +1770,10 @@
   56.1591,
   13.7664
  ],
+ "Hassocks|GB": [
+  50.9281,
+  -0.1662
+ ],
  "Hauge I Dalane|NO": [
   58.3436,
   6.2812
@@ -1495,6 +1801,22 @@
  "Heemskerk|NL": [
   52.5111,
   4.6716
+ ],
+ "Heemstede|NL": [
+  52.3499,
+  4.623
+ ],
+ "Heerenveen|NL": [
+  52.9593,
+  5.9185
+ ],
+ "Heerlen|NL": [
+  50.8837,
+  5.9815
+ ],
+ "Heidenau|DE": [
+  50.9722,
+  13.8674
  ],
  "Heimdal|NO": [
   61.4544,
@@ -1538,9 +1860,18 @@
   58.2385,
   11.676
  ],
+ "Hennigsdorf|DE": [
+  52.636,
+  13.2042
+ ],
+ "Henningsdorf|DE": null,
  "Heraklion|GR": [
   35.3279,
   25.1434
+ ],
+ "Herford|DE": [
+  52.1146,
+  8.6734
  ],
  "Herlev|DK": [
   55.7237,
@@ -1566,6 +1897,15 @@
   48.2814,
   15.6943
  ],
+ "Herzogenrath-Kohlscheid|DE": null,
+ "Herzogenrath|DE": [
+  50.8687,
+  6.0932
+ ],
+ "Hesse|DE": [
+  49.0687,
+  10.5262
+ ],
  "Heverlee|BE": [
   50.8643,
   4.696
@@ -1577,6 +1917,10 @@
  "Hillerod|DK": [
   55.9279,
   12.3008
+ ],
+ "Hillingdon|GB": [
+  51.5329,
+  -0.4529
  ],
  "Hindås|SE": [
   57.7034,
@@ -1620,6 +1964,10 @@
   9.7903
  ],
  "Hoersholm|DK": null,
+ "Hofheim|DE": [
+  50.0902,
+  8.4493
+ ],
  "Hoganas|SE": [
   56.1997,
   12.5579
@@ -1656,6 +2004,7 @@
   60.15,
   11.05
  ],
+ "Hombrechtikon|DE": null,
  "Hønefoss|NO": [
   60.168,
   10.2565
@@ -1671,6 +2020,10 @@
  "Hörby|SE": [
   55.8524,
   13.6609
+ ],
+ "Horgen|DE": [
+  47.8053,
+  9.4973
  ],
  "Hörnefors|SE": [
   63.6231,
@@ -1688,6 +2041,7 @@
   59.4172,
   10.4834
  ],
+ "Houston|DE": null,
  "Houtskari|FI": null,
  "Hov|NO": [
   62.1998,
@@ -1725,6 +2079,10 @@
   55.9618,
   12.5341
  ],
+ "Huntingdon|GB": [
+  52.3305,
+  -0.1865
+ ],
  "Husnes|NO": [
   59.8638,
   5.7453
@@ -1749,6 +2107,10 @@
  "Hyvinkää|FI": [
   60.6333,
   24.8667
+ ],
+ "Idar Oberstein|DE": [
+  49.7144,
+  7.3078
  ],
  "Ii|FI": [
   65.3174,
@@ -1798,9 +2160,14 @@
   47.2627,
   11.3945
  ],
+ "International|DE": null,
  "Ioannina|GR": [
   39.6634,
   20.8519
+ ],
+ "Ipswich|GB": [
+  52.0592,
+  1.1555
  ],
  "Irakleio|GR": [
   35.3279,
@@ -1814,6 +2181,10 @@
   60.5552,
   5.2694
  ],
+ "Islington|GB": [
+  51.5362,
+  -0.103
+ ],
  "Ismaning|DE": [
   48.2333,
   11.6833
@@ -1821,6 +2192,10 @@
  "Isokyrö|FI": [
   63.0117,
   22.3333
+ ],
+ "Itzehoe|DE": [
+  53.921,
+  9.5153
  ],
  "Ivalo|FI": [
   68.6599,
@@ -1881,6 +2256,7 @@
   57.5344,
   10.4166
  ],
+ "Joensuu|DE": null,
  "Joensuu|FI": [
   62.6012,
   29.7632
@@ -1927,6 +2303,10 @@
   24.5106
  ],
  "Julich|DE": [
+  50.9215,
+  6.3627
+ ],
+ "Jülich|DE": [
   50.9215,
   6.3627
  ],
@@ -2034,6 +2414,10 @@
   62.8667,
   24.7833
  ],
+ "Kassel|DE": [
+  51.3167,
+  9.5
+ ],
  "Kastelholm|FI": null,
  "Kastrup|DK": [
   55.6352,
@@ -2114,6 +2498,11 @@
   53.1561,
   -6.9144
  ],
+ "Kingston upon Hull, City of|GB": null,
+ "Kingston upon Thames|GB": [
+  51.4126,
+  -0.2974
+ ],
  "Kirjala|FI": [
   60.3567,
   22.3479
@@ -2188,6 +2577,10 @@
   55.6506,
   12.5978
  ],
+ "Koblenz|DE": [
+  50.3536,
+  7.5788
+ ],
  "Koeln|DE": null,
  "Kokemäki|FI": [
   61.2565,
@@ -2219,6 +2612,10 @@
  ],
  "Kollektor Scan|FI": null,
  "Koln|DE": [
+  50.9333,
+  6.95
+ ],
+ "Köln|DE": [
   50.9333,
   6.95
  ],
@@ -2300,6 +2697,10 @@
  "Kristinehamn|SE": [
   59.3098,
   14.1081
+ ],
+ "Kronberg|DE": [
+  50.181,
+  8.513
  ],
  "Kuhmalahti|FI": [
   61.5046,
@@ -2412,11 +2813,19 @@
   60.3867,
   5.298
  ],
+ "Lambeth|GB": [
+  51.4963,
+  -0.1115
+ ],
  "Lampinsaari|FI": [
   64.4091,
   25.1381
  ],
  "Lancaster|GB": null,
+ "Landriano|IT": [
+  45.3115,
+  9.2605
+ ],
  "Landvetter|SE": [
   57.6867,
   12.2117
@@ -2454,6 +2863,10 @@
   -15.4157
  ],
  "Las palmas de gran canarias|ES": null,
+ "Las Rozas De Madrid|ES": [
+  40.4929,
+  -3.8737
+ ],
  "Laukaa|FI": [
   62.4141,
   25.9519
@@ -2488,9 +2901,21 @@
   52.1583,
   4.4931
  ],
+ "Leiderdorp|NL": [
+  52.1583,
+  4.5292
+ ],
+ "Leinfelden-Echterdingen|DE": [
+  48.6941,
+  9.1681
+ ],
  "Leioa|ES": [
   43.3269,
   -2.9888
+ ],
+ "Leipzig|DE": [
+  51.3396,
+  12.3713
  ],
  "Leirfjord|NO": [
   66.05,
@@ -2508,9 +2933,17 @@
   61.3167,
   23.75
  ],
+ "Lendinara|IT": [
+  45.083,
+  11.6032
+ ],
  "Leoben|AT": [
   47.379,
   15.094
+ ],
+ "Leonberg|DE": [
+  48.8,
+  9.0167
  ],
  "Lepsøy|NO": [
   60.1514,
@@ -2597,6 +3030,7 @@
   64.8098,
   25.4154
  ],
+ "Lindau am Bodensee|DE": null,
  "Linderöd|SE": [
   55.9333,
   13.8167
@@ -2612,6 +3046,10 @@
  "Linköping|SE": [
   58.4109,
   15.6216
+ ],
+ "Lippstadt|DE": [
+  51.6737,
+  8.3448
  ],
  "Lisboa|PT": null,
  "Littoinen|FI": [
@@ -2658,9 +3096,17 @@
   43.3167,
   -2.9333
  ],
+ "Lomello|IT": [
+  45.12,
+  8.7961
+ ],
  "Lomma|SE": [
   55.6724,
   13.0685
+ ],
+ "Lomme|FR": [
+  50.6436,
+  2.9872
  ],
  "Loos|FR": [
   50.6098,
@@ -2683,6 +3129,10 @@
   60.4566,
   26.225
  ],
+ "Lübeck|DE": [
+  53.8689,
+  10.6873
+ ],
  "Lublin|PL": [
   51.2506,
   22.5701
@@ -2690,6 +3140,14 @@
  "Ludvika|SE": [
   60.1496,
   15.1878
+ ],
+ "Ludwigsburg|DE": [
+  48.8973,
+  9.1916
+ ],
+ "Ludwigshafen Am Rhein|DE": [
+  49.4812,
+  8.4464
  ],
  "Lulea|SE": [
   65.5841,
@@ -2723,6 +3181,15 @@
   56.8697,
   8.3148
  ],
+ "Lyon 1er|FR": null,
+ "Lyon 2e|FR": null,
+ "Lyon 3e|FR": null,
+ "Lyon 4e|FR": null,
+ "Lyon 5e|FR": null,
+ "Lyon 6e|FR": null,
+ "Lyon 7e|FR": null,
+ "Lyon 8e|FR": null,
+ "Lyon 9e|FR": null,
  "Lyöttilä|FI": [
   60.9652,
   26.435
@@ -2799,6 +3266,14 @@
   60.6333,
   25.3167
  ],
+ "Marcignago|IT": [
+  45.2531,
+  9.0793
+ ],
+ "Marcon|IT": [
+  45.5644,
+  12.2989
+ ],
  "Maribor|SI": [
   46.5558,
   15.6459
@@ -2816,10 +3291,31 @@
   56.4614,
   13.5964
  ],
+ "Marousi Athens|GR": null,
  "Marousi|GR": [
   38.05,
   23.8
  ],
+ "Marseille  1er|FR": null,
+ "Marseille  2e|FR": null,
+ "Marseille  7e|FR": null,
+ "Marseille  9e|FR": null,
+ "Marseille 10e|FR": null,
+ "Marseille 11e|FR": null,
+ "Marseille 12e|FR": null,
+ "Marseille 13e|FR": null,
+ "Marseille 14e|FR": null,
+ "Marseille 15e|FR": null,
+ "Marseille 16e|FR": null,
+ "Marseille 1er|FR": null,
+ "Marseille 2e|FR": null,
+ "Marseille 3e|FR": null,
+ "Marseille 4e|FR": null,
+ "Marseille 5e|FR": null,
+ "Marseille 6e|FR": null,
+ "Marseille 7e|FR": null,
+ "Marseille 8e|FR": null,
+ "Marseille 9e|FR": null,
  "Märsta|SE": [
   59.6216,
   17.8548
@@ -2828,6 +3324,10 @@
   57.887,
   11.5822
  ],
+ "Martellago|IT": [
+  45.5438,
+  12.1636
+ ],
  "Martinkylä|FI": [
   60.3892,
   25.2407
@@ -2835,6 +3335,11 @@
  "Martinniemi|FI": [
   65.2124,
   25.3094
+ ],
+ "Martinsried/ Planegg|DE": null,
+ "Martinsried|DE": [
+  48.1073,
+  11.452
  ],
  "Masala|FI": [
   60.1576,
@@ -2848,6 +3353,7 @@
   50.1616,
   20.0013
  ],
+ "Massama E Monte Abraao|PT": null,
  "Massy|FR": [
   48.7269,
   2.283
@@ -2897,6 +3403,11 @@
   48.8138,
   2.235
  ],
+ "Mezzomerico|IT": [
+  45.6199,
+  8.6062
+ ],
+ "Midlothian|GB": null,
  "Mikkeli|FI": [
   61.6886,
   27.2723
@@ -2906,6 +3417,14 @@
   12.5984
  ],
  "Minano alava|ES": null,
+ "Mirano|IT": [
+  45.4946,
+  12.1077
+ ],
+ "Mittweida|DE": [
+  50.9862,
+  12.9754
+ ],
  "Mjölby|SE": [
   58.3259,
   15.1236
@@ -2951,6 +3470,11 @@
   49.5331,
   5.9883
  ],
+ "Monheim a. Rhein|DE": null,
+ "Monheim am Rhein|DE": [
+  51.0916,
+  6.8922
+ ],
  "Mont-saint-guibert|BE": [
   50.6343,
   4.6106
@@ -2968,6 +3492,7 @@
   48.8162,
   2.3139
  ],
+ "Moray|GB": null,
  "Mosjøen|NO": [
   65.836,
   13.1908
@@ -3004,6 +3529,10 @@
   48.1374,
   11.5755
  ],
+ "München|DE": [
+  48.1374,
+  11.5755
+ ],
  "Munka-Ljungby|SE": [
   56.25,
   12.9667
@@ -3011,6 +3540,10 @@
  "Munkebo|DK": [
   55.4555,
   10.5543
+ ],
+ "Münster|DE": [
+  51.9624,
+  7.6257
  ],
  "Murcia|ES": [
   37.987,
@@ -3100,6 +3633,14 @@
   58.6331,
   16.8
  ],
+ "Nebbiuno|IT": [
+  45.8077,
+  8.5259
+ ],
+ "Neckartenzlingen|DE": [
+  48.5898,
+  9.2348
+ ],
  "Nesbru|NO": [
   59.8661,
   10.4906
@@ -3128,6 +3669,10 @@
   51.0353,
   3.5457
  ],
+ "Newcastle upon Tyne|GB": [
+  54.9733,
+  -1.614
+ ],
  "Newtownabbey|GB": [
   54.6598,
   -5.9086
@@ -3154,6 +3699,10 @@
  ],
  "Nittedal|NO": null,
  "Noain navarra|ES": null,
+ "Noale|IT": [
+  45.546,
+  12.0645
+ ],
  "Nokia|FI": [
   61.4667,
   23.5
@@ -3202,6 +3751,7 @@
   59.7167,
   17.8167
  ],
+ "North Hertfordshire|GB": null,
  "Notodden|NO": [
   59.5594,
   9.2585
@@ -3217,6 +3767,10 @@
  "Nousiainen|FI": [
   60.6042,
   22.0793
+ ],
+ "Novara|IT": [
+  45.4469,
+  8.6212
  ],
  "Nummela|FI": [
   60.3334,
@@ -3238,6 +3792,10 @@
   49.4542,
   11.0775
  ],
+ "Nürnberg|DE": [
+  49.4542,
+  11.0775
+ ],
  "Nuutajärvi|FI": [
   61.0423,
   23.43
@@ -3254,6 +3812,10 @@
  "Oberhaching|DE": [
   48.0245,
   11.5974
+ ],
+ "Occhiobello|IT": [
+  44.9224,
+  11.5814
  ],
  "Öckerö|SE": [
   57.7081,
@@ -3307,6 +3869,10 @@
   53.1404,
   8.2148
  ],
+ "Oleggio|IT": [
+  45.5967,
+  8.6421
+ ],
  "Olofström|SE": [
   56.2773,
   14.534
@@ -3318,6 +3884,10 @@
  "Olstykke|DK": [
   55.7957,
   12.1551
+ ],
+ "Olt|RO": [
+  44.1833,
+  25.2833
  ],
  "Onsala|SE": [
   57.4253,
@@ -3352,6 +3922,10 @@
   63.3067,
   9.8503
  ],
+ "Orkoien|ES": [
+  42.8238,
+  -1.7048
+ ],
  "Örnsköldsvik|SE": [
   63.2909,
   18.7153
@@ -3380,6 +3954,10 @@
   52.2741,
   8.0506
  ],
+ "Osnabrück|DE": [
+  52.2741,
+  8.0506
+ ],
  "Østerås|NO": [
   59.943,
   10.6044
@@ -3400,6 +3978,10 @@
   50.6683,
   4.6144
  ],
+ "Ottobrunn|DE": [
+  48.0649,
+  11.6633
+ ],
  "Oulunsalo|FI": [
   64.9346,
   25.4112
@@ -3408,6 +3990,7 @@
   62.7268,
   29.0159
  ],
+ "Oveido|ES": null,
  "Överkalix|SE": [
   66.3275,
   22.8441
@@ -3446,6 +4029,11 @@
   61.3342,
   24.272
  ],
+ "Palma De Mallorca|ES": [
+  39.55,
+  2.7333
+ ],
+ "Palo Alto|DE": null,
  "Palokka|FI": [
   62.2901,
   25.7259
@@ -3456,6 +4044,50 @@
  ],
  "Paradis|NO": null,
  "Parainen|FI": null,
+ "Paris  1er|FR": null,
+ "Paris  2e|FR": null,
+ "Paris  3e|FR": null,
+ "Paris  4e|FR": null,
+ "Paris  5e|FR": null,
+ "Paris  6e|FR": null,
+ "Paris  7e|FR": null,
+ "Paris  8e|FR": null,
+ "Paris  9e|FR": null,
+ "Paris 10e|FR": [
+  48.8767,
+  2.359
+ ],
+ "Paris 11e|FR": [
+  48.8583,
+  2.3795
+ ],
+ "Paris 12e|FR": [
+  48.8352,
+  2.435
+ ],
+ "Paris 13e|FR": [
+  48.8262,
+  2.3599
+ ],
+ "Paris 14e|FR": null,
+ "Paris 15e|FR": null,
+ "Paris 16e|FR": null,
+ "Paris 17e|FR": null,
+ "Paris 18e|FR": null,
+ "Paris 19e|FR": null,
+ "Paris 1er|FR": [
+  48.8592,
+  2.3417
+ ],
+ "Paris 20e|FR": null,
+ "Paris 2e|FR": null,
+ "Paris 3e|FR": null,
+ "Paris 4e|FR": null,
+ "Paris 5e|FR": null,
+ "Paris 6e|FR": null,
+ "Paris 7e|FR": null,
+ "Paris 8e|FR": null,
+ "Paris 9e|FR": null,
  "Parkano|FI": [
   62.0167,
   23.0167
@@ -3474,6 +4106,7 @@
   12.1064
  ],
  "Paterna valencia|ES": null,
+ "Paterna Valencia|ES": null,
  "Paterna|ES": [
   39.5026,
   -0.4408
@@ -3485,6 +4118,10 @@
  "Pavia|IT": [
   45.1921,
   9.1592
+ ],
+ "Pembrokeshire|GB": [
+  51.8333,
+  -5.0833
  ],
  "Perugia|IT": [
   43.1122,
@@ -3503,9 +4140,21 @@
   50.4338,
   30.3287
  ],
+ "Pforzheim|DE": [
+  48.8844,
+  8.6989
+ ],
+ "Pfronten|DE": [
+  47.5822,
+  10.5496
+ ],
  "Pietarsaari|FI": [
   61.4309,
   21.3681
+ ],
+ "Pieve del cairo|IT": [
+  45.0492,
+  8.8032
  ],
  "Piikkiö|FI": [
   60.4248,
@@ -3531,7 +4180,10 @@
   57.65,
   12.0833
  ],
+ "Planegg Martinsried|DE": null,
  "Planegg-martinsried|DE": null,
+ "Planegg-Martinsried|DE": null,
+ "Planegg/Martinsried|DE": null,
  "Planegg|DE": [
   48.1067,
   11.4248
@@ -3540,9 +4192,14 @@
   50.3715,
   -4.143
  ],
+ "Pobla De Vallbona|ES": null,
  "Pohjoisjärvi|FI": [
   62.2,
   24.7903
+ ],
+ "Pollone|IT": [
+  45.5798,
+  8.0059
  ],
  "Pori|FI": [
   61.4807,
@@ -3559,6 +4216,14 @@
  "Porto salvo|PT": [
   38.7229,
   -9.3047
+ ],
+ "Porto viro|IT": [
+  45.0268,
+  12.2175
+ ],
+ "Portogruaro|IT": [
+  45.7807,
+  12.8405
  ],
  "Porvoo|FI": [
   60.3923,
@@ -3581,6 +4246,11 @@
   50.088,
   14.4208
  ],
+ "Pravice|CZ": [
+  48.8434,
+  16.361
+ ],
+ "Prilly|DE": null,
  "Puuppola|FI": [
   62.3404,
   25.6795
@@ -3597,6 +4267,12 @@
   52.674,
   7.949
  ],
+ "Quaregna cerreto|IT": null,
+ "Quarto d'altino|IT": [
+  45.5794,
+  12.3733
+ ],
+ "Quijorna Madrid|ES": null,
  "Råå|SE": null,
  "Raahe|FI": [
   64.6833,
@@ -3671,6 +4347,14 @@
   61.1272,
   21.5113
  ],
+ "Rednitzhembach|DE": [
+  49.301,
+  11.08
+ ],
+ "Regensburg|DE": [
+  49.0151,
+  12.1016
+ ],
  "Reijola|FI": [
   62.5447,
   29.8375
@@ -3700,14 +4384,27 @@
   5.7163
  ],
  "Rethimno|GR": null,
+ "Reutlingen|DE": [
+  48.4914,
+  9.2043
+ ],
  "Reykjavik|IS": [
   64.1355,
   -21.8954
+ ],
+ "Rheinbreitbach|DE": [
+  50.6167,
+  7.2333
  ],
  "Rheinmunster|DE": [
   48.7522,
   8.0089
  ],
+ "Rheinmünster|DE": [
+  48.7522,
+  8.0089
+ ],
+ "Rhineland-Palatinate|DE": null,
  "Riihimäki|FI": [
   60.7377,
   24.7773
@@ -3728,6 +4425,7 @@
   63.0555,
   9.2115
  ],
+ "Risskov|DE": null,
  "Risskov|DK": [
   56.1972,
   10.248
@@ -3745,6 +4443,10 @@
   12.4537
  ],
  "Roma|IT": null,
+ "Romagnano sesia|IT": [
+  45.6328,
+  8.387
+ ],
  "Romainville|FR": [
   48.8854,
   2.4348
@@ -3752,6 +4454,10 @@
  "Romakloster|SE": [
   57.5036,
   18.459
+ ],
+ "Romentino|IT": [
+  45.463,
+  8.7181
  ],
  "Rönninge|SE": [
   59.2,
@@ -3773,9 +4479,14 @@
   59.5833,
   17.8833
  ],
+ "Roskilde|DE": null,
  "Roskilde|DK": [
   55.6415,
   12.0803
+ ],
+ "Rosolina|IT": [
+  45.0767,
+  12.2298
  ],
  "Rotherham|GB": [
   53.4301,
@@ -3788,6 +4499,10 @@
  "Rovaniemi|FI": [
   66.499,
   25.6887
+ ],
+ "Rovigo|IT": [
+  45.0698,
+  11.7902
  ],
  "Røyken|NO": [
   59.7472,
@@ -3853,6 +4568,7 @@
   62.7049,
   25.254
  ],
+ "Saarland|DE": null,
  "Sabadell barcelona|ES": null,
  "Sætre|NO": [
   59.6813,
@@ -3890,6 +4606,10 @@
   43.6875,
   -1.2295
  ],
+ "Saint-Martin-de-Fontenay|FR": [
+  49.1152,
+  -0.3739
+ ],
  "Saint-ouen-sur-seine|FR": [
   48.9065,
   2.3334
@@ -3902,6 +4622,10 @@
   45.4831,
   6.0653
  ],
+ "Sainte-Ode|BE": [
+  50.0172,
+  5.5193
+ ],
  "Sakskobing|DK": [
   54.7997,
   11.626
@@ -3909,6 +4633,10 @@
  "Säkylä|FI": [
   61.0333,
   22.3333
+ ],
+ "Sala biellese|IT": [
+  45.5086,
+  7.958
  ],
  "Sala|SE": [
   59.9199,
@@ -3938,7 +4666,21 @@
   28.4853,
   -16.3201
  ],
+ "San dona' di piave|IT": null,
+ "San Francisco|DE": null,
+ "San martino siccomario|IT": [
+  45.1634,
+  9.1406
+ ],
  "San michele all adige|IT": null,
+ "San nazzaro sesia|IT": [
+  45.438,
+  8.425
+ ],
+ "San pietro mosezzo|IT": [
+  45.4545,
+  8.5445
+ ],
  "San sebastian|ES": [
   43.5667,
   -5.9
@@ -3992,6 +4734,10 @@
   43.4437,
   -3.9032
  ],
+ "Santa maria di sala|IT": [
+  45.507,
+  12.0357
+ ],
  "Santiago de compostela|ES": [
   42.8805,
   -8.5457
@@ -4032,6 +4778,7 @@
   61.8699,
   28.88
  ],
+ "Saxony|DE": null,
  "Säynätsalo|FI": [
   62.1403,
   25.7695
@@ -4040,9 +4787,32 @@
   51.1262,
   4.3411
  ],
+ "Schiphol-Rijk|NL": [
+  52.2984,
+  4.7909
+ ],
  "Schlieren|CH": [
   47.3967,
   8.4476
+ ],
+ "Schönefeld|DE": [
+  52.389,
+  13.5037
+ ],
+ "Schwaig bei Nürnberg|DE": null,
+ "Schwaz|AT": [
+  47.3517,
+  11.7101
+ ],
+ "Schwetzingen|DE": [
+  49.3822,
+  8.5823
+ ],
+ "Scorze'|IT": null,
+ "Seattle|DE": null,
+ "Seefeld|DE": [
+  48.035,
+  11.214
  ],
  "Segersta|SE": [
   61.2681,
@@ -4056,6 +4826,11 @@
   59.2823,
   10.33
  ],
+ "Serravalle sesia|IT": [
+  45.6848,
+  8.3085
+ ],
+ "Sesto Fiorentino Fi|IT": null,
  "Sesto fiorentino|IT": [
   43.8319,
   11.1992
@@ -4064,6 +4839,7 @@
   37.3828,
   -5.9732
  ],
+ "Sheffield|DE": null,
  "Sheffield|GB": [
   53.383,
   -1.4659
@@ -4095,6 +4871,10 @@
  "Sillamae|EE": [
   59.397,
   27.7633
+ ],
+ "Sintra|PT": [
+  38.4757,
+  -9.3883
  ],
  "Sion|CH": [
   46.2274,
@@ -4255,6 +5035,10 @@
   58.8885,
   5.6528
  ],
+ "Solihull|GB": [
+  52.4143,
+  -1.7809
+ ],
  "Sollebrunn|SE": [
   58.1167,
   12.5333
@@ -4283,9 +5067,19 @@
   62.7379,
   29.4389
  ],
+ "South Cambridgeshire|GB": null,
+ "South Gloucestershire|GB": null,
+ "South Lanarkshire|GB": [
+  55.7841,
+  -4.2085
+ ],
  "Southampton|GB": [
   50.904,
   -1.4043
+ ],
+ "Spakenburg|NL": [
+  52.254,
+  5.3786
  ],
  "Spånga|SE": [
   60.0333,
@@ -4352,6 +5146,10 @@
   58.0705,
   11.8181
  ],
+ "Stirling|GB": [
+  56.119,
+  -3.9368
+ ],
  "Stjørdal|NO": [
   63.4681,
   10.9262
@@ -4368,6 +5166,18 @@
   59.924,
   5.4496
  ],
+ "Stra|IT": [
+  45.4112,
+  12.0142
+ ],
+ "Stradella|IT": [
+  45.0744,
+  9.3017
+ ],
+ "Stralsund|DE": [
+  54.3091,
+  13.0818
+ ],
  "Strängnäs|SE": [
   59.3774,
   17.0312
@@ -4375,6 +5185,11 @@
  "Strasbourg|FR": [
   48.5839,
   7.7455
+ ],
+ "Straßbourg|DE": null,
+ "Strasslach|DE": [
+  48.0049,
+  11.5141
  ],
  "Straume|NO": [
   63.8716,
@@ -4457,6 +5272,10 @@
   55.0598,
   10.6068
  ],
+ "Swindon|GB": [
+  51.558,
+  -1.7812
+ ],
  "Sykkylven|NO": [
   62.3959,
   6.5875
@@ -4518,6 +5337,14 @@
   59.0648,
   5.9225
  ],
+ "Taunton|GB": [
+  51.0149,
+  -3.1029
+ ],
+ "Tavagnacco|IT": [
+  46.1098,
+  13.2225
+ ],
  "Tavelsjö|SE": [
   64.0389,
   20.0579
@@ -4526,6 +5353,10 @@
  "Teia|ES": [
   41.498,
   2.3221
+ ],
+ "Teisendorf|DE": [
+  47.8492,
+  12.8192
  ],
  "Tennevoll|NO": [
   68.7471,
@@ -4551,6 +5382,11 @@
  "Thisted|DK": [
   56.9552,
   8.6949
+ ],
+ "Three Rivers|GB": null,
+ "Thuringia|DE": [
+  50.6667,
+  10.8333
  ],
  "Tibro|SE": [
   58.4245,
@@ -4626,6 +5462,14 @@
   65.8481,
   24.1466
  ],
+ "Torre di mosto|IT": [
+  45.6863,
+  12.7003
+ ],
+ "Torrelles De Foix|ES": [
+  41.3833,
+  1.5667
+ ],
  "Torres vedras|PT": [
   39.0911,
   -9.2586
@@ -4635,6 +5479,10 @@
   11.7701
  ],
  "Toulouse cedex|FR": null,
+ "Tower Hamlets|GB": [
+  51.5114,
+  -0.0691
+ ],
  "Tranås|SE": [
   58.0372,
   14.9782
@@ -4647,6 +5495,10 @@
  "Träslövsläge|SE": [
   57.0542,
   12.279
+ ],
+ "Trautskirchen|DE": [
+  49.4581,
+  10.5936
  ],
  "Trekanten|SE": [
   56.7,
@@ -4697,6 +5549,10 @@
   12.845
  ],
  "Tubingen|DE": [
+  48.5227,
+  9.0522
+ ],
+ "Tübingen|DE": [
   48.5227,
   9.0522
  ],
@@ -4757,6 +5613,10 @@
   58.3478,
   11.9424
  ],
+ "Uffenheim|DE": [
+  49.5442,
+  10.2329
+ ],
  "Ulm|DE": [
   48.3984,
   9.9916
@@ -4777,9 +5637,21 @@
   63.3172,
   13.2485
  ],
+ "Unterföhring|DE": [
+  48.1925,
+  11.6429
+ ],
+ "Unterhaching|DE": [
+  48.066,
+  11.6156
+ ],
  "Unterpleichfeld|DE": [
   49.8689,
   10.044
+ ],
+ "Unterschleissheim|DE": [
+  48.2804,
+  11.5768
  ],
  "Upplands Väsby|SE": [
   59.5184,
@@ -4857,6 +5729,7 @@
   55.6661,
   12.5139
  ],
+ "Vale of White Horse|GB": null,
  "Valence|FR": [
   44.9256,
   4.9096
@@ -4865,6 +5738,7 @@
   61.2642,
   24.0312
  ],
+ "Vall D'Uixo|ES": null,
  "Valladolid|ES": [
   41.6554,
   -4.7235
@@ -4902,6 +5776,10 @@
   58.2623,
   12.9541
  ],
+ "Varallo|IT": [
+  45.8138,
+  8.2581
+ ],
  "Varberg|SE": [
   57.1056,
   12.2508
@@ -4926,6 +5804,10 @@
  "Vartsala|FI": [
   60.3337,
   23.0113
+ ],
+ "Varzi|IT": [
+  44.823,
+  9.1976
  ],
  "Vasteras|SE": [
   59.6162,
@@ -5013,6 +5895,10 @@
   45.6971,
   4.8859
  ],
+ "Vercelli|IT": [
+  45.3216,
+  8.4199
+ ],
  "Verdal|NO": [
   63.7933,
   11.4817
@@ -5067,6 +5953,10 @@
   60.3592,
   25.0374
  ],
+ "Vigevano|IT": [
+  45.3141,
+  8.8544
+ ],
  "Vigo pontevedra|ES": null,
  "Vigo|ES": [
   42.2328,
@@ -5089,6 +5979,7 @@
   56.1506,
   12.5743
  ],
+ "Vila Nova De Famalicao E Calendario|PT": null,
  "Vilhelmina|SE": [
   64.6242,
   16.656
@@ -5096,6 +5987,10 @@
  "Villähde|FI": [
   60.9535,
   25.8254
+ ],
+ "Villanterio|IT": [
+  45.2178,
+  9.361
  ],
  "Villejuif|FR": [
   48.7939,
@@ -5135,6 +6030,7 @@
   62.1223,
   23.9252
  ],
+ "Vitoria Gasteiz Alava|ES": null,
  "Vitoria-gasteiz|ES": [
   42.85,
   -2.6727
@@ -5144,6 +6040,10 @@
   17.0667
  ],
  "Vizcaya|ES": null,
+ "Voghera|IT": [
+  44.9915,
+  9.0117
+ ],
  "Vojakkala|FI": [
   60.7799,
   24.1562
@@ -5181,13 +6081,31 @@
   5.6667
  ],
  "Warszawa|PL": null,
+ "Warwick|GB": [
+  52.2833,
+  -1.5833
+ ],
  "Wasquehal|FR": [
   50.6704,
   3.1338
  ],
+ "Wattens|DE": [
+  51.4806,
+  7.1425
+ ],
+ "Weimar|DE": [
+  50.9803,
+  11.329
+ ],
+ "Welwyn Hatfield|GB": null,
+ "West Suffolk|GB": null,
  "Westerbroek|NL": [
   53.1842,
   6.6875
+ ],
+ "Westminster|GB": [
+  51.4975,
+  -0.1357
  ],
  "Wien|AT": [
   48.5085,
@@ -5201,9 +6119,22 @@
   47.8049,
   16.232
  ],
+ "Wiesbaden|DE": [
+  50.086,
+  8.2444
+ ],
+ "Willebroek|DE": null,
+ "Wiltshire|GB": [
+  51.4318,
+  -1.9101
+ ],
  "Winterthur|CH": [
   47.5056,
   8.7241
+ ],
+ "Wirral|GB": [
+  53.3762,
+  -3.105
  ],
  "Witney|GB": [
   51.7836,
@@ -5213,7 +6144,15 @@
   48.6192,
   10.4172
  ],
+ "Wollersdorf|AT": [
+  47.865,
+  16.1712
+ ],
  "Wondelgem|BE": null,
+ "Wörthsee|DE": [
+  48.0725,
+  11.2018
+ ],
  "Wroclaw|PL": [
   51.1029,
   17.0301
@@ -5226,6 +6165,14 @@
  "Wurzburg|DE": [
   49.7939,
   9.9512
+ ],
+ "Würzburg|DE": [
+  49.7939,
+  9.9512
+ ],
+ "Ydes|FR": [
+  45.3472,
+  2.4373
  ],
  "Ylämylly|FI": [
   62.6178,
@@ -5245,6 +6192,10 @@
   23.5961
  ],
  "York north yorkshire|GB": null,
+ "York|GB": [
+  53.9576,
+  -1.0827
+ ],
  "Yrityslokero|FI": null,
  "Ytre Enebakk|NO": [
   59.728,
@@ -5270,8 +6221,20 @@
   41.6561,
   -0.8773
  ],
+ "Zavattarello|IT": [
+  44.8677,
+  9.2666
+ ],
  "ZH|CH": null,
  "Zuerich|CH": null,
+ "Zutphen|NL": [
+  52.1383,
+  6.2014
+ ],
  "Zwijnaarde - gent|BE": null,
- "Zwijnaarde|BE": null
+ "Zwijnaarde|BE": null,
+ "Zwingenberg|DE": [
+  49.7239,
+  8.6108
+ ]
 }

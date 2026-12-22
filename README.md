@@ -23,7 +23,8 @@ Curation is plain JSON in the repo, applied on top of the scraped data:
 
 1. **Shared pipeline per country** ([`scripts/scrape.mjs`](scripts/scrape.mjs)), sources below filtered to that country.
 2. **Dedicated register scrapers** where a national register adapter exists: Finland (PRH), Norway (Brønnøysund), Sweden (Bolagsverket), Denmark (CVR). These replace the generic EU-project candidates with register-checked ones.
-3. A **per-country report** (`countries` in `startups.json`: confirmed vs candidate companies, and which source covers it).
+3. **Coverage step** ([`scripts/expand.mjs`](scripts/expand.mjs), `npm run expand`): official startup lists and Europe-wide datasets for every country, see below.
+4. A **per-country report** (`countries` in `startups.json`: confirmed vs candidate companies, and which source covers it).
 4. **Signals** linked to the companies.
 
 ```bash
@@ -109,6 +110,24 @@ Not included (need an API key, a server-side proxy or raise privacy concerns): W
 ## Map rendering
 
 Every dot on the map is the same size, in one colour per object class: blue for startups (and traction), pink for signals, amber for infrastructure and places. Startups keep three brightness levels: faint with no data, medium with data, bright when funded in the last 24 months or valued. Labels are progressive: valued companies get small uppercase callouts from country zoom, every company with data is named from city zoom, and the rest at street level.
+
+## Coverage step
+
+`npm run expand` adds companies the other scrapers miss. It is additive: existing companies only get missing fields and extra sources, and duplicates are merged by website, company number, CORDIS / Wikidata id, or name + country. Companies that exist only because of this step carry `via` in `startups.json`. If a source fails, its companies are kept from the last run. `EXPAND_ONLY=ror,htgf` refreshes selected sources, `EXPAND_DRY=1` writes nothing.
+
+| Source | Countries | Tier |
+|---|---|---|
+| Horizon 2020 SMEs (CORDIS) | all | candidate; SME Instrument / EIC winners confirmed |
+| Wikidata companies founded since 2008 with a website | all | candidate |
+| ROR research-active companies founded since 2008 | all | candidate |
+| EU GovTech catalogue (European Commission) | all | confirmed |
+| Innovate UK funded micro / small companies since 2016/17 | UK | candidate |
+| French research startups, i-Lab (since 2012), i-Nov | France | confirmed (i-Nov: candidate) |
+| Startup Portugal certified companies | Portugal (no address published) | confirmed |
+| Innovative-startup lists from chambers of commerce, Puglia StartupHouse | Italy, some provinces only | confirmed |
+| HTGF portfolio | Germany | confirmed |
+
+Not covered: Italy's national startup register and the EU-Startups directory block automated access, Spain's certified list and the Baltic databases have no open download, and Dealroom-based directories are licensed data. *Candidate* means the company is real and innovation-active, not that it is venture-scale.
 
 ## Finland scraper (actively covered)
 

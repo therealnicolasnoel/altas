@@ -43,7 +43,7 @@ export async function ukri(startups) {
   console.log(`  ${gb.length} UK companies to look up`);
   await pool(gb, 3, async (s) => {
     const r = await get(`https://gtr.ukri.org/gtr/api/organisations?q=${encodeURIComponent(s.name)}&s=10`, { headers: { Accept: "application/vnd.rcuk.gtr.json-v7" } });
-    if (!r) return;
+    if (r?.status !== 200) return; // API down or retired: keep what is cached instead of recording "none"
     // Exact name (legal suffixes ignored): "Broad" must not match "Broads Authority".
     const org = (r.body?.organisation ?? []).find((o) => nameKey(o.name) === nameKey(s.name) || (s.legalName && nameKey(o.name) === nameKey(s.legalName)));
     if (!org) return c.set(s.id, { none: true });

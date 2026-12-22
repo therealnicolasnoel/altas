@@ -123,7 +123,7 @@ async function main() {
   // Re-runnable: strip what a previous Finland run added and keep only the main scraper's companies.
   const FI_SRC = /^(PRH trade register|CORDIS — Horizon Europe participant|AI research)/;
   const existingFi = data.startups
-    .filter((s) => s.countryCode === "FI" && s.sources.some((x) => !FI_SRC.test(x.name)))
+    .filter((s) => s.countryCode === "FI" && !s.via && s.sources.some((x) => !FI_SRC.test(x.name)))
     .map((s) => ({ ...s, sources: s.sources.filter((x) => !FI_SRC.test(x.name)), rounds: s.rounds.filter((x) => x.source !== "AI research" && x.source !== "PRH trade register") }));
 
   console.log("› PRH trade register…");

@@ -4,13 +4,15 @@ import { api, chunk, getJson, sleep, WIKI, WIKIDATA } from "./util.mjs";
 export async function getEntities(ids, props = "claims|labels|descriptions|sitelinks") {
   const out = {};
   for (const batch of chunk([...new Set(ids)].filter(Boolean), 50)) {
-    const data = await api(WIKIDATA, { action: "wbgetentities", ids: batch.join("|"), props, languages: "en", sitefilter: "enwiki" });
+    const data = await api(WIKIDATA, { action: "wbgetentities", ids: batch.join("|"), props, languages: "en|mul|de|fr|es|it|nl|pl|pt", sitefilter: "enwiki" });
     Object.assign(out, data.entities);
     await sleep(400);
   }
   return out;
 }
 
+/** English label, else the language-neutral one, else any. */
+const labelOf = (e) => (e?.labels?.en ?? e?.labels?.mul ?? Object.values(e?.labels ?? {})[0])?.value ?? null;
 const claim = (e, p) => e?.claims?.[p]?.find((c) => c.rank === "preferred") ?? e?.claims?.[p]?.[0];
 const refId = (e, p) => claim(e, p)?.mainsnak?.datavalue?.value?.id;
 
@@ -32,12 +34,12 @@ export async function enrichFromWikidata(ids) {
     const inception = claim(e, "P571")?.mainsnak?.datavalue?.value?.time;
     const employees = claim(e, "P1128")?.mainsnak?.datavalue?.value?.amount;
     info[id] = {
-      label: e.labels?.en?.value ?? null,
+      label: labelOf(e),
       description: e.descriptions?.en?.value ?? null,
       enwiki: e.sitelinks?.enwiki?.title ?? null,
       countryLabel: linked[refId(e, "P17")]?.labels?.en?.value ?? null,
       industry: linked[refId(e, "P452")]?.labels?.en?.value ?? null,
-      hqCity: hq?.labels?.en?.value ?? null,
+      hqCity: labelOf(hq),
       lat: c?.latitude ?? null,
       lon: c?.longitude ?? null,
       geoPrecision: qualCoord ? "address" : cityCoord ? "city" : null,

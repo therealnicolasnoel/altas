@@ -3,6 +3,7 @@
  * Scrape every European country (or the ones given) end to end:
  *   1. shared pipeline per country            scripts/scrape.mjs
  *   2. dedicated national register scrapers   scripts/finland, scripts/nordics (see scripts/countries.mjs)
+ *      + coverage step: official startup lists and Europe-wide datasets   scripts/expand.mjs
  *   3. per-country report in startups.json
  *   4. signals (patents, contracts, grants, news) linked to the companies
  *
@@ -11,7 +12,7 @@
  *   npm run scrape -- --no-signals
  */
 import { spawnSync } from "node:child_process";
-import { readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COUNTRIES, byIso, pickCountries } from "./countries.mjs";
@@ -28,6 +29,10 @@ const step = (script, a = []) => {
   return r.status === 0;
 };
 
+// Kept so the coverage step can fall back to the last run when one of its sources is down.
+await mkdir(resolve(ROOT, ".scrape-cache"), { recursive: true });
+await copyFile(OUT, resolve(ROOT, ".scrape-cache/previous.json")).catch(() => {});
+
 step("scripts/scrape.mjs", isos.length === COUNTRIES.length ? [] : isos);
 
 // Dedicated register scrapers (grouped so the Nordic script runs once).
@@ -38,6 +43,8 @@ for (const iso of isos) {
   groups.set(d.script, [...(groups.get(d.script) ?? []), ...d.args]);
 }
 for (const [script, a] of groups) step(script, a);
+
+step("scripts/expand.mjs");
 
 // Per-country report (after the dedicated scrapers changed their countries).
 const data = JSON.parse(await readFile(OUT, "utf8"));

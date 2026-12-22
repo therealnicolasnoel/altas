@@ -40,7 +40,8 @@ async function search(names) {
 
 export async function contractSignals(startups, index) {
   const byId = new Map(startups.map((s) => [s.id, s]));
-  const names = [...new Set(startups.flatMap(variantsFor))];
+  // One query per batch of names: limited to companies from the core scrapers, not the wider coverage step.
+  const names = [...new Set(startups.filter((s) => !s.via).flatMap(variantsFor))];
   const out = new Map();
   for (const batch of chunk(names, 60)) {
     let notices = [];
