@@ -117,6 +117,10 @@ Every dot on the map is the same size, in one colour per object class: blue for 
 
 `npm run portfolios` ([`scripts/portfolios.mjs`](scripts/portfolios.mjs)) reads the public portfolio pages of European investors, following robots.txt, and links them to companies on the map by website, or by exact name in the investor's home region.
 
+## Website finder
+
+`npm run websites` ([`scripts/websites.mjs`](scripts/websites.mjs)) looks for the website of companies that have none. It tries likely addresses built from the company name and accepts one only when the site itself shows the company or VAT number, or the company name together with its town. It follows robots.txt, leaves the field empty when nothing is proven, and never overwrites a website. Results are kept in `scripts/data/websites.json`; companies without a match are tried again after 180 days. `WEBSITES_MINUTES` limits a run, and the next one continues. `WEBSITES_SAMPLE=150 WEBSITES_KNOWN=1` measures accuracy against companies whose website is already known.
+
 ## Closed companies
 
 `npm run closed` ([`scripts/closed.mjs`](scripts/closed.mjs)) removes companies that an official register lists as dissolved, bankrupt or in liquidation: Companies House, BODACC and SIRENE (France), Bolagsverket, Brønnøysund, PRH, CRO (Ireland), and the Latvian and Estonian registers; GLEIF elsewhere. Each verdict, with its date and register link, is kept in `scripts/data/closed/`, so a removed company stays out when the sources are scraped again. `CLOSED_DRY=1` reports without changing anything.

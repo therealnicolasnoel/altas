@@ -332,7 +332,7 @@ export default function App() {
             leftIcon="search"
             placeholder="Search companies, founders, cities…"
             value={query}
-            onChange={(e) => { setQuery(e.target.value); if (e.target.value) setSheetOpen(true); }}
+            onChange={(e) => { setQuery(e.target.value); if (e.target.value) setSheetOpen(false); /* the map shows the matches */ }}
             rightElement={query ? <Button minimal icon="cross" onClick={() => setQuery("")} /> : <kbd className="kbd-hint">/</kbd>}
           />
         </Navbar.Group>

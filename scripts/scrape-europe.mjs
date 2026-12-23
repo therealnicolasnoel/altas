@@ -6,6 +6,7 @@
  *      + coverage step: official startup lists and Europe-wide datasets   scripts/expand.mjs
  *      + gaps filled from registers and EU grant files, investor portfolios   scripts/fill.mjs, scripts/portfolios.mjs
  *      + closed companies removed, by official register status   scripts/closed.mjs
+ *      + missing websites found and verified   scripts/websites.mjs
  *   3. per-country report in startups.json
  *   4. signals (patents, contracts, grants, news) linked to the companies
  *
@@ -52,6 +53,8 @@ step("scripts/fill.mjs");
 step("scripts/portfolios.mjs");
 // Remove companies that official registers list as dissolved, bankrupt or in liquidation.
 step("scripts/closed.mjs");
+// Find missing websites (time-boxed with WEBSITES_MINUTES; continues where the last run stopped).
+step("scripts/websites.mjs");
 
 // Per-country report (after the dedicated scrapers changed their countries).
 const data = JSON.parse(await readFile(OUT, "utf8"));
