@@ -1,16 +1,15 @@
 /**
- * Which companies are relevant startups? Puts every company in one group and gives a 0-100 evidence score.
+ * Which companies are startups? Puts every company in one group and gives a 0-100 evidence score.
  *
- *   promising    a startup with outside validation and strong evidence from the last three years
- *   startup      a startup with outside validation (investor, priced round, competitive award, accelerator, spinout …)
- *   unproven     may be a startup, but all we have is a register entry or an ordinary grant
- *   other        established company, consultancy, research / public body, exited or dormant
+ *   startup      has outside validation (investor, priced round, competitive award, accelerator, spinout …)
+ *   registered   may be a startup, but all we have is a register entry or an ordinary grant
+ *   other        established company, consultancy, research / public body, exited or dormant: removed from the
+ *                dataset by scripts/relevance.mjs on every scrape
  *
  * The score adds up public, dated evidence. It says how much there is to see, not how good an investment is.
  * Every point comes with a reason that the company panel shows.
  */
-export const GROUPS = ["promising", "startup", "unproven", "other"];
-export const PROMISING_AT = 45;
+export const GROUPS = ["startup", "registered", "other"];
 
 const YEAR = 365.25 * 864e5;
 // Rounds that are not a sale of shares to investors at a price, or that a register reports without naming what they are.
@@ -20,17 +19,19 @@ const PUBLIC = /european innovation council|innovate uk|^eic\b|business finland|
 const ACCELERATOR = /y combinator|antler|kiuas|sting\b|techstars|startup wise guys|preseed ventures|seedcamp|entrepreneur first/i;
 const INCUBATED = /spinout|spin-out|research-based startup|DTU startup|incubat|cohort|accelerator|alumni|ventures|Sting|KTH Innovation|Innovation Centre|LaunchPad|ESA BIC|Venture Hub|Kjeller|Uminova|MedTech Growth|Top 100|early-stage/i;
 const CERTIFIED = /^(Certified startup|Research startup|Puglia StartupHouse)$/;
-const BODY = /\b(universit\w*|institut\w*|foundation|stiftung|stichting|fondazione|fundaci[oó]n?|associa\w*|verein|e\.? ?v\.?|cluster|council|hospital|trust|cic|c\.i\.c|competence cent\w+|research cent\w+|technology cent\w+|centro tecnol\w+|chamber|museum|federation|charity|community interest)\b/i;
-const CONSULT = /consult|advis(o|e)r|beratung|conseil|ingenieurb|architect|solicitor|legal|law\b|accountan|recruit|training|translation|event management|marketing agency|\bagency\b/i;
-// Activity codes that say "not a technology company", used only when nothing else says startup.
-const SERVICE_CODES = /^(41|42|43|45|46|47|49|55|56|64|65|66|68|69|70|73|77|78|79|80|81|84|85|87|88|90|91|92|93|94|95|96)/;
+const BODY = /\b(universit\w*|institut\w*|foundation|stiftung|stichting|fondazione|fundaci[oó]n?|associa\w*|verein|e\.? ?v\.?|cluster|council|hospital|trust(?!-)|cic|c\.i\.c|competence cent\w+|research cent\w+|technology cent\w+|centro tecnol\w+|chamber|museum|federation|charity|community interest)\b/i;
+const CONSULT = /consult|advis(o|e)r|beratung|conseil|ingenieurb|architect|solicitor|\blegal\b|\blaw\b|accountan|recruit|translation|event management|marketing agency|\bagency$/i;
+// Activity codes are often wrong for startups (Exscientia is filed under finance), so a service or trade code only
+// counts when the industry says the same and nothing else says startup.
+const SERVICE_CODES = /^(41|42|43|45|46|47|49|55|56|68|69|70|73|77|78|79|80|81|84|87|88|90|91|93|94|95|96)/;
+const SERVICE_INDUSTRY = /^(Retail & commerce|Consulting & business services|Real estate|Hotels & restaurants|Construction|Transport & logistics|Marketing & market research|Recruitment|Travel|Arts & entertainment|Membership organisation|Public administration)$/;
 
 const years = (date, now) => { const m = /^(\d{4})(?:-(\d\d))?/.exec(date ?? ""); return m ? Math.max(0, (now - Date.UTC(+m[1], m[2] ? +m[2] - 1 : 5, 15)) / YEAR) : null; };
 const ago = (y) => (y == null ? "" : y < 1 ? "in the last 12 months" : `${Math.round(y)} year${Math.round(y) === 1 ? "" : "s"} ago`);
 
 /**
  * @param s company record
- * @param x { now, signals: Signal[] of this company, trend: trends.json entry, eu: scripts/data/cordis-activity.json entry }
+ * @param x { keep: added or edited by hand, never "other"; now, signals: Signal[] of this company, trend: trends.json entry, eu: scripts/data/cordis-activity.json entry }
  */
 export function classify(s, x = {}) {
   const now = x.now ?? Date.now(), year = new Date(now).getUTCFullYear(), why = [];
@@ -107,18 +108,21 @@ export function classify(s, x = {}) {
   // A founding year or dormant flag that came from a register can belong to a renamed shell or a namesake: not trusted against an investor.
   const old = age != null && age > 15 && !(vc && s.filled?.founded);
   const names = `${s.name} ${s.legalName ?? ""}`, code = String(s.nace ?? "").replace(/\D/g, "").slice(0, 2);
+  // One investor selling, or an early founding year, does not outweigh an investor-backed company with plenty of recent evidence.
+  const active = vc && recent && score >= 30;
   let kind = null;
-  if (s.dormant && !vc) kind = "Dormant in the official register";
-  else if (s.tags?.includes("Exited") && !s.valuationUsdB && !(last && last.y <= 3)) kind = "Exited: listed as sold or realised by an investor";
-  else if (!vc && BODY.test(names)) kind = "Research organisation, association or public body";
-  else if (old && !freshVc && !s.valuationUsdB && !(acc && year - acc <= 3)) kind = `Established company, founded ${s.founded}`;
+  if (x.keep) kind = null;
+  else if (s.dormant && !vc && !(age != null && age <= 3)) kind = "Dormant in the official register";
+  else if (s.tags?.includes("Exited") && !active && !s.valuationUsdB && !(last && last.y <= 3)) kind = "Exited: listed as sold or realised by an investor";
+  else if (!vc && !(acc && year - acc <= 3) && BODY.test(names)) kind = "Research organisation, association or public body";
+  else if (old && !active && !freshVc && !s.valuationUsdB && !(acc && year - acc <= 3)) kind = `Established company, founded ${s.founded}`;
   else if (s.employees > 500 && !vc) kind = `Established company, ${s.employees} employees`;
   else if (!proof && CONSULT.test(names)) kind = "Consultancy or service business";
-  else if (!proof && SERVICE_CODES.test(code)) kind = "Service, trade or property business (activity code)";
+  else if (!proof && score < 12 && SERVICE_CODES.test(code) && SERVICE_INDUSTRY.test(s.industry ?? "")) kind = "Service, trade or property business";
 
   score = Math.min(100, Math.round(score));
   // "Startup" without outside proof: a young company with several separate signs of activity.
   const several = age != null && age <= 8 && score >= 24;
-  const group = kind ? "other" : proof && recent && score >= PROMISING_AT ? "promising" : proof || several ? "startup" : "unproven";
+  const group = kind ? "other" : proof || several || x.keep ? "startup" : "registered";
   return { group, score, why: why.sort((a, b) => b[0] - a[0]).map(([n, text]) => `${text} (+${n})`), ...(kind ? { kind } : {}) };
 }

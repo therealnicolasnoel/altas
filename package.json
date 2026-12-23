@@ -20,8 +20,8 @@
     "infra": "node scripts/infra.mjs",
     "trends": "node scripts/trends.mjs",
     "places": "node scripts/places.mjs",
-    "finland": "node scripts/finland/build.mjs && node scripts/expand.mjs && node scripts/fill.mjs && node scripts/portfolios.mjs && node scripts/closed.mjs && WEBSITES_APPLY=1 node scripts/websites.mjs",
-    "nordics": "node scripts/nordics/build.mjs NO SE DK && node scripts/expand.mjs && node scripts/fill.mjs && node scripts/portfolios.mjs && node scripts/closed.mjs && WEBSITES_APPLY=1 node scripts/websites.mjs",
+    "finland": "node scripts/finland/build.mjs && node scripts/expand.mjs && node scripts/fill.mjs && node scripts/portfolios.mjs && node scripts/closed.mjs && node scripts/relevance.mjs && WEBSITES_APPLY=1 node scripts/websites.mjs",
+    "nordics": "node scripts/nordics/build.mjs NO SE DK && node scripts/expand.mjs && node scripts/fill.mjs && node scripts/portfolios.mjs && node scripts/closed.mjs && node scripts/relevance.mjs && WEBSITES_APPLY=1 node scripts/websites.mjs",
     "predev": "node scripts/slim-data.mjs",
     "prebuild": "node scripts/slim-data.mjs"
   },

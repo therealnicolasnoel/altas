@@ -117,18 +117,19 @@ Every dot on the map is the same size, in one colour per object class: blue for 
 
 `npm run portfolios` ([`scripts/portfolios.mjs`](scripts/portfolios.mjs)) reads the public portfolio pages of European investors, following robots.txt, and links them to companies on the map by website, or by exact name in the investor's home region.
 
-## Startup groups
+## Startup filter
 
-Every company is put in one of four groups, shown at the top of the sidebar. Promising and Startups are on by default; a search always covers all four.
+`npm run relevance` ([`scripts/relevance.mjs`](scripts/relevance.mjs)) runs in every scrape and removes companies that are not startups. The rest are split in two, shown at the top of the sidebar; Startups is on by default and a search always covers both.
 
 | Group | Rule |
 |---|---|
-| Promising | Outside validation, something from the last three years, and an evidence score of 45 or more |
 | Startups | Outside validation: an investor, priced round, competitive award from the last seven years, accelerator, spinout or incubator listing, or two separate signs of traction |
-| Unproven | Only a register entry or an ordinary grant |
-| Not a startup | Over 15 years old without recent funding, consultancies and services, research and public bodies, exited, dormant |
+| Registered entities | Only a register entry or an ordinary grant |
+| Removed | Over 15 years old without recent funding, consultancies and services, research and public bodies, exited, dormant |
 
-The score (0-100) adds up public, dated evidence: rounds, investors, EIC Accelerator and national awards, patents, public contracts, clinical studies, web traffic and age. It measures how much evidence is public, not how good an investment is, and it is lower where funding data is thin (outside the Nordics). Each company page lists the points and reasons. The rules are in [`scripts/lib/relevance.mjs`](scripts/lib/relevance.mjs) and run when the site is built; `RELEVANCE_TEST=1 npm run relevance` tests them.
+Removed companies are listed with the reason in `scripts/data/not-startups.json`. They are judged again at every scrape, so one that raises money comes back. Companies edited by hand are never removed, and nothing is removed when an input file is missing or more than 35% of the dataset would go. `RELEVANCE_DRY=1` removes nothing, `RELEVANCE_TEST=1` tests the rules.
+
+Each company has an evidence score (0-100) that adds up public, dated evidence: rounds, investors, EIC Accelerator and national awards, patents, public contracts, clinical studies, web traffic and age. It measures how much evidence is public, not how good an investment is, and it is lower where funding data is thin (outside the Nordics). The company page lists the points and reasons. Rules: [`scripts/lib/relevance.mjs`](scripts/lib/relevance.mjs).
 
 ## Website finder
 

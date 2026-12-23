@@ -25,11 +25,12 @@ import { relevanceOf } from "./lib/relevance-data.mjs";
 
 const t = Date.now();
 const data = JSON.parse(await readFile(IN, "utf8"));
-const context = await relevanceOf(ROOT); // startup group and evidence score of every company
+const context = await relevanceOf(ROOT); // startup or registered entity, and evidence score of every company
 const details = new Map(); // country → { id: { sources, evidence, roundEvidence, traction } }
-const startups = data.startups.map((s) => {
+const startups = data.startups.flatMap((s) => {
   const { sources, evidence, completeness, tractionDetail, filled, vat, ...rest } = s;
   const cc = s.countryCode || "XX", rel = classify(s, context(s));
+  if (rel.group === "other" && context.complete) return []; // not a startup; scripts/relevance.mjs removes it at the next scrape
   const d = details.get(cc) ?? {};
   d[s.id] = { sources: sources ?? [], evidence: evidence ?? [], roundEvidence: Object.fromEntries((s.rounds ?? []).filter((r) => r.evidence).map((r) => [roundKey(r), r.evidence])), traction: tractionDetail ?? null, ...(filled && Object.keys(filled).length ? { filled } : {}), ...(rel.why.length ? { why: rel.why } : {}), ...(rel.kind ? { kind: rel.kind } : {}) };
   details.set(cc, d);
@@ -38,7 +39,7 @@ const startups = data.startups.map((s) => {
   const out = { ...rest, group: rel.group, score: rel.score, src, rounds: (s.rounds ?? []).map(({ evidence: _e, ...r }) => r) };
   delete out.latestRound;
   for (const k of Object.keys(out)) if (out[k] == null) delete out[k];
-  return out;
+  return [out];
 });
 
 await rm(OUT_DIR, { recursive: true, force: true });

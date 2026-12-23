@@ -68,8 +68,8 @@ export interface TractionDetail {
   grants: { org: string; orgId: string; count: number; projects: { title: string; funder: string | null; start: string | null; category: string | null; url: string }[] } | null;
 }
 
-/** promising / startup / unproven / other: scripts/lib/relevance.mjs */
-export type StartupGroup = "promising" | "startup" | "unproven" | "other";
+/** Rules: scripts/lib/relevance.mjs. "other" is removed from the dataset on every scrape. */
+export type StartupGroup = "startup" | "registered" | "other";
 
 export interface Startup {
   group?: StartupGroup;

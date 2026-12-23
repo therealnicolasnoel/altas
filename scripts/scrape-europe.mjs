@@ -6,6 +6,7 @@
  *      + coverage step: official startup lists and Europe-wide datasets   scripts/expand.mjs
  *      + gaps filled from registers and EU grant files, investor portfolios   scripts/fill.mjs, scripts/portfolios.mjs
  *      + closed companies removed, by official register status   scripts/closed.mjs
+ *      + companies that are not startups removed   scripts/relevance.mjs
  *      + missing websites found and verified   scripts/websites.mjs
  *   3. per-country report in startups.json
  *   4. signals (patents, contracts, grants, news) linked to the companies
@@ -53,6 +54,8 @@ step("scripts/fill.mjs");
 step("scripts/portfolios.mjs");
 // Remove companies that official registers list as dissolved, bankrupt or in liquidation.
 step("scripts/closed.mjs");
+// Remove companies that are not startups: established, consultancies, public bodies, exited, dormant.
+step("scripts/relevance.mjs");
 // Find missing websites (time-boxed with WEBSITES_MINUTES; continues where the last run stopped).
 step("scripts/websites.mjs");
 
@@ -68,8 +71,6 @@ await writeFile(OUT, JSON.stringify(data));
 // Keyless enrichment (cached, incremental): web rank, hiring, registers, research, UK grants.
 step("scripts/enrich.mjs");
 if (!args.includes("--no-signals")) step("scripts/build-signals.mjs");
-// EU award dates for the startup groups; the groups themselves are computed when the site is built.
-step("scripts/relevance.mjs");
 
 console.log("\nCountry            confirmed  candidates  source");
 for (const c of data.countries.filter((x) => isos.includes(x.iso))) {

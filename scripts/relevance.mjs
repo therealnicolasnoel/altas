@@ -1,8 +1,12 @@
 #!/usr/bin/env node
 /**
- * Startup groups (rules in scripts/lib/relevance.mjs; applied to the site's data by scripts/slim-data.mjs).
+ * Startup filter: removes companies that are not startups from the dataset. Part of every scrape, before the website
+ * finder. Rules in scripts/lib/relevance.mjs; the startup / registered split is computed by scripts/slim-data.mjs.
+ * Every removal is listed with its reason in scripts/data/not-startups.json. Nothing is blocked for good: a company that
+ * later raises money or wins an award passes the rules at the next scrape and is back.
  *
- *   npm run relevance        refresh EU award dates from CORDIS and print how the companies are grouped
+ *   npm run relevance        refresh EU award dates from CORDIS, then remove what is not a startup
+ *   RELEVANCE_DRY=1          print only, remove nothing
  *   RELEVANCE_OFFLINE=1      skip the refresh
  *   RELEVANCE_TEST=1         also test the rules: investor-backed companies with that evidence hidden, and random picks
  */
@@ -14,7 +18,8 @@ import { csv, zipText } from "./expand/lib.mjs";
 import { relevanceOf } from "./lib/relevance-data.mjs";
 import { classify, GROUPS } from "./lib/relevance.mjs";
 
-const S = JSON.parse(await readFile(resolve(ROOT, "public/data/startups.json"), "utf8")).startups;
+const OUT = resolve(ROOT, "public/data/startups.json"), LOG = resolve(ROOT, "scripts/data/not-startups.json");
+const data = JSON.parse(await readFile(OUT, "utf8")), S = data.startups;
 const FILE = resolve(ROOT, "scripts/data/cordis-activity.json");
 
 // Year of each company's last EU project, and of its competitive awards (EIC Accelerator, SME Instrument).
@@ -56,4 +61,29 @@ if (process.env.RELEVANCE_TEST) {
     console.log(`\n## ${k} ${l.length}`);
     for (let i = 0; i < 16; i++) { const s = l[Math.floor(((i + 0.37) * l.length) / 16)], r = res.get(s); console.log(`  ${r.score} ${s.name} ${s.countryCode} ${s.founded ?? "?"} | ${r.kind ?? ""} ${r.why.slice(0, 3).join("; ")}`.slice(0, 210)); }
   }
+}
+
+// ---------- remove ----------
+const drop = S.filter((s) => res.get(s).group === "other");
+if (process.env.RELEVANCE_DRY || process.env.RELEVANCE_TEST) console.log(`  dry run: ${drop.length} of ${S.length} would be removed`);
+else if (!ctx.complete) console.warn("  ! signals, trends, award dates or overrides are missing: nothing removed");
+else if (drop.length > S.length * 0.35) console.warn(`  ! ${drop.length} of ${S.length} would be removed, more than expected: nothing removed, check the rules or sources`);
+else {
+  const log = JSON.parse(await readFile(LOG, "utf8").catch(() => "{}")), today = new Date().toISOString().slice(0, 10);
+  for (const s of S) if (res.get(s).group !== "other") delete log[s.id]; // came back
+  for (const s of drop) log[s.id] = { name: s.name, cc: s.countryCode, why: res.get(s).kind, since: log[s.id]?.since ?? today };
+  data.startups = S.filter((s) => res.get(s).group !== "other");
+  data.count = data.startups.length;
+  const here = new Set(data.startups.map((s) => s.id)), n2 = (cc, t) => data.startups.filter((s) => s.countryCode === cc && (!t || (s.tier === "candidate") === (t === "candidate"))).length;
+  for (const c of data.countries ?? []) Object.assign(c, { total: n2(c.iso), confirmed: n2(c.iso, "confirmed"), candidates: n2(c.iso, "candidate") });
+  await writeFile(OUT, JSON.stringify(data));
+  await writeFile(LOG, JSON.stringify(log));
+  // Signals and trend records no longer point at removed companies.
+  const SIG = resolve(ROOT, "public/data/signals.json"), TR = resolve(ROOT, "public/data/trends.json");
+  const sig = JSON.parse(await readFile(SIG, "utf8")), tr = JSON.parse(await readFile(TR, "utf8"));
+  for (const x of sig.signals) if (x.startupIds?.some((id) => !here.has(id))) x.startupIds = x.startupIds.filter((id) => here.has(id));
+  for (const id of Object.keys(tr.byCompany)) if (!here.has(id)) delete tr.byCompany[id];
+  await writeFile(SIG, JSON.stringify(sig));
+  await writeFile(TR, JSON.stringify(tr));
+  console.log(`✓ ${drop.length} non-startups removed · ${S.length} → ${data.startups.length} companies`);
 }

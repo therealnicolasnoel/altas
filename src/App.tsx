@@ -47,7 +47,7 @@ export default function App() {
   const [countries, setCountries] = useState<Set<string>>(new Set());
   const [withSignals, setWithSignals] = useState<Set<SignalCategory>>(new Set());
   const [sort, setSort] = useState<SortKey>("evidence");
-  // Which groups of companies are shown (promising and startups by default).
+  // Which groups of companies are shown (startups by default).
   const [groups, setGroups] = useState<Set<StartupGroup>>(loadGroups);
   const toggleGroup = (k: StartupGroup) => { const n = toggle(groups, k); if (!n.size) return; setGroups(n); saveGroups(n); };
   const [selectedId, setSelectedId] = useState<string | null>(null);

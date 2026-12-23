@@ -39,7 +39,7 @@ export default function Inspector({ startup: s, hidden = [], signals, coverage, 
         </Callout>
       )}
       <div className="group-box" style={{ ["--c" as string]: grp.color }} title={grp.help}>
-        <div><b>{grp.label}</b><span className="mono">evidence {s.score ?? "—"}/100</span></div>
+        <div><b>{grp.one}</b><span className="mono">evidence {s.score ?? "—"}/100</span></div>
         {s.groupKind && <p>{s.groupKind}</p>}
         {s.groupWhy && s.groupWhy.length > 0 ? <ul>{s.groupWhy.map((w) => <li key={w}>{w}</li>)}</ul> : !s.groupKind && <p className="dim">No outside evidence found in the public sources yet.</p>}
       </div>
