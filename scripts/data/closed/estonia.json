@@ -1,0 +1,46 @@
+{
+ "cs-aware-corporation": {
+  "name": "Cs-Aware Corporation",
+  "state": "liquidation",
+  "date": null,
+  "register": "e-Business Register Estonia",
+  "regId": "16083086",
+  "regName": "CS-Aware Corporation OÜ",
+  "match": "name",
+  "town": " Tallinn",
+  "url": "https://ariregister.rik.ee/eng/company/16083086"
+ },
+ "digital-sputnik": {
+  "name": "Digital Sputnik",
+  "state": "bankrupt",
+  "date": null,
+  "register": "e-Business Register Estonia",
+  "regId": "12603353",
+  "regName": "Digital Sputnik Lighting OÜ",
+  "match": "name",
+  "town": " Tallinn",
+  "url": "https://ariregister.rik.ee/eng/company/12603353"
+ },
+ "osauhing-fibrotx": {
+  "name": "Osauhing Fibrotx",
+  "state": "liquidation",
+  "date": null,
+  "register": "e-Business Register Estonia",
+  "regId": "11183541",
+  "regName": "Osaühing FibroTx",
+  "match": "name",
+  "town": " Tallinn",
+  "url": "https://ariregister.rik.ee/eng/company/11183541"
+ },
+ "saad-pharmaceuticals": {
+  "name": "Saad Pharmaceuticals",
+  "state": "liquidation",
+  "date": null,
+  "register": "e-Business Register Estonia",
+  "regId": "16443544",
+  "regName": "Saad Pharmaceuticals OÜ",
+  "match": "name",
+  "town": " Tallinn",
+  "url": "https://ariregister.rik.ee/eng/company/16443544"
+ }
+}

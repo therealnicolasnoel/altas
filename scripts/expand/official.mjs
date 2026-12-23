@@ -1,4 +1,5 @@
 // Official startup lists and public innovation programmes: Italy, France, Portugal, UK, EU GovTech.
+import { fromStream } from "../lib/industry.mjs";
 import { europeanCountry, prettyCompanyName } from "../lib/util.mjs";
 import { get, pool } from "../enrich/lib.mjs";
 import { NOT_STARTUP, csv, download, short, site, xlsxRows, year } from "./lib.mjs";
@@ -110,7 +111,7 @@ export async function innovateUk() {
   });
   return [...orgs.values()].map((o) => {
     const g = at.get(o.postcode);
-    return { name: prettyCompanyName(o.name), legalName: o.name, country: "United Kingdom", businessId: o.crn, tier: "candidate", tags: ["Innovate UK"], hqCity: o.city, industry: o.sector && !/^(GFA|n\/?a|)$/i.test(o.sector) ? short(o.sector, 60) : null,
+    return { name: prettyCompanyName(o.name), legalName: o.name, country: "United Kingdom", businessId: o.crn, tier: "candidate", tags: ["Innovate UK"], hqCity: o.city, industry: fromStream(o.sector),
       lat: g?.latitude, lon: g?.longitude, geoPrecision: g ? "address" : null, summary: short(o.title && o.desc && !/^no public description/i.test(o.desc.trim()) ? `${o.title}: ${o.desc}` : o.title),
       sources: [{ name: "Innovate UK funded projects", url: PAGE }], evidence: [`${o.n} Innovate UK project${o.n > 1 ? "s" : ""}, £${Math.round(o.gbp / 1e3).toLocaleString("en-GB")}K offered, latest ${o.last}`] };
   });

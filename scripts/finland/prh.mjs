@@ -31,8 +31,8 @@ async function download() {
 }
 
 /** Stream the 1.5 GB array without loading it: yield each top-level object's JSON text. */
-async function* objects() {
-  const proc = spawn("unzip", ["-p", ZIP]);
+export async function* objects(file = ZIP) {
+  const proc = spawn("unzip", ["-p", file]);
   let depth = 0, inStr = false, esc = false, start = -1, carry = "";
   for await (const chunk of proc.stdout) {
     const s = carry + chunk.toString("utf8");

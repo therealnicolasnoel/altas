@@ -23,6 +23,7 @@ export default function Inspector({ startup: s, hidden = [], signals, coverage, 
       description="No grants, patents or public contracts matched this company in the current signal sweep." />
   );
   const sec = sectorOf(s.industry);
+  const from = (k: string) => s.filled?.[k] ? <span className="dim sans"> · {s.filled[k]}</span> : null;
   const host = s.website?.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
   const r = s.latestRound;
   const show = (k: string) => !hidden.includes(k);
@@ -58,13 +59,13 @@ export default function Inspector({ startup: s, hidden = [], signals, coverage, 
             </td>
           </tr>}
           {show("sector") && <tr><th>Sector</th><td><span className="sector-chip" style={{ background: sec.color }} />{sec.key}</td></tr>}
-          {show("industry") && <tr><th>Industry</th><td>{s.industry ?? "—"}</td></tr>}
+          {show("industry") && <tr><th>Industry</th><td>{s.industry ?? "—"}{from("industry")}</td></tr>}
           {show("hq") && <tr><th>Headquarters</th><td>{flag(s.countryCode)} {s.hqCity ? `${s.hqCity}, ` : ""}{s.country}</td></tr>}
           {show("coords") && <tr><th>Coordinates</th><td className="mono">{fmtCoord(s.lat, s.lon)} <span className="dim">[{s.geoPrecision}]</span></td></tr>}
-          {show("founded") && <tr><th>Founded</th><td className="mono">{s.founded ?? "—"}</td></tr>}
+          {show("founded") && <tr><th>Founded</th><td className="mono">{s.founded ?? "—"}{from("founded")}</td></tr>}
           {show("employees") && <tr><th>Team size</th><td className="mono">{fmtNum(s.employees)}</td></tr>}
           {show("founders") && <tr><th>Founders</th><td>{s.founders.length ? s.founders.join(", ") : "—"}</td></tr>}
-          {show("website") && <tr><th>Website</th><td>{s.website ? <a href={s.website} target="_blank" rel="noreferrer">{host}</a> : "—"}</td></tr>}
+          {show("website") && <tr><th>Website</th><td>{s.website ? <a href={s.website} target="_blank" rel="noreferrer">{host}</a> : "—"}{from("website")}</td></tr>}
           {show("yc") && s.yc && <tr><th>Y Combinator</th><td><a href={s.yc.url} target="_blank" rel="noreferrer">{s.yc.batch}</a>{s.yc.stage && <span className="dim"> · {s.yc.stage} stage</span>}</td></tr>}
           {show("tags") && s.tags.length > 0 && <tr><th>Tags</th><td className="tag-cell">{s.tags.map((t) => <Tag key={t} minimal>{t}</Tag>)}</td></tr>}
           {show("businessId") && s.businessId && <tr><th>{registerOf(s.countryCode)?.label ?? "Business ID"}</th><td className="mono">{registerOf(s.countryCode)
@@ -131,7 +132,7 @@ export default function Inspector({ startup: s, hidden = [], signals, coverage, 
   const investors = nInvestors ? (
     <div className="inspector-body">
       {s.investors.length > 0 && <>
-        <div className="panel-header"><span>Lead investors <span className="dim">(from funding rounds)</span></span></div>
+        <div className="panel-header"><span>Investors <span className="dim">(funding rounds and portfolio pages)</span></span></div>
         <table className="props">
           <tbody>
             {s.investors.map((i) => <tr key={i.id}><th className="inv-name">{i.name}</th><td className="dim">{i.round}</td></tr>)}

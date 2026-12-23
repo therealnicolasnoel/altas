@@ -106,6 +106,8 @@ export interface Startup {
   traction?: Traction;
   src?: string[]; // ontology discovery-source groups (scripts/slim-data.mjs)
   tractionDetail?: TractionDetail | null;
+  /** Where gap-filled values came from (scripts/fill.mjs), e.g. { founded: "Companies House" }. */
+  filled?: Record<string, string>;
 }
 
 export interface Dataset {

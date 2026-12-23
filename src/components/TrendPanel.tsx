@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Spinner, Switch } from "@blueprintjs/core";
 import type { Startup } from "../types";
 import { DATASETS, TRENDS, summarise, trendMembers, type TrendData, type TrendDef } from "../trends";
@@ -15,9 +15,11 @@ interface Props {
   onMap: boolean;
   onOnMap: (v: boolean) => void;
   onOpen: (id: string) => void;
+  signalTabs: ReactNode; // second section, under the trends
+  signalDetail: ReactNode | null; // shown instead of a trend when a signal type is picked
 }
 
-export default function TrendPanel({ pool, data, active, onActive, onMap, onOnMap, onOpen }: Props) {
+export default function TrendPanel({ pool, data, active, onActive, onMap, onOnMap, onOpen, signalTabs, signalDetail }: Props) {
   const counts = useMemo(() => new Map(TRENDS.map((t) => [t.key, trendMembers(t, pool, data).length])), [pool, data]);
   const def = TRENDS.find((t) => t.key === active) ?? null;
   return (
@@ -30,8 +32,9 @@ export default function TrendPanel({ pool, data, active, onActive, onMap, onOnMa
           </button>
         ))}
       </div>
-      {def ? <TrendDetail key={def.key} def={def} pool={pool} data={data} onMap={onMap} onOnMap={onOnMap} onOpen={onOpen} />
-        : <div className="trend-empty dim">Pick a trend to see what the data shows, the research behind it, and plot it on the map.</div>}
+      {signalTabs}
+      {signalDetail ?? (def ? <TrendDetail key={def.key} def={def} pool={pool} data={data} onMap={onMap} onOnMap={onOnMap} onOpen={onOpen} />
+        : <div className="trend-empty dim">Pick a trend or signal type to see its data and plot it on the map.</div>)}
     </div>
   );
 }

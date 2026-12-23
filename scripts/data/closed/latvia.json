@@ -1,0 +1,79 @@
+{
+ "eurolcds": {
+  "name": "Eurolcds",
+  "state": "dissolved",
+  "date": "2026-05-08",
+  "register": "Register of Enterprises Latvia",
+  "regId": "41203040030",
+  "regName": "EUROLCDS",
+  "match": "id",
+  "town": "Ventspils",
+  "url": "https://info.ur.gov.lv/#/legal-entity/41203040030"
+ },
+ "rubber-products": {
+  "name": "Rubber Products",
+  "state": "dissolved",
+  "date": "2020-03-12",
+  "register": "Register of Enterprises Latvia",
+  "regId": "40103291527",
+  "regName": "Rubber products",
+  "match": "id",
+  "town": "Rīga",
+  "url": "https://info.ur.gov.lv/#/legal-entity/40103291527"
+ },
+ "hee-photonic-labs": {
+  "name": "Hee Photonic Labs",
+  "state": "dissolved",
+  "date": "2026-03-03",
+  "register": "Register of Enterprises Latvia",
+  "regId": "50003953461",
+  "regName": "HEE Photonic Labs",
+  "match": "id",
+  "town": "Rīga",
+  "url": "https://info.ur.gov.lv/#/legal-entity/50003953461"
+ },
+ "bjb": {
+  "name": "Bjb",
+  "state": "dissolved",
+  "date": "2023-02-01",
+  "register": "Register of Enterprises Latvia",
+  "regId": "40003904888",
+  "regName": "BJB",
+  "match": "id",
+  "town": "Rīga",
+  "url": "https://info.ur.gov.lv/#/legal-entity/40003904888"
+ },
+ "emi-electronics": {
+  "name": "EMI Electronics",
+  "state": "dissolved",
+  "date": "2021-09-15",
+  "register": "Register of Enterprises Latvia",
+  "regId": "40103749172",
+  "regName": "EMI Electronics",
+  "match": "id",
+  "town": "Rīga",
+  "url": "https://info.ur.gov.lv/#/legal-entity/40103749172"
+ },
+ "hansamatrix-innovation": {
+  "name": "Hansamatrix Innovation",
+  "state": "dissolved",
+  "date": "2025-04-04",
+  "register": "Register of Enterprises Latvia",
+  "regId": "40103814400",
+  "regName": "HansaMatrix Innovation SIA",
+  "match": "id",
+  "town": "Mārupes nov.",
+  "url": "https://info.ur.gov.lv/#/legal-entity/40103814400"
+ },
+ "ebaltics": {
+  "name": "eBaltics",
+  "state": "dissolved",
+  "date": "2015-07-27",
+  "register": "Register of Enterprises Latvia",
+  "regId": "40103685736",
+  "regName": "E-Baltics",
+  "match": "name",
+  "town": "Rīga",
+  "url": "https://info.ur.gov.lv/#/legal-entity/40103685736"
+ }
+}

@@ -1,7 +1,7 @@
 import TrendPanel from "./components/TrendPanel";
 import { TRENDS, trendMembers, type TrendData } from "./trends";
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
-import { Alignment, Button, HTMLSelect, Icon, InputGroup, Navbar, NonIdealState, Spinner, Switch, Tag, Tooltip } from "@blueprintjs/core";
+import { Alignment, Button, HTMLSelect, Icon, InputGroup, Navbar, NonIdealState, Spinner, Tooltip } from "@blueprintjs/core";
 import type { Dataset, Signal, SignalCategory, SignalDataset, Startup } from "./types";
 import { ROUND_BUCKETS, roundBucket, valuationBucket, type RoundBucket, type ValuationBucket } from "./buckets";
 import { MAP_CATEGORIES, PERIODS, SIGNAL_CATEGORIES, withinPeriod, type PeriodKey } from "./signals";
@@ -11,7 +11,7 @@ import CursorReadout from "./components/CursorReadout";
 import MapView, { C_INFRA, C_SIGNAL, C_STARTUP, type TracPoint } from "./components/MapView";
 import Inspector from "./components/Inspector";
 import SignalInspector from "./components/SignalInspector";
-import SignalsFeed from "./components/SignalsFeed";
+import { SignalDetail, SignalTabs } from "./components/SignalTypePanel";
 import FacetPanel from "./components/FacetPanel";
 import { applyOverrides, emptyOverrides, type Overrides } from "./overrides";
 import { activeIsos, emptyCoverage, type Coverage } from "./coverage";
@@ -23,7 +23,7 @@ import { investorLinks } from "./links";
 import { SOURCES, TRACTION_LAYERS, applyView, loadView, saveView, signalSourceOf, type OntologyView as View } from "./ontology";
 
 type SortKey = "valuation" | "recent" | "signals" | "name" | "web" | "hiring" | "research";
-type Module = "map" | "signals" | "ontology";
+type Module = "map" | "ontology";
 
 const toggle = <T,>(set: Set<T>, v: T) => {
   const n = new Set(set);
@@ -32,6 +32,8 @@ const toggle = <T,>(set: Set<T>, v: T) => {
 };
 const getJson = <T,>(path: string) =>
   fetch(`${import.meta.env.BASE_URL}${path}`).then((r) => (r.ok ? (r.json() as Promise<T>) : Promise.reject(new Error(`HTTP ${r.status}`))));
+
+const NO_SIGNALS: Signal[] = [];
 
 export default function App() {
   const [data, setData] = useState<Dataset | null>(null);
@@ -65,6 +67,10 @@ export default function App() {
   const [trendData, setTrendData] = useState<TrendData | null>(null);
   const [trendKey, setTrendKey] = useState<string | null>(null);
   const [trendOnMap, setTrendOnMap] = useState(true);
+  // Sidebar: either a trend or a signal type is open, never both.
+  const [signalKey, setSignalKey] = useState<SignalCategory | null>(null);
+  const pickTrend = (k: string | null) => { setTrendKey(k); setSignalKey(null); };
+  const pickSignal = (k: SignalCategory | null) => { setSignalKey(k); setTrendKey(null); };
   useEffect(() => { getJson<TrendData>("data/trends.json").then(setTrendData).catch(() => {}); }, []);
   const [world, setWorldState] = useState<World>(loadWorld);
   const setWorld = (w: World) => { setWorldState(w); saveWorld(w); };
@@ -214,7 +220,7 @@ export default function App() {
   const selected = selectedFull?.id === selectedBase?.id ? selectedFull : selectedBase;
   const selectedSignal = selectedSignalId ? signals.find((s) => s.id === selectedSignalId) ?? null : null;
   const openStartup = useCallback((id: string | null) => { setSelectedSignalId(null); setSelectedId(id); if (id) { setModule("map"); setSheetOpen(false); } }, []);
-  const openSignal = (id: string | null) => { setSelectedId(null); setSelectedSignalId(id); if (id) setModule("map"); };
+  const openSignal = (id: string | null) => { setSelectedId(null); setSelectedSignalId(id); if (id) { setModule("map"); setSheetOpen(false); } };
   const filtersActive = rounds.size + valuations.size + countries.size + withSignals.size + (query ? 1 : 0) + (coveredOnly ? 1 : 0);
   const clearFilters = () => { setRounds(new Set()); setValuations(new Set()); setCountries(new Set()); setWithSignals(new Set()); setQuery(""); setCoveredOnly(false); };
 
@@ -293,23 +299,29 @@ export default function App() {
       sites.push({ id: s.id, layer: "trial", lon: x.lon, lat: x.lat, color: trendDef.color, r: 1, label: `${t.id} · ${x.city}`, name: s.name });
     return { members, linkedIds: linkedIds.slice(0, 3000), sites };
   }, [trendDef, trendOnMap, filtered, trendData]);
+  // A picked signal type shows its own signals and the companies they are linked to.
+  const signalMap = useMemo(() => {
+    if (!signalKey || !trendOnMap) return null;
+    const list = signals.filter((s) => s.category === signalKey && withinPeriod(s, layerPeriod) && (!countries.size || isoFilter.has(s.countryCode ?? "")));
+    const ids = new Set(list.flatMap((s) => s.startupIds));
+    return { signals: list.filter((s) => s.lat != null), members: filtered.filter((s) => ids.has(s.id)) };
+  }, [signalKey, trendOnMap, signals, layerPeriod, countries, isoFilter, filtered]);
+  const shownSignals = signalMap ? signalMap.signals : trendMap ? NO_SIGNALS : mapSignals;
   return (
     <div className="app">
       <Navbar className={`app-nav ${query ? "has-query" : ""}`}>
         <Navbar.Group align={Alignment.LEFT}>
           <div className="app-logo"><span className="app-logo-mark">◆</span></div>
           <Navbar.Divider />
-          {(["map", "signals", "ontology"] as const).map((m) => (
+          {(["map", "ontology"] as const).map((m) => (
             <Button
               key={m}
               minimal
               small
               active={module === m}
-              icon={{ map: "globe-network", signals: "pulse", ontology: "layout-hierarchy" }[m] as never}
+              icon={{ map: "globe-network", ontology: "layout-hierarchy" }[m] as never}
               text={m[0].toUpperCase() + m.slice(1)}
               onClick={() => setModule(m)}
-              rightIcon={m === "signals" && signals.length ? <Tag minimal round className="soon-tag">{signals.length}</Tag>
-                : undefined}
             />
           ))}
         </Navbar.Group>
@@ -328,7 +340,11 @@ export default function App() {
 
       <div className="app-body">
         <aside className={`panel left ${sheetOpen ? "sheet-open" : ""}`}>
-          <TrendPanel pool={pool} data={trendData} active={trendKey} onActive={setTrendKey} onMap={trendOnMap} onOnMap={setTrendOnMap} onOpen={(id) => openStartup(id)} />
+          <div className="sheet-handle" role="button" aria-expanded={sheetOpen} onClick={() => setSheetOpen((v) => !v)}><i /><span>{sheetOpen ? "Show map" : "Trends & signals"}</span></div>
+          <TrendPanel pool={pool} data={trendData} active={trendKey} onActive={pickTrend} onMap={trendOnMap} onOnMap={setTrendOnMap} onOpen={(id) => openStartup(id)}
+            signalTabs={<SignalTabs signals={signals} period={layerPeriod} active={signalKey} onActive={pickSignal} />}
+            signalDetail={signalKey ? <SignalDetail key={signalKey} category={signalKey} signals={signals} period={layerPeriod} onPeriod={setLayerPeriod} onMap={trendOnMap} onOnMap={setTrendOnMap}
+              startupsById={startupsById} onOpenStartup={openStartup} onOpenSignal={openSignal} /> : null} />
         </aside>
 
         <main className="map-wrap">
@@ -339,10 +355,10 @@ export default function App() {
           ) : (
             <>
               <MapView
-                startups={trendMap ? trendMap.members : filtered}
+                startups={signalMap ? signalMap.members : trendMap ? trendMap.members : filtered}
                 selectedId={selectedId}
                 onSelect={openStartup}
-                signals={trendMap ? [] : mapSignals}
+                signals={shownSignals}
                 selectedSignalId={selectedSignalId}
                 onSelectSignal={openSignal}
                 highlightIds={trendMap?.linkedIds ?? []}
@@ -370,11 +386,6 @@ export default function App() {
                     worldCounts={{ ...(placeData ? { osm: placeData.places.filter((p) => placeSource(p.c) === "osm" && p.c !== "event").length, peeringdb: placeData.places.filter((p) => placeSource(p.c) === "peeringdb").length, wri: placeData.places.filter((p) => p.c === "plant").length } : {}), ...(regionData ? { eurostat: regionData.features.length } : {}) }} />
                 </div>
               )}
-              {module === "signals" && (
-                <div className="module-overlay solid">
-                  <SignalsFeed signals={signals} startupsById={startupsById} onOpenStartup={openStartup} onOpenSignal={openSignal} />
-                </div>
-              )}
             </>
           )}
         </main>
@@ -389,7 +400,7 @@ export default function App() {
       <footer className="statusbar mono">
         <span><span className="live-dot" /> {data ? "DATASET LOADED" : "CONNECTING"}</span>
         <span>{filtered.length}/{all.length} OBJECTS</span>
-        <span>{mapSignals.length} SIGNALS ON MAP</span>
+        <span>{shownSignals.length} SIGNALS ON MAP</span>
         {tracOn && <span>{tracPoints.length} TRACTION POINTS</span>}
         {mapPlaces.length > 0 && <span>{mapPlaces.length} PLACES</span>}
         {view.off.length > 0 && <a className="clear-link" onClick={() => setModule("ontology")}>{view.off.length} SOURCE{view.off.length > 1 ? "S" : ""} OFF</a>}

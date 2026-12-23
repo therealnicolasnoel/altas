@@ -6,7 +6,7 @@ A dark-themed (Blueprint) map of European startups. Live: https://therealnicolas
 - **Filters**: latest round, valuation band, country, search (`/`) across names, founders, cities, tags and lead investors.
 - **Everything shown**: every scraped company is on the map from the start, whatever its source or how complete its profile is.
 - **Profile**: properties (incl. sector/industry), latest round, extracted funding history with source sentences, lead investors, provenance; linked **Signals**.
-- **Signals**: research commercialisation, pre-inception and early-traction signals drawn as rings on the map (toggle per type and period), plus a **Signals** feed.
+- **Signals**: research commercialisation, pre-inception and early-traction signals drawn as rings on the map (toggle per type and period). The sidebar lists the signal types under the trends: picking one shows its records, newest first, and plots them with the companies they are linked to.
 
 ## Curation (edited in the repo)
 
@@ -71,7 +71,7 @@ Matching is on the company's own domain first, then its name (and city for regis
 
 ## Ontology
 
-All controls live in the **Ontology** module, drawn as a stacked wireframe of layers. Map layers on top: Companies (filters and the object list), Signals, Traction, Investor network, Infrastructure & places, Regional economy, Terrain & 3D. Model layers below: Properties, Object types, All data sources. Selecting a plane opens its controls, an on-map switch where it has one, and the sources that feed it, each of which can be switched off. Presets (Everything, Official records only, Traction scout, Deep-tech / research) apply to the whole stack. The left sidebar is kept as an empty placeholder for now.
+All controls live in the **Ontology** module, drawn as a stacked wireframe of layers. Map layers on top: Companies (filters and the object list), Signals, Traction, Investor network, Infrastructure & places, Regional economy, Terrain & 3D. Model layers below: Properties, Object types, All data sources. Selecting a plane opens its controls, an on-map switch where it has one, and the sources that feed it, each of which can be switched off. Presets (Everything, Official records only, Traction scout, Deep-tech / research) apply to the whole stack. The left sidebar holds the trends and signal types.
 
 ## Traction layer
 
@@ -110,6 +110,18 @@ Not included (need an API key, a server-side proxy or raise privacy concerns): W
 ## Map rendering
 
 Every dot on the map is the same size, in one colour per object class: blue for startups (and traction), pink for signals, amber for infrastructure and places. Startups keep three brightness levels: faint with no data, medium with data, bright when funded in the last 24 months or valued. Labels are progressive: valued companies get small uppercase callouts from country zoom, every company with data is named from city zoom, and the rest at street level.
+
+## Gap filling
+
+`npm run fill` ([`scripts/fill.mjs`](scripts/fill.mjs)) fills empty founding years, industries, company numbers, websites and staff counts, and never overwrites a value. `filled` on each company records the source of each value. Sources: VAT numbers, websites and project topics in the CORDIS grant files; Companies House, Bolagsverket, Brønnøysund and PRH bulk files; SIRENE. A founding year from a register is the registration year. It also merges records with the same company number and marks UK companies that file dormant accounts (`dormant`).
+
+`npm run portfolios` ([`scripts/portfolios.mjs`](scripts/portfolios.mjs)) reads the public portfolio pages of European investors, following robots.txt, and links them to companies on the map by website, or by exact name in the investor's home region.
+
+## Closed companies
+
+`npm run closed` ([`scripts/closed.mjs`](scripts/closed.mjs)) removes companies that an official register lists as dissolved, bankrupt or in liquidation: Companies House, BODACC and SIRENE (France), Bolagsverket, Brønnøysund, PRH, CRO (Ireland), and the Latvian and Estonian registers; GLEIF elsewhere. Each verdict, with its date and register link, is kept in `scripts/data/closed/`, so a removed company stays out when the sources are scraped again. `CLOSED_DRY=1` reports without changing anything.
+
+Matching is by company number. A name-only match needs the exact legal name, no live company with that name, and a second sign (same town, or the website's domain is gone). Kept: companies in administration or restructuring, strike-off proposals, mergers the register identifies, and companies that raised money after the closing date. Germany, Spain, the Netherlands, Italy and most of Eastern Europe have no open register with status, so only the few closures in GLEIF are found there.
 
 ## Coverage step
 
