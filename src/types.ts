@@ -68,7 +68,14 @@ export interface TractionDetail {
   grants: { org: string; orgId: string; count: number; projects: { title: string; funder: string | null; start: string | null; category: string | null; url: string }[] } | null;
 }
 
+/** promising / startup / unproven / other: scripts/lib/relevance.mjs */
+export type StartupGroup = "promising" | "startup" | "unproven" | "other";
+
 export interface Startup {
+  group?: StartupGroup;
+  score?: number; // 0-100, how much public evidence there is
+  groupWhy?: string[]; // points and reasons behind the score (loaded with the company panel)
+  groupKind?: string; // why it is not counted as a startup
   id: string;
   name: string;
   legalName: string | null;

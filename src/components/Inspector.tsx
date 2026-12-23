@@ -3,6 +3,7 @@ import { Button, Callout, NonIdealState, Tab, Tabs, Tag, Icon, Tooltip } from "@
 import type { Round, Signal, Startup } from "../types";
 import SignalCard from "./SignalCard";
 import { COVERAGE_HELP, type CountryCoverage } from "../coverage";
+import { GROUPS, groupOf } from "../groups";
 import { sectorOf } from "../sectors";
 import { roundColor } from "../buckets";
 import { flag, fmtCoord, fmtNum, fmtUsdB } from "../format";
@@ -23,6 +24,7 @@ export default function Inspector({ startup: s, hidden = [], signals, coverage, 
       description="No grants, patents or public contracts matched this company in the current signal sweep." />
   );
   const sec = sectorOf(s.industry);
+  const grp = GROUPS.find((g) => g.key === groupOf(s))!;
   const from = (k: string) => s.filled?.[k] ? <span className="dim sans"> · {s.filled[k]}</span> : null;
   const host = s.website?.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
   const r = s.latestRound;
@@ -36,6 +38,11 @@ export default function Inspector({ startup: s, hidden = [], signals, coverage, 
           HQ city unknown — plotted near the {s.country} capital.
         </Callout>
       )}
+      <div className="group-box" style={{ ["--c" as string]: grp.color }} title={grp.help}>
+        <div><b>{grp.label}</b><span className="mono">evidence {s.score ?? "—"}/100</span></div>
+        {s.groupKind && <p>{s.groupKind}</p>}
+        {s.groupWhy && s.groupWhy.length > 0 ? <ul>{s.groupWhy.map((w) => <li key={w}>{w}</li>)}</ul> : !s.groupKind && <p className="dim">No outside evidence found in the public sources yet.</p>}
+      </div>
       <div className="panel-header"><span>Properties</span></div>
       <table className="props">
         <tbody>

@@ -68,6 +68,8 @@ await writeFile(OUT, JSON.stringify(data));
 // Keyless enrichment (cached, incremental): web rank, hiring, registers, research, UK grants.
 step("scripts/enrich.mjs");
 if (!args.includes("--no-signals")) step("scripts/build-signals.mjs");
+// EU award dates for the startup groups; the groups themselves are computed when the site is built.
+step("scripts/relevance.mjs");
 
 console.log("\nCountry            confirmed  candidates  source");
 for (const c of data.countries.filter((x) => isos.includes(x.iso))) {

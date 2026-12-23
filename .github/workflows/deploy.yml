@@ -57,7 +57,7 @@ jobs:
         run: |
           git config user.name "atlas-bot"
           git config user.email "atlas-bot@users.noreply.github.com"
-          git add public/data/startups.json public/data/signals.json public/data/trends.json scripts/data/enrich scripts/data/closed scripts/data/portfolios.json scripts/data/websites.json scripts/data/geocache.json
+          git add public/data/startups.json public/data/signals.json public/data/trends.json scripts/data/enrich scripts/data/closed scripts/data/portfolios.json scripts/data/websites.json scripts/data/cordis-activity.json scripts/data/geocache.json
           if ! git diff --cached --quiet; then
             git commit -m "data: refresh startups and signals"
             git push

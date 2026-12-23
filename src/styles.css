@@ -669,3 +669,11 @@ body { background: var(--bg-0); color: var(--text); font-size: 13px; overflow: h
 .signal-controls { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
 .signal-controls .bp6-switch { margin: 2px 0 0; font-size: 11px; }
 .signal-list .signal-card { margin-bottom: 6px; }
+
+/* Startup group and evidence score in the company panel */
+.group-tab:not(.on) { opacity: .55; }
+.group-box { border: 1px solid var(--line); border-left: 2px solid var(--c); padding: 8px 10px; margin: 8px 0 10px; font-size: 11px; line-height: 1.5; }
+.group-box > div { display: flex; justify-content: space-between; }
+.group-box b { color: var(--c); }
+.group-box p { margin: 4px 0 0; }
+.group-box ul { margin: 4px 0 0; padding-left: 14px; }

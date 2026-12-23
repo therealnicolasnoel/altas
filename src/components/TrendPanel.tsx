@@ -15,15 +15,17 @@ interface Props {
   onMap: boolean;
   onOnMap: (v: boolean) => void;
   onOpen: (id: string) => void;
+  groupTabs: ReactNode; // first section: which companies are shown
   signalTabs: ReactNode; // second section, under the trends
   signalDetail: ReactNode | null; // shown instead of a trend when a signal type is picked
 }
 
-export default function TrendPanel({ pool, data, active, onActive, onMap, onOnMap, onOpen, signalTabs, signalDetail }: Props) {
+export default function TrendPanel({ pool, data, active, onActive, onMap, onOnMap, onOpen, groupTabs, signalTabs, signalDetail }: Props) {
   const counts = useMemo(() => new Map(TRENDS.map((t) => [t.key, trendMembers(t, pool, data).length])), [pool, data]);
   const def = TRENDS.find((t) => t.key === active) ?? null;
   return (
     <div className="trend-panel">
+      {groupTabs}
       <div className="panel-header"><span>Trends</span><span className="mono dim">{data ? `DATA ${data.at.slice(0, 10)}` : <Spinner size={12} />}</span></div>
       <div className="trend-tabs">
         {TRENDS.map((t) => (

@@ -2,7 +2,7 @@ import TrendPanel from "./components/TrendPanel";
 import { TRENDS, trendMembers, type TrendData } from "./trends";
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Alignment, Button, HTMLSelect, Icon, InputGroup, Navbar, NonIdealState, Spinner, Tooltip } from "@blueprintjs/core";
-import type { Dataset, Signal, SignalCategory, SignalDataset, Startup } from "./types";
+import type { Dataset, Signal, SignalCategory, SignalDataset, Startup, StartupGroup } from "./types";
 import { ROUND_BUCKETS, roundBucket, valuationBucket, type RoundBucket, type ValuationBucket } from "./buckets";
 import { MAP_CATEGORIES, PERIODS, SIGNAL_CATEGORIES, withinPeriod, type PeriodKey } from "./signals";
 import ResultList from "./components/ResultList";
@@ -12,6 +12,8 @@ import MapView, { C_INFRA, C_SIGNAL, C_STARTUP, type TracPoint } from "./compone
 import Inspector from "./components/Inspector";
 import SignalInspector from "./components/SignalInspector";
 import { SignalDetail, SignalTabs } from "./components/SignalTypePanel";
+import GroupTabs from "./components/GroupTabs";
+import { groupOf, loadGroups, saveGroups } from "./groups";
 import FacetPanel from "./components/FacetPanel";
 import { applyOverrides, emptyOverrides, type Overrides } from "./overrides";
 import { activeIsos, emptyCoverage, type Coverage } from "./coverage";
@@ -22,7 +24,7 @@ import { loadWorld, placeSource, saveWorld, type Place, type World } from "./wor
 import { investorLinks } from "./links";
 import { SOURCES, TRACTION_LAYERS, applyView, loadView, saveView, signalSourceOf, type OntologyView as View } from "./ontology";
 
-type SortKey = "valuation" | "recent" | "signals" | "name" | "web" | "hiring" | "research";
+type SortKey = "evidence" | "valuation" | "recent" | "signals" | "name" | "web" | "hiring" | "research";
 type Module = "map" | "ontology";
 
 const toggle = <T,>(set: Set<T>, v: T) => {
@@ -44,7 +46,10 @@ export default function App() {
   const [valuations, setValuations] = useState<Set<ValuationBucket>>(new Set());
   const [countries, setCountries] = useState<Set<string>>(new Set());
   const [withSignals, setWithSignals] = useState<Set<SignalCategory>>(new Set());
-  const [sort, setSort] = useState<SortKey>("valuation");
+  const [sort, setSort] = useState<SortKey>("evidence");
+  // Which groups of companies are shown (promising and startups by default).
+  const [groups, setGroups] = useState<Set<StartupGroup>>(loadGroups);
+  const toggleGroup = (k: StartupGroup) => { const n = toggle(groups, k); if (!n.size) return; setGroups(n); saveGroups(n); };
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selectedSignalId, setSelectedSignalId] = useState<string | null>(null);
   const [module, setModule] = useState<Module>("map");
@@ -115,7 +120,8 @@ export default function App() {
     for (const sig of signals) for (const id of sig.startupIds) m.set(id, [...(m.get(id) ?? []), sig]);
     return m;
   }, [signals]);
-  const pool = useMemo(() => applyView(all, view), [all, view]);
+  const viewed = useMemo(() => applyView(all, view), [all, view]);
+  const pool = useMemo(() => viewed.filter((s) => groups.has(groupOf(s))), [viewed, groups]);
   // Search text per company, built once per dataset instead of on every keystroke.
   const haystack = useMemo(() => new Map(all.map((s) => [s.id,
     [s.name, s.industry ?? "", s.country, s.hqCity ?? "", ...s.founders, ...s.tags, ...s.investors.map((i) => i.name)].join("\u0001").toLowerCase()])), [all]);
@@ -123,7 +129,8 @@ export default function App() {
   const deferredQuery = useDeferredValue(query);
   const filtered = useMemo(() => {
     const q = deferredQuery.trim().toLowerCase();
-    const list = pool.filter((s) => {
+    // A search looks through every group, so a company is never missing because of the group filter.
+    const list = (q ? viewed : pool).filter((s) => {
       if (rounds.size && !rounds.has(roundBucket(s))) return false;
       if (valuations.size && !valuations.has(valuationBucket(s))) return false;
       if (countries.size && !countries.has(s.country)) return false;
@@ -134,6 +141,7 @@ export default function App() {
     });
     const sigCount = (s: Startup) => signalsByStartup.get(s.id)?.length ?? 0;
     const cmp: Record<SortKey, (a: Startup, b: Startup) => number> = {
+      evidence: (a, b) => (b.score ?? 0) - (a.score ?? 0) || (b.valuationUsdB ?? 0) - (a.valuationUsdB ?? 0),
       valuation: (a, b) => (b.valuationUsdB ?? -1) - (a.valuationUsdB ?? -1) || b.completeness.score - a.completeness.score,
       recent: (a, b) => (b.latestRound?.date ?? "").localeCompare(a.latestRound?.date ?? ""),
       signals: (a, b) => sigCount(b) - sigCount(a),
@@ -143,7 +151,7 @@ export default function App() {
       research: (a, b) => (b.traction?.papers ?? -1) - (a.traction?.papers ?? -1),
     };
     return [...list].sort(cmp[sort]);
-  }, [pool, deferredQuery, haystack, rounds, valuations, countries, coveredOnly, coveredIsos, withSignals, signalsByStartup, sort]);
+  }, [pool, viewed, deferredQuery, haystack, rounds, valuations, countries, coveredOnly, coveredIsos, withSignals, signalsByStartup, sort]);
   // Signals drawn on the map: geolocated, chosen categories and period, and the country filter.
   const isoFilter = useMemo(() => new Set(all.filter((s) => countries.has(s.country)).map((s) => s.countryCode)), [all, countries]);
   const mapSignals = useMemo(() => !layerOn ? [] : signals.filter((s) =>
@@ -242,7 +250,7 @@ export default function App() {
               <span>Objects <span className="mono dim">({filtered.length})</span></span>
               <HTMLSelect minimal value={sort} onChange={(e) => setSort(e.target.value as SortKey)}
                 options={[
-                  { value: "valuation", label: "Valuation ↓" }, { value: "recent", label: "Recently funded" }, { value: "signals", label: "Most signals" },
+                  { value: "evidence", label: "Most evidence" }, { value: "valuation", label: "Valuation ↓" }, { value: "recent", label: "Recently funded" }, { value: "signals", label: "Most signals" },
                   { value: "web", label: "Top web traffic" }, { value: "hiring", label: "Most open roles" }, { value: "research", label: "Most research" }, { value: "name", label: "Name A–Z" },
                 ]} />
             </div>
@@ -341,7 +349,7 @@ export default function App() {
       <div className="app-body">
         <aside className={`panel left ${sheetOpen ? "sheet-open" : ""}`}>
           <div className="sheet-handle" role="button" aria-expanded={sheetOpen} onClick={() => setSheetOpen((v) => !v)}><i /><span>{sheetOpen ? "Show map" : "Trends & signals"}</span></div>
-          <TrendPanel pool={pool} data={trendData} active={trendKey} onActive={pickTrend} onMap={trendOnMap} onOnMap={setTrendOnMap} onOpen={(id) => openStartup(id)}
+          <TrendPanel groupTabs={<GroupTabs list={viewed} on={groups} onToggle={toggleGroup} />} pool={pool} data={trendData} active={trendKey} onActive={pickTrend} onMap={trendOnMap} onOnMap={setTrendOnMap} onOpen={(id) => openStartup(id)}
             signalTabs={<SignalTabs signals={signals} period={layerPeriod} active={signalKey} onActive={pickSignal} />}
             signalDetail={signalKey ? <SignalDetail key={signalKey} category={signalKey} signals={signals} period={layerPeriod} onPeriod={setLayerPeriod} onMap={trendOnMap} onOnMap={setTrendOnMap}
               startupsById={startupsById} onOpenStartup={openStartup} onOpenSignal={openSignal} /> : null} />

@@ -13,6 +13,7 @@
     "fill": "node scripts/fill.mjs",
     "portfolios": "node scripts/portfolios.mjs",
     "closed": "node scripts/closed.mjs",
+    "relevance": "node scripts/relevance.mjs",
     "websites": "node scripts/websites.mjs",
     "signals": "node scripts/build-signals.mjs",
     "enrich": "node scripts/enrich.mjs",
