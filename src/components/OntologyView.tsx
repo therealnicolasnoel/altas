@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { Button, ButtonGroup, HTMLTable, Icon, Switch, Tag, type IconName } from "@blueprintjs/core";
+import { HTMLTable, Icon, Switch, Tag, type IconName } from "@blueprintjs/core";
 import type { Signal, Startup } from "../types";
 import { PRESETS, PROPERTIES, SOURCES, TRACTION_SOURCE, signalSourceOf, sourceOf, type OntologyView as View } from "../ontology";
 
@@ -69,7 +69,7 @@ export default function OntologyView({ all, visible, signals, view, onView, worl
   // The model layers (data plumbing) sit at the bottom of the stack, under the map layers.
   const layers: OntLayer[] = [
     ...mapLayers,
-    { key: "properties", label: "Properties", icon: "properties", color: "#8ABBFF", group: "Model", count: PROPERTIES.length - view.hidden.length, unit: `of ${PROPERTIES.length} shown`,
+    { key: "properties", label: "Properties", icon: "properties", color: "#6B7FD1", group: "Model", count: PROPERTIES.length - view.hidden.length, unit: `of ${PROPERTIES.length} shown`,
       body: (
         <HTMLTable compact className="ont-table">
           <thead><tr><th /><th>Property</th><th>Group</th><th>Sources</th><th className="num">Coverage (in view)</th></tr></thead>
@@ -89,7 +89,7 @@ export default function OntologyView({ all, visible, signals, view, onView, worl
           </tbody>
         </HTMLTable>
       ) },
-    { key: "schema", label: "Object types", icon: "cube", color: "#A984E8", group: "Model", count: 4, unit: "types",
+    { key: "schema", label: "Object types", icon: "cube", color: "#9A6FB0", group: "Model", count: 4, unit: "types",
       body: (
         <div className="ont-objects">
           {[
@@ -106,7 +106,7 @@ export default function OntologyView({ all, visible, signals, view, onView, worl
           ))}
         </div>
       ) },
-    { key: "sources", label: "All data sources", icon: "database", color: "#5F6B7C", group: "Model", count: SOURCES.length - view.off.length, unit: `of ${SOURCES.length} on`,
+    { key: "sources", label: "All data sources", icon: "database", color: "#4F5D59", group: "Model", count: SOURCES.length - view.off.length, unit: `of ${SOURCES.length} on`,
       body: sourceTable(SOURCES.map((s) => s.id)) },
   ];
 
@@ -122,14 +122,14 @@ export default function OntologyView({ all, visible, signals, view, onView, worl
     <div className="ontology">
       <div className="ont-head">
         <div>
-          <h2><Icon icon="layers" /> Ontology</h2>
+          <h2>Ontology</h2>
           <p className="dim">Every layer of data on the map, stacked. Pick a layer to switch it on or off, filter it and choose the sources that feed it. Saved in this browser.</p>
         </div>
         <div className="ont-presets">
           <span className="dim">View</span>
-          <ButtonGroup>
-            {PRESETS.map((p) => <Button key={p.key} small text={p.label} title={p.help} active={activePreset?.key === p.key} onClick={() => onView(p.view)} />)}
-          </ButtonGroup>
+          <div className="seg" role="group" aria-label="View">
+            {PRESETS.map((p) => <button key={p.key} title={p.help} className={activePreset?.key === p.key ? "on" : ""} onClick={() => onView(p.view)}>{p.label}</button>)}
+          </div>
         </div>
       </div>
 
@@ -142,7 +142,7 @@ export default function OntologyView({ all, visible, signals, view, onView, worl
               return (
                 <g key={l.key} className={`ont-plane ${active ? "active" : ""} ${lit ? "" : "dark"}`} onClick={() => setSel(l.key)} role="listitem" aria-label={l.label}>
                   {i < layers.length - 1 && <line x1={W / 2} y1={y + PH} x2={W / 2} y2={y + GAP} className="ont-tie" />}
-                  <path d={plane(y)} fill={active ? `${l.color}33` : lit ? `${l.color}12` : "transparent"} stroke={l.color} strokeOpacity={lit ? 0.9 : 0.3} />
+                  <path d={plane(y)} fill={active ? `${l.color}30` : lit ? `${l.color}14` : "transparent"} stroke={l.color} strokeOpacity={lit ? 0.9 : 0.3} />
                   {/* wireframe grid on the plane */}
                   {[1, 2, 3, 4, 5].map((k) => { const t = k / 6; return <line key={`v${k}`} x1={SKEW + t * (W - 6 - SKEW)} y1={y} x2={6 + t * (W - 6 - SKEW)} y2={y + PH} stroke={l.color} strokeOpacity={lit ? 0.25 : 0.1} />; })}
                   <line x1={SKEW / 2 + 3} y1={y + PH / 2} x2={W - 6 - SKEW / 2} y2={y + PH / 2} stroke={l.color} strokeOpacity={lit ? 0.25 : 0.1} />

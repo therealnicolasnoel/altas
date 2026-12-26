@@ -11,7 +11,7 @@ export const COVERAGE_PATH = "public/data/coverage.json";
 export const emptyCoverage = (): Coverage => ({ updatedAt: "", countries: {} });
 export const activeIsos = (c: Coverage) => Object.entries(c.countries).filter(([, v]) => v.status === "active").map(([iso]) => iso);
 
-export const COVERAGE_COLOR = "#2EE6D6";
+export const COVERAGE_COLOR = "#4E9C8B";
 export const COVERAGE_LABEL: Record<CoverageStatus, string> = { active: "Actively covered", scraped: "Scraped" };
 export const COVERAGE_HELP: Record<CoverageStatus, string> =
   { active: "Dedicated scrapers and analysis for this country, beyond the Europe-wide sources.", scraped: "Europe-wide sources only." };

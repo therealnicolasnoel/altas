@@ -153,8 +153,8 @@ export default function Inspector({ startup: s, hidden = [], signals, coverage, 
   return (
     <aside className="panel right inspector">
       <div className="inspector-head">
-        <div className="inspector-type"><Icon icon="office" size={12} /> COMPANY</div>
-        <Button minimal small icon="cross" onClick={onClose} title="Close (Esc)" />
+        <div className="inspector-type"><i style={{ background: grp.color }} />{grp.one}</div>
+        <Button minimal small icon="cross" aria-label="Close" onClick={onClose} title="Close (Esc)" />
       </div>
       <h2 className="inspector-title">{s.name}</h2>
       <div className="inspector-tags">

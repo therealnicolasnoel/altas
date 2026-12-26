@@ -2,8 +2,8 @@ import type { Startup, StartupGroup } from "./types";
 
 /** Company groups; the rules are in scripts/lib/relevance.mjs. */
 export const GROUPS: { key: StartupGroup; label: string; one: string; color: string; help: string }[] = [
-  { key: "startup", label: "Startups", one: "Startup", color: "#4C90F0", help: "Companies with outside validation, such as an investor, funding round, award, accelerator or spinout listing." },
-  { key: "registered", label: "Registered entities", one: "Registered entity", color: "#C5CBD3", help: "May be startups, but the only public trace is a register entry or an ordinary grant." },
+  { key: "startup", label: "Startups", one: "Startup", color: "#5B8FB8", help: "Companies with outside validation, such as an investor, funding round, award, accelerator or spinout listing." },
+  { key: "registered", label: "Registered entities", one: "Registered entity", color: "#A39D94", help: "May be startups, but the only public trace is a register entry or an ordinary grant." },
 ];
 export const groupOf = (s: Startup): StartupGroup => s.group === "registered" ? "registered" : "startup"; // companies added by hand have no group
 const KEY = "atlas.groups.v2";

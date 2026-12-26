@@ -2,7 +2,7 @@ import type { Startup } from "./types";
 import type { Investor } from "./investors";
 
 /** Colours for up to eight investors at once (cycled). */
-const PALETTE = ["#3FE0FF", "#FF9D4D", "#D1F26D", "#FF66A1", "#A984E8", "#FFC940", "#72CA9B", "#8ABBFF"];
+const PALETTE = ["#7C87E2", "#D9784E", "#A3A14E", "#D77C9C", "#9A6FB0", "#E0AD45", "#8AA05A", "#6B7FD1"];
 const PER_INVESTOR = 25; // keep big programmes (EIC, YC) from turning into hairballs
 const MAX_INVESTORS = 8;
 

@@ -1,9 +1,9 @@
-import { useMemo } from "react";
-import { Switch } from "@blueprintjs/core";
-import type { Signal, Startup, StartupGroup } from "../types";
+import { useMemo, type ReactNode } from "react";
+import type { Signal, Startup } from "../types";
 import type { Investor } from "../investors";
 import { flag, fmtUsdB } from "../format";
 import { GROUPS, groupOf } from "../groups";
+import { roundColor } from "../buckets";
 import { sectorOf } from "../sectors";
 import DataTable, { type Column } from "./DataTable";
 
@@ -19,34 +19,34 @@ const most = (l: (string | null | undefined)[], n: number) => { const m = new Ma
 interface InvestorRow { v: Investor; companies: number; countries: number; where: string; sectors: string; top: string; together: string }
 
 /** Every startup and investor as a table: the same companies, search and filters as the map. */
-export default function TableView({ tab, onTab, startups, groupCounts, groups, onToggleGroup, signalsByStartup, investors, held, query, selectedId, investorId, onOpenStartup, onOpenInvestor }: {
-  tab: TableTab; onTab: (t: TableTab) => void; startups: Startup[]; groupCounts: Startup[]; groups: Set<StartupGroup>; onToggleGroup: (g: StartupGroup) => void; signalsByStartup: Map<string, Signal[]>;
+export default function TableView({ tab, onTab, startups, title, search, signalsByStartup, investors, held, query, selectedId, investorId, onOpenStartup, onOpenInvestor }: {
+  tab: TableTab; onTab: (t: TableTab) => void; startups: Startup[]; title: string; search: ReactNode; signalsByStartup: Map<string, Signal[]>;
   investors: Investor[]; held: Map<string, Startup[]>; query: string; selectedId: string | null; investorId: string | null; onOpenStartup: (id: string) => void; onOpenInvestor: (id: string) => void;
 }) {
   const startupColumns = useMemo<Column<Startup>[]>(() => [
     { key: "name", label: "Name", icon: "office", width: 210, value: (s) => s.name, cell: (s) => <><i className="sector-dot" style={{ background: sectorOf(s.industry).color }} />{s.name}</> },
-    { key: "summary", label: "Description", icon: "align-left", width: 320, value: (s) => s.summary },
+    { key: "summary", label: "Description", icon: "text", width: 320, value: (s) => s.summary },
     { key: "industry", label: "Industry", icon: "tag", width: 180, pick: true, value: (s) => s.industry },
     { key: "country", label: "Country", icon: "globe", width: 150, pick: true, value: (s) => s.country, cell: (s) => <>{flag(s.countryCode)} {s.country}</> },
-    { key: "city", label: "City", icon: "map-marker", width: 130, pick: true, value: (s) => s.hqCity },
+    { key: "city", label: "City", icon: "pin", width: 130, pick: true, value: (s) => s.hqCity },
     { key: "founded", label: "Founded", icon: "calendar", width: 104, num: true, value: (s) => s.founded, cell: (s) => s.founded },
-    { key: "stage", label: "Latest round", icon: "layers", width: 130, pick: true, value: (s) => s.latestRound?.stage },
-    { key: "amount", label: "Round size", icon: "dollar", width: 118, num: true, unit: "$M", help: "Size of the latest round, in million US dollars", value: (s) => s.latestRound?.amountUsdM, cell: (s) => usdM(s.latestRound!.amountUsdM!) },
+    { key: "stage", label: "Latest round", icon: "layers", width: 130, pick: true, value: (s) => s.latestRound?.stage, cell: (s) => <span className="badge" style={{ background: `${roundColor(s)}22`, color: `color-mix(in srgb, ${roundColor(s)} 70%, #1b1a18)` }}>{s.latestRound!.stage}</span> },
+    { key: "amount", label: "Round size", icon: "money", width: 118, num: true, unit: "$M", help: "Size of the latest round, in million US dollars", value: (s) => s.latestRound?.amountUsdM, cell: (s) => usdM(s.latestRound!.amountUsdM!) },
     { key: "date", label: "Round date", icon: "calendar", width: 118, value: (s) => s.latestRound?.date },
-    { key: "raised", label: "Known funding", icon: "dollar", width: 138, num: true, unit: "$M", help: "Sum of the rounds with a known size, in million US dollars. The real total can be higher.", value: total, cell: (s) => usdM(total(s)!) },
-    { key: "valuation", label: "Valuation", icon: "chart", width: 116, num: true, unit: "$B", help: "In billion US dollars, where public", value: (s) => s.valuationUsdB, cell: (s) => fmtUsdB(s.valuationUsdB) },
+    { key: "raised", label: "Known funding", icon: "money", width: 138, num: true, unit: "$M", help: "Sum of the rounds with a known size, in million US dollars. The real total can be higher.", value: total, cell: (s) => usdM(total(s)!) },
+    { key: "valuation", label: "Valuation", icon: "bars", width: 116, num: true, unit: "$B", help: "In billion US dollars, where public", value: (s) => s.valuationUsdB, cell: (s) => fmtUsdB(s.valuationUsdB) },
     { key: "investorCount", label: "Investors", icon: "people", width: 110, num: true, value: (s) => new Set(s.investors.map((i) => i.id)).size || null },
     { key: "investors", label: "Investor names", icon: "people", width: 260, value: (s) => [...new Set(s.investors.map((i) => i.name))].join(", ") },
     { key: "founders", label: "Founders", icon: "person", width: 210, value: (s) => s.founders.join(", ") },
     { key: "employees", label: "Employees", icon: "people", width: 118, num: true, value: (s) => s.employees },
-    { key: "score", label: "Evidence", icon: "endorsed", width: 108, num: true, help: "How much public evidence there is, 0 to 100", value: (s) => s.score },
-    { key: "signals", label: "Signals", icon: "pulse", width: 100, num: true, value: (s) => signalsByStartup.get(s.id)?.length },
-    { key: "roles", label: "Open roles", icon: "briefcase", width: 114, num: true, value: (s) => s.traction?.openRoles },
-    { key: "web", label: "Web rank", icon: "trending-up", width: 112, num: true, help: "Worldwide website rank; lower means more visitors", value: (s) => s.traction?.webRank },
-    { key: "papers", label: "Papers", icon: "learning", width: 96, num: true, value: (s) => s.traction?.papers },
-    { key: "grants", label: "UK grants", icon: "bank-account", width: 108, num: true, value: (s) => s.traction?.grants },
+    { key: "score", label: "Evidence", icon: "star", width: 108, num: true, help: "How much public evidence there is, 0 to 100", value: (s) => s.score },
+    { key: "signals", label: "Signals", icon: "signals", width: 100, num: true, value: (s) => signalsByStartup.get(s.id)?.length },
+    { key: "roles", label: "Open roles", icon: "bag", width: 114, num: true, value: (s) => s.traction?.openRoles },
+    { key: "web", label: "Web rank", icon: "trends", width: 112, num: true, help: "Worldwide website rank; lower means more visitors", value: (s) => s.traction?.webRank },
+    { key: "papers", label: "Papers", icon: "paper", width: 96, num: true, value: (s) => s.traction?.papers },
+    { key: "grants", label: "UK grants", icon: "investors", width: 108, num: true, value: (s) => s.traction?.grants },
     { key: "website", label: "Website", icon: "link", width: 190, value: (s) => s.website, cell: (s) => <Site url={s.website!} /> },
-    { key: "group", label: "Type", icon: "properties", width: 140, value: (s) => GROUPS.find((g) => g.key === groupOf(s))!.one },
+    { key: "group", label: "Type", icon: "sliders", width: 140, value: (s) => GROUPS.find((g) => g.key === groupOf(s))!.one },
   ], [signalsByStartup]);
 
   const investorRows = useMemo<InvestorRow[]>(() => {
@@ -63,14 +63,14 @@ export default function TableView({ tab, onTab, startups, groupCounts, groups, o
     return q ? investorRows.filter((r) => [r.v.name, r.v.city, countryName(r.v.cc), r.v.website].some((x) => x?.toLowerCase().includes(q))) : investorRows;
   }, [investorRows, query]);
   const investorColumns = useMemo<Column<InvestorRow>[]>(() => [
-    { key: "name", label: "Name", icon: "bank-account", width: 230, value: (r) => r.v.name },
-    { key: "kind", label: "Type", icon: "properties", width: 170, pick: true, value: (r) => (r.v.kind === "vc" ? "Venture" : r.v.kind === "pe" ? "Private equity or mixed" : null) },
+    { key: "name", label: "Name", icon: "investors", width: 230, value: (r) => r.v.name },
+    { key: "kind", label: "Type", icon: "sliders", width: 170, pick: true, value: (r) => (r.v.kind === "vc" ? "Venture" : r.v.kind === "pe" ? "Private equity or mixed" : null) },
     { key: "country", label: "Country", icon: "globe", width: 160, pick: true, value: (r) => countryName(r.v.cc), cell: (r) => <>{flag(r.v.cc!)} {countryName(r.v.cc)}</> },
-    { key: "city", label: "City", icon: "map-marker", width: 130, pick: true, value: (r) => r.v.city },
+    { key: "city", label: "City", icon: "pin", width: 130, pick: true, value: (r) => r.v.city },
     { key: "companies", label: "On the map", icon: "office", width: 136, num: true, help: "Portfolio companies on the map", value: (r) => r.companies },
-    { key: "listed", label: "On its page", icon: "list", width: 130, num: true, help: "Companies on its own portfolio page", value: (r) => r.v.listed },
+    { key: "listed", label: "On its page", icon: "text", width: 130, num: true, help: "Companies on its own portfolio page", value: (r) => r.v.listed },
     { key: "countries", label: "Countries", icon: "globe", width: 112, num: true, help: "Countries its companies on the map are in", value: (r) => r.countries || null },
-    { key: "where", label: "Invests mostly in", icon: "map-marker", width: 250, value: (r) => r.where },
+    { key: "where", label: "Invests mostly in", icon: "pin", width: 250, value: (r) => r.where },
     { key: "sectors", label: "Main sectors", icon: "tag", width: 200, value: (r) => r.sectors },
     { key: "top", label: "Best documented companies", icon: "star", width: 320, value: (r) => r.top },
     { key: "together", label: "Often invests with", icon: "people", width: 280, value: (r) => r.together },
@@ -79,21 +79,16 @@ export default function TableView({ tab, onTab, startups, groupCounts, groups, o
     { key: "at", label: "Page read", icon: "calendar", width: 112, value: (r) => r.v.at },
     { key: "src", label: "Listed in", icon: "database", width: 260, value: (r) => r.v.src.join(", ") },
   ], []);
-  const perGroup = useMemo(() => { const m = new Map<StartupGroup, number>(); for (const s of groupCounts) m.set(groupOf(s), (m.get(groupOf(s)) ?? 0) + 1); return m; }, [groupCounts]);
-
+  const tabs = (
+    <div className="seg" role="tablist" aria-label="Show">
+      {(["startups", "investors"] as const).map((t) => <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? "on" : ""} onClick={() => onTab(t)}>{t === "startups" ? "Startups" : "Investors"}</button>)}
+    </div>
+  );
   return (
-    <div className="table-view">
-      <div className="dt-tabs" role="tablist">
-        {(["startups", "investors"] as const).map((t) => (
-          <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? "on" : ""} onClick={() => onTab(t)}>{t === "startups" ? "Startups" : "Investors"}</button>
-        ))}
-      </div>
-      {tab === "startups" ? (
-        <DataTable key="startups" id="startups" unit="companies" columns={startupColumns} rows={startups} rowId={(s) => s.id} sort={{ key: "score", desc: true }} selectedId={selectedId} onOpen={onOpenStartup}
-          extra={GROUPS.map((g) => <Switch key={g.key} className="dt-switch" checked={groups.has(g.key)} onChange={() => onToggleGroup(g.key)} labelElement={<>{g.label} <span className="mono dim">{(perGroup.get(g.key) ?? 0).toLocaleString("en-US")}</span></>} />)} />
-      ) : (
-        <DataTable key="investors" id="investors" unit="investors" columns={investorColumns} rows={shownInvestors} rowId={(r) => r.v.id} sort={{ key: "companies", desc: true }} selectedId={investorId} onOpen={onOpenInvestor} />
-      )}
+    <div className="page table-view">
+      {tab === "startups"
+        ? <DataTable key="startups" id="startups" unit="companies" title={title} tabs={tabs} search={search} columns={startupColumns} rows={startups} rowId={(s) => s.id} sort={{ key: "score", desc: true }} selectedId={selectedId} onOpen={onOpenStartup} />
+        : <DataTable key="investors" id="investors" unit="investors" title="Investors" tabs={tabs} search={search} columns={investorColumns} rows={shownInvestors} rowId={(r) => r.v.id} sort={{ key: "companies", desc: true }} selectedId={investorId} onOpen={onOpenInvestor} />}
     </div>
   );
 }

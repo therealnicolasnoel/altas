@@ -1,13 +1,13 @@
 # European Startup Map
 
-A dark-themed (Blueprint) map of European startups. Live: https://therealnicolasnoel.github.io/altas/
+A map of European startups in a light, paper-white style: the map fills the screen and the controls float over it in small cards (own styles in `src/styles.css` on top of Blueprint; shared pieces in `src/components/ui.tsx`). Live: https://therealnicolasnoel.github.io/altas/
 
-- **Map**: MapLibre GL on a CARTO dark basemap; points coloured by **latest funding round**, sized by valuation.
+- **Map**: MapLibre GL on CARTO's light Positron basemap, as a globe (3D) or flat (2D). One colour each for startups, signals and places. The icon rail on the left opens four lists: trends, signal types, investors and map layers; what you pick opens in a card on the right.
 - **Filters**: latest round, valuation band, country, search (`/`) across names, founders, cities, tags and lead investors.
 - **Everything shown**: every scraped company is on the map from the start, whatever its source or how complete its profile is.
 - **Profile**: properties (incl. sector/industry), latest round, extracted funding history with source sentences, lead investors, provenance; linked **Signals**.
 - **Table**: every startup and investor in a sortable grid with filters, a column picker and CSV export of the rows shown. It follows the search box and the company filters.
-- **Signals**: research commercialisation, pre-inception and early-traction signals drawn as rings on the map (toggle per type and period). The sidebar lists the signal types under the trends: picking one shows its records, newest first, and plots them with the companies they are linked to.
+- **Signals**: research commercialisation, pre-inception and early-traction signals drawn as rings on the map (toggle per type and period). The rail's second icon lists the signal types: picking one shows its records, newest first, and plots them with the companies they are linked to.
 
 ## Curation (edited in the repo)
 
@@ -72,7 +72,7 @@ Matching is on the company's own domain first, then its name (and city for regis
 
 ## Ontology
 
-All controls live in the **Ontology** module, drawn as a stacked wireframe of layers. Map layers on top: Companies (filters and the object list), Signals, Traction, Investor network, Infrastructure & places, Regional economy, Terrain & 3D. Model layers below: Properties, Object types, All data sources. Selecting a plane opens its controls, an on-map switch where it has one, and the sources that feed it, each of which can be switched off. Presets (Everything, Official records only, Traction scout, Deep-tech / research) apply to the whole stack. The left sidebar holds the trends and signal types.
+All controls live in the **Ontology** module, drawn as a stacked wireframe of layers. Map layers on top: Companies (filters and the object list), Signals, Traction, Investor network, Infrastructure & places, Regional economy, Terrain & 3D. Model layers below: Properties, Object types, All data sources. Selecting a plane opens its controls, an on-map switch where it has one, and the sources that feed it, each of which can be switched off. Presets (Everything, Official records only, Traction scout, Deep-tech / research) apply to the whole stack. The map's rail holds the trends, signal types, investors and quick switches for the map layers.
 
 ## Traction layer
 
@@ -138,7 +138,7 @@ Figures count as the company's own only when the sentence is about the company. 
 
 ## Startup filter
 
-`npm run relevance` ([`scripts/relevance.mjs`](scripts/relevance.mjs)) runs in every scrape and removes companies that are not startups. The rest are split in two, shown at the top of the sidebar; Startups is on by default and a search always covers both.
+`npm run relevance` ([`scripts/relevance.mjs`](scripts/relevance.mjs)) runs in every scrape and removes companies that are not startups. The rest are split in two, chosen in the menu next to the tabs; Startups is on by default and a search always covers both.
 
 | Group | Rule |
 |---|---|

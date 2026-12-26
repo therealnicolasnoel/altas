@@ -8,7 +8,7 @@ maplibregl.setWorkerUrl(workerUrl);
 import type { Signal, Startup } from "../types";
 import { categoryOf } from "../signals";
 import { esc, fmtUsdB } from "../format";
-import { cursorStore, hoverStore } from "../live";
+import { hoverStore } from "../live";
 import { CHALLENGER_DEEP, TRENCH_ARC, WRECKS } from "../graveyard";
 import { DEFAULT_WORLD, REGION_METRICS, placeCat, type Place, type World } from "../world";
 
@@ -36,7 +36,7 @@ const placesGeoJSON = (list: Place[]): GeoJSON.FeatureCollection => ({
       // Size weight 0–1: connected networks for data centres and exchanges, capacity for large plants.
       w: p.nets != null ? Math.min(1, Math.sqrt(p.nets) / 28) : p.mwN != null ? Math.min(1, Math.sqrt(p.mwN) / 70) : 0 } })),
 });
-const REGION_RAMP = ["#14233B", "#184A90", "#2D72D2", "#4C90F0", "#8ABBFF", "#D1F26D"];
+const REGION_RAMP = ["#F1EFEB", "#DDE3E0", "#BBD3CC", "#8FBCB0", "#4E9C8B", "#2F7364"];
 const placeHtml = (p: Place, full: boolean) => {
   const cat = placeCat(p.c);
   const rows = [
@@ -53,6 +53,9 @@ const placeHtml = (p: Place, full: boolean) => {
   const osm = full ? `<a href="https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=16/${p.lat}/${p.lon}" target="_blank" rel="noreferrer">OSM ↗</a>` : "";
   return `<b style="color:${cat?.color}">${esc(p.n || cat?.label || p.c)}</b><span>${esc(cat?.label ?? p.c)}${p.cc ? ` · ${esc(p.cc)}` : ""}</span>${rows.map((x) => `<em>${x}</em>`).join("")}${img}${link || osm ? `<div class="pop-links">${link} ${osm}</div>` : ""}`;
 };
+export type MapMove = "in" | "out" | "reset";
+export const moveMap = (detail: MapMove) => window.dispatchEvent(new CustomEvent<MapMove>("map-move", { detail }));
+const HOME = { center: [10, 51] as [number, number], zoom: 3.5 };
 export interface TracPoint { id: string; layer: string; lon: number; lat: number; color: string; r: number; label: string; name: string }
 
 const tracGeoJSON = (list: TracPoint[]): GeoJSON.FeatureCollection => ({
@@ -63,9 +66,9 @@ const tracGeoJSON = (list: TracPoint[]): GeoJSON.FeatureCollection => ({
 
 
 // One colour per object class, one dot size for everything.
-export const C_STARTUP = "#48AFF0", C_SIGNAL = "#FF66A1", C_INFRA = "#FBB360";
+export const C_STARTUP = "#7C87E2", C_SIGNAL = "#D9784E", C_INFRA = "#E0AD45";
 const DOT_R: maplibregl.ExpressionSpecification = ["interpolate", ["linear"], ["zoom"], 3, 2, 8, 3.5, 12, 5, 16, 6.5];
-const STYLE = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
+const STYLE = "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json";
 // "Recently funded" = latest round in the last 24 months ("YYYY-MM" or "YYYY" dates compare as strings).
 const RECENT = (() => { const d = new Date(); d.setMonth(d.getMonth() - 24); return d.toISOString().slice(0, 7); })();
 // Signal rings fade in with zoom so the zoomed-out view reads as clusters.
@@ -75,8 +78,8 @@ const SIG_OPACITY: maplibregl.ExpressionSpecification = ["interpolate", ["linear
 const HOVER: maplibregl.ExpressionSpecification = ["boolean", ["feature-state", "hover"], false];
 const TIER: maplibregl.ExpressionSpecification = ["case", ["==", ["get", "nd"], 1], 0, ["any", ["==", ["get", "r"], 1], [">=", ["get", "vb"], 1]], 2, 1];
 const DOT_OPACITY: maplibregl.ExpressionSpecification = ["interpolate", ["linear"], ["zoom"],
-  3, ["case", HOVER, 1, ["match", TIER, 0, 0.22, 1, 0.55, 0.9]],
-  7, ["case", HOVER, 1, ["match", TIER, 0, 0.3, 1, 0.65, 0.9]],
+  3, ["case", HOVER, 1, ["match", TIER, 0, 0.3, 1, 0.6, 0.95]],
+  7, ["case", HOVER, 1, ["match", TIER, 0, 0.42, 1, 0.75, 0.95]],
   11, ["case", HOVER, 1, ["match", TIER, 0, 0.5, 1, 0.8, 0.95]]];
 // Thin outlines only once points are big enough to read as nodes.
 const DOT_STROKE: maplibregl.ExpressionSpecification = ["interpolate", ["linear"], ["zoom"], 6, 0, 8, ["case", HOVER, 1, 0.6]];
@@ -126,8 +129,7 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
     const map = new maplibregl.Map({
       container: container.current!,
       style: STYLE,
-      center: [10, 51],
-      zoom: 3.5,
+      ...HOME,
       minZoom: 1.5,
       maxZoom: 17,
       attributionControl: { compact: true },
@@ -151,38 +153,41 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
     map.keyboard.enable();
     mapRef.current = map;
     if (import.meta.env.DEV) (window as unknown as { __map: MLMap }).__map = map; // debugging only
-    map.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), "top-right");
-    map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
 
     const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12, className: "app-popup" });
 
     map.on("load", () => {
       // ---- Physical world: terrain relief, 3D, infrastructure, regions (under labels and our data) ----
+      // Phones: the map credit starts folded behind its "i" button, clear of the counts.
+      if (window.innerWidth <= 820) { const c = map.getContainer().querySelector(".maplibregl-ctrl-attrib"); c?.classList.remove("maplibregl-compact-show"); c?.removeAttribute("open"); }
+      // Warm greys instead of the basemap's cool ones.
+      if (map.getLayer("water")) map.setPaintProperty("water", "fill-color", "#E6E5E0");
+      if (map.getLayer("waterway")) map.setPaintProperty("waterway", "line-color", "#E6E5E0");
       const firstLabel = map.getStyle().layers.find((l) => l.type === "symbol")?.id;
       map.addSource("dem", { type: "raster-dem", tiles: ["https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png"], encoding: "terrarium", tileSize: 256, maxzoom: 14, attribution: "Terrain: Mapzen / AWS Open Data" });
       map.addSource("dem-shade", { type: "raster-dem", tiles: ["https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png"], encoding: "terrarium", tileSize: 256, maxzoom: 14 });
-      // The dark basemap is a dark terrain map: subtle relief shading under the labels.
+      // The light basemap carries a relief shading under the labels.
       map.addLayer({ id: "hillshade", type: "hillshade", source: "dem-shade",
-        paint: { "hillshade-shadow-color": "#05070A", "hillshade-highlight-color": "#2A3542", "hillshade-accent-color": "#0B0F14",
-          "hillshade-exaggeration": ["interpolate", ["linear"], ["zoom"], 3, 0.35, 8, 0.5, 12, 0.6] } }, firstLabel);
+        paint: { "hillshade-shadow-color": "#B9B3A8", "hillshade-highlight-color": "#FFFFFF", "hillshade-accent-color": "#D8D3CA",
+          "hillshade-exaggeration": ["interpolate", ["linear"], ["zoom"], 3, 0.2, 8, 0.3, 12, 0.35] } }, firstLabel);
       map.addSource("regions", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
       map.addLayer({ id: "regions-fill", type: "fill", source: "regions", layout: { visibility: "none" }, paint: { "fill-color": "#000", "fill-opacity": ["interpolate", ["linear"], ["zoom"], 4, 0.55, 8, 0.25, 11, 0] } }, firstLabel);
-      map.addLayer({ id: "regions-line", type: "line", source: "regions", layout: { visibility: "none" }, paint: { "line-color": "#5F6B7C", "line-width": 0.5, "line-opacity": 0.6 } }, firstLabel);
+      map.addLayer({ id: "regions-line", type: "line", source: "regions", layout: { visibility: "none" }, paint: { "line-color": "#A39D94", "line-width": 0.5, "line-opacity": 0.6 } }, firstLabel);
       map.addSource("oim-power", { type: "vector", tiles: ["https://openinframap.org/map/power/{z}/{x}/{y}.pbf"], minzoom: 2, maxzoom: 17, attribution: "<a href='https://openinframap.org'>OpenInfraMap</a>" });
       map.addLayer({ id: "power-lines", type: "line", source: "oim-power", "source-layer": "power_line", layout: { visibility: "none" },
         filter: ["any", [">=", ["zoom"], 7], [">=", ["to-number", ["get", "voltage"], 0], 220000]],
-        paint: { "line-color": ["step", ["to-number", ["get", "voltage"], 0], "#7A6F57", 110000, "#B8913A", 220000, "#E0A526", 380000, "#FBD065"],
+        paint: { "line-color": ["step", ["to-number", ["get", "voltage"], 0], "#D9CDB2", 110000, "#CDB27A", 220000, "#B08D57", 380000, "#8C6D3A"],
           "line-width": ["interpolate", ["linear"], ["zoom"], 3, 0.4, 8, 1.4, 12, 2.5], "line-opacity": 0.75 } });
       map.addSource("oim-telecom", { type: "vector", tiles: ["https://openinframap.org/map/telecoms/{z}/{x}/{y}.pbf"], minzoom: 2, maxzoom: 17 });
       map.addLayer({ id: "telecom-lines", type: "line", source: "oim-telecom", "source-layer": "telecoms_communication_line", layout: { visibility: "none" },
-        paint: { "line-color": "#E76A6E", "line-width": ["interpolate", ["linear"], ["zoom"], 3, 0.6, 8, 1.5], "line-opacity": 0.7, "line-dasharray": [2, 1] } });
+        paint: { "line-color": "#C4574F", "line-width": ["interpolate", ["linear"], ["zoom"], 3, 0.6, 8, 1.5], "line-opacity": 0.7, "line-dasharray": [2, 1] } });
 
 
 
       // 3D buildings (OpenFreeMap vector tiles), visible from street zoom.
       map.addSource("ofm", { type: "vector", url: "https://tiles.openfreemap.org/planet", attribution: "<a href='https://openfreemap.org'>OpenFreeMap</a>" });
       map.addLayer({ id: "buildings-3d", type: "fill-extrusion", source: "ofm", "source-layer": "building", minzoom: 12.5, layout: { visibility: "none" },
-        paint: { "fill-extrusion-color": ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 5], 0, "#1C2127", 40, "#2F343C", 150, "#404854"],
+        paint: { "fill-extrusion-color": ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 5], 0, "#EFECE7", 40, "#E3DFD8", 150, "#D2CCC2"],
           "fill-extrusion-height": ["coalesce", ["get", "render_height"], 5], "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0], "fill-extrusion-opacity": 0.85 } });
 
 
@@ -213,7 +218,7 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
       });
       map.addLayer({
         id: "signals-selected", type: "circle", source: "signals", filter: ["==", ["get", "id"], ""],
-        paint: { "circle-color": "transparent", "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 7, 8, 11], "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 1.5 },
+        paint: { "circle-color": "transparent", "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 7, 8, 11], "circle-stroke-color": "#1B1A18", "circle-stroke-width": 1.5 },
       });
 
       // Physical-world places: small squares-ish dots under the companies.
@@ -222,7 +227,7 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
         paint: { "circle-color": ["get", "color"], "circle-radius": DOT_R, "circle-opacity": 0.85 } });
       map.addLayer({ id: "places-labels", type: "symbol", source: "places", minzoom: 9,
         layout: { "text-field": ["get", "n"], "text-font": FONT, "text-size": 10, "text-offset": [0, 1.1], "text-anchor": "top", "text-optional": true },
-        paint: { "text-color": ["get", "color"], "text-halo-color": "#111418", "text-halo-width": 1.2 } });
+        paint: { "text-color": "#8A6414", "text-halo-color": "#FFFFFF", "text-halo-width": 1.2 } });
 
       // Investor network arcs (selected company → other portfolio companies of the same investors).
       map.addSource("links", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
@@ -234,6 +239,7 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
         paint: { "circle-color": "transparent", "circle-radius": 5, "circle-stroke-color": ["get", "color"], "circle-stroke-width": 1.2, "circle-stroke-opacity": 0.9 } });
       map.addSource("startups", { type: "geojson", data: toGeoJSON(latest.current.startups), promoteId: "id", maxzoom: 12, buffer: 32, tolerance: 0.5 });
       // The selection ring uses its own source, so a selected company inside a cluster still shows.
+      map.addSource("picked", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
       map.addSource("focus", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
       // Zoom must be the outermost interpolate, so scale/offset are baked into each stop.
       const sized = (k = 1, add = 0): maplibregl.ExpressionSpecification => [
@@ -247,36 +253,36 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
           "circle-color": ["get", "color"],
           "circle-radius": DOT_R,
           "circle-opacity": DOT_OPACITY,
-          "circle-stroke-color": ["case", ["boolean", ["feature-state", "hover"], false], "#FFFFFF", ["get", "color"]],
+          "circle-stroke-color": ["case", ["boolean", ["feature-state", "hover"], false], "#1B1A18", ["get", "color"]],
           "circle-stroke-width": ["case", HOVER, 2, 0.8],
           "circle-stroke-opacity": DOT_STROKE,
         },
       });
       map.addLayer({
-        id: "startups-picked", type: "circle", source: "focus", filter: ["in", ["get", "id"], ["literal", []]],
-        paint: { "circle-color": "transparent", "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 5, 8, 6.5, 12, 8, 16, 9.5], "circle-stroke-color": "#FBB360", "circle-stroke-width": 2, "circle-stroke-opacity": 0.95 },
+        id: "startups-picked", type: "circle", source: "picked",
+        paint: { "circle-color": "transparent", "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 5, 8, 6.5, 12, 8, 16, 9.5], "circle-stroke-color": "#D9784E", "circle-stroke-width": 2, "circle-stroke-opacity": 0.95 },
       });
       map.addLayer({
         id: "startups-selected", type: "circle", source: "focus",
-        paint: { "circle-color": "transparent", "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 6, 8, 8, 12, 10, 16, 12], "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 1.5, "circle-stroke-opacity": 0.9 },
+        paint: { "circle-color": "transparent", "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 6, 8, 8, 12, 10, 16, 12], "circle-stroke-color": "#1B1A18", "circle-stroke-width": 1.5, "circle-stroke-opacity": 0.9 },
       });
       map.addLayer({
         id: "startups-labels-top", type: "symbol", source: "startups", minzoom: 4.5, maxzoom: 8, filter: [">=", ["get", "vb"], 1],
         layout: { "text-field": ["upcase", ["get", "name"]], "text-font": FONT, "text-size": 9, "text-letter-spacing": 0.08, "text-offset": [0, 1], "text-anchor": "top",
           "text-optional": true, "symbol-sort-key": ["-", 0, ["get", "vb"]] },
-        paint: { "text-color": "#8ABBFF", "text-halo-color": "#0B0E12", "text-halo-width": 1.2, "text-opacity": 0.85 },
+        paint: { "text-color": "#1B1A18", "text-halo-color": "#FFFFFF", "text-halo-width": 1.2, "text-opacity": 0.85 },
       });
       map.addLayer({
         id: "startups-labels", type: "symbol", source: "startups", minzoom: 8, filter: ["==", ["get", "nd"], 0],
         layout: { "text-field": ["get", "name"], "text-font": FONT, "text-size": 11, "text-offset": [0, 1.2], "text-anchor": "top", "text-optional": true,
           "symbol-sort-key": ["-", 0, ["+", ["get", "vb"], ["*", 0.5, ["get", "r"]]]] },
-        paint: { "text-color": "#C5CBD3", "text-halo-color": "#111418", "text-halo-width": 1.5 },
+        paint: { "text-color": "#1B1A18", "text-halo-color": "#FFFFFF", "text-halo-width": 1.5 },
       });
       // Details on zoom: names of companies without data appear only at street level.
       map.addLayer({
         id: "startups-labels-minor", type: "symbol", source: "startups", minzoom: 11, filter: ["==", ["get", "nd"], 1],
         layout: { "text-field": ["get", "name"], "text-font": FONT, "text-size": 10, "text-offset": [0, 1.1], "text-anchor": "top", "text-optional": true },
-        paint: { "text-color": "#8F99A8", "text-halo-color": "#111418", "text-halo-width": 1.2 },
+        paint: { "text-color": "#77726B", "text-halo-color": "#FFFFFF", "text-halo-width": 1.2 },
       });
       // Easter egg: the Mariana Trench, barely visible, where the biggest startup bankruptcies rest.
       map.addSource("trench", { type: "geojson", data: { type: "FeatureCollection", features: [
@@ -286,14 +292,14 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
         { type: "Feature", properties: { name: "Challenger Deep" }, geometry: { type: "Point", coordinates: CHALLENGER_DEEP } },
       ] } });
       map.addLayer({ id: "trench", type: "line", source: "trench",
-        paint: { "line-color": "#FA999C", "line-opacity": 0.55, "line-width": 1.5, "line-dasharray": [2, 2] } });
+        paint: { "line-color": "#C4574F", "line-opacity": 0.55, "line-width": 1.5, "line-dasharray": [2, 2] } });
       map.addLayer({ id: "deep-glow", type: "circle", source: "deep",
-        paint: { "circle-color": "#E76A6E", "circle-radius": 22, "circle-opacity": 0.25, "circle-blur": 1 } });
+        paint: { "circle-color": "#C4574F", "circle-radius": 22, "circle-opacity": 0.25, "circle-blur": 1 } });
       map.addLayer({ id: "deep", type: "circle", source: "deep",
-        paint: { "circle-color": "#111418", "circle-radius": 7, "circle-stroke-color": "#FA999C", "circle-stroke-width": 2 } });
+        paint: { "circle-color": "#FFFFFF", "circle-radius": 7, "circle-stroke-color": "#C4574F", "circle-stroke-width": 2 } });
       map.addLayer({ id: "deep-label", type: "symbol", source: "deep",
         layout: { "text-field": "Startup Graveyard", "text-font": FONT, "text-size": 12, "text-offset": [0, 1.5], "text-anchor": "top", "text-allow-overlap": true },
-        paint: { "text-color": "#FA999C", "text-halo-color": "#111418", "text-halo-width": 1.5 } });
+        paint: { "text-color": "#8F3F20", "text-halo-color": "#FFFFFF", "text-halo-width": 1.5 } });
       // Slow pulse so it catches the eye from afar.
       // Runs only while the graveyard is on screen (otherwise it would repaint the whole map every frame), at ~15 fps.
       const t0 = performance.now();
@@ -310,8 +316,6 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
       pulse();
       readyRef.current = true;
     });
-
-    map.on("mousemove", (e) => cursorStore.set([e.lngLat.lng, e.lngLat.lat]));
 
     map.on("mousemove", "startups", (e) => {
       const f = e.features?.[0];
@@ -408,7 +412,11 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
 
     const toGraveyard = () => map.flyTo({ center: CHALLENGER_DEEP, zoom: 3.5, speed: 1.6 });
     window.addEventListener("fly-graveyard", toGraveyard);
-    return () => { window.removeEventListener("fly-graveyard", toGraveyard); readyRef.current = false; map.remove(); };
+    // The zoom and reset buttons live in the top bar.
+    const onView = (e: Event) => { const d = (e as CustomEvent<MapMove>).detail, tilt = latest.current.world.terrain;
+      if (d === "reset") map.flyTo({ ...HOME, pitch: tilt ? 45 : 0, bearing: tilt ? -8 : 0, speed: 1.6 }); else map.easeTo({ zoom: map.getZoom() + (d === "in" ? 1 : -1), duration: 300 }); };
+    window.addEventListener("map-move", onView);
+    return () => { window.removeEventListener("map-move", onView); window.removeEventListener("fly-graveyard", toGraveyard); readyRef.current = false; map.remove(); };
   }, []);
 
   // Keep data in sync with filters.
@@ -460,7 +468,7 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
       (map.getSource("regions") as GeoJSONSource | undefined)?.setData(regions ?? { type: "FeatureCollection", features: [] });
       const on = !!regions && world.region !== "off" && regionStops.length === 5;
       for (const id of ["regions-fill", "regions-line"]) map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
-      if (on) map.setPaintProperty("regions-fill", "fill-color", ["case", ["==", ["get", world.region], null], "#1C2127",
+      if (on) map.setPaintProperty("regions-fill", "fill-color", ["case", ["==", ["get", world.region], null], "#F7F6F3",
         ["step", ["get", world.region], REGION_RAMP[0], regionStops[0], REGION_RAMP[1], regionStops[1], REGION_RAMP[2], regionStops[2], REGION_RAMP[3], regionStops[3], REGION_RAMP[4], regionStops[4], REGION_RAMP[5]]]);
     };
     if (readyRef.current) apply(); else map.once("load", apply);
@@ -478,7 +486,7 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
       vis("buildings-3d", world.buildings);
       vis("power-lines", world.power);
       vis("telecom-lines", world.telecom);
-      // Elevation is part of the dark map; it shows as 3D whenever the view is tilted.
+      // Elevation is part of the map; it shows as 3D whenever the view is tilted.
       // 3D elevation is costly and invisible at continent scale: only switch it on from regional zoom (6+).
       const wantTerrain = () => world.relief !== false && map.getZoom() >= 6;
       const syncTerrain = () => { const on = wantTerrain(); if (on !== !!map.getTerrain()) map.setTerrain(on ? { source: "dem", exaggeration: 1.4 } : null); };
@@ -502,9 +510,10 @@ export default function MapView({ startups, selectedId, onSelect, signals, selec
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    const apply = () => map.setFilter("startups-picked", ["in", ["get", "id"], ["literal", highlightIds]]);
+    const ids = new Set(highlightIds);
+    const apply = () => (map.getSource("picked") as GeoJSONSource | undefined)?.setData(toGeoJSON(startups.filter((s) => ids.has(s.id))));
     if (readyRef.current) apply(); else map.once("load", apply);
-  }, [highlightKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [highlightKey, startups]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Hover highlight (driven from both map and list).
   // Subscribes directly to the hover store, so hovering never re-renders React.

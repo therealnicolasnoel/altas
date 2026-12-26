@@ -100,18 +100,18 @@ export const PROPERTIES: Property[] = [
 /** Traction overlay: one map layer per raw data feed, drawn at the company's position. */
 export interface TractionLayer { key: string; label: string; color: string; source: string; value: (t: Traction) => number | null; unit: (t: Traction) => string; shape: "square" | "diamond" }
 export const TRACTION_LAYERS: TractionLayer[] = [
-  { key: "hiring", label: "Hiring", color: "#32A467", source: "jobs", shape: "square",
+  { key: "hiring", label: "Hiring", color: "#4E9C8B", source: "jobs", shape: "square",
     value: (t) => t.openRoles ?? null, unit: (t) => `${t.openRoles} open roles` },
-  { key: "web", label: "Web traffic", color: "#4C90F0", source: "tranco", shape: "square",
+  { key: "web", label: "Web traffic", color: "#5B8FB8", source: "tranco", shape: "square",
     // Rank 1 → 6, rank 1M → 0: log scale so the top sites stand out.
     value: (t) => (t.webRank ? Math.max(0.3, 6 - Math.log10(t.webRank)) : null), unit: (t) => `Tranco #${t.webRank?.toLocaleString("en-US")}` },
-  { key: "research", label: "Research output", color: "#9D3F9D", source: "openalex", shape: "diamond",
+  { key: "research", label: "Research output", color: "#C06C84", source: "openalex", shape: "diamond",
     value: (t) => t.papers ?? null, unit: (t) => `${t.papers} papers` },
-  { key: "grants", label: "UK R&D grants", color: "#D1980B", source: "ukri", shape: "diamond",
+  { key: "grants", label: "UK R&D grants", color: "#B08D57", source: "ukri", shape: "diamond",
     value: (t) => t.grants ?? null, unit: (t) => `${t.grants} UKRI grants` },
-  { key: "registered", label: "Register record", color: "#B6D94C", source: "companies-house", shape: "square",
+  { key: "registered", label: "Register record", color: "#A3A14E", source: "companies-house", shape: "square",
     value: (t) => (t.registered ? 1 : null), unit: (t) => `Incorporated ${t.registered}${t.regStatus ? ` · ${t.regStatus}` : ""}${t.headcount ? ` · ${t.headcount} staff` : ""}` },
-  { key: "web-age", label: "Website age", color: "#2EE6D6", source: "wayback", shape: "diamond",
+  { key: "web-age", label: "Website age", color: "#4E9C8B", source: "wayback", shape: "diamond",
     value: (t) => (t.webSince ? Math.max(0.3, new Date().getFullYear() - Number(t.webSince.slice(0, 4))) : null), unit: (t) => `Online since ${t.webSince}` },
 ];
 

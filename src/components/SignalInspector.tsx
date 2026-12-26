@@ -16,8 +16,8 @@ export default function SignalInspector({ signal: s, startupsById, onOpenStartup
   return (
     <aside className="panel right inspector">
       <div className="inspector-head">
-        <div className="inspector-type" style={{ color: cat.color }}><Icon icon="pulse" size={12} /> SIGNAL · {cat.label.toUpperCase()}</div>
-        <Button minimal small icon="cross" onClick={onClose} title="Close (Esc)" />
+        <div className="inspector-type"><i style={{ background: cat.color }} />Signal · {cat.label}</div>
+        <Button minimal small icon="cross" aria-label="Close" onClick={onClose} title="Close (Esc)" />
       </div>
       <h2 className="inspector-title signal-h">{s.title}</h2>
       <div className="inspector-tags">

@@ -2,15 +2,15 @@ import type { Startup } from "./types";
 
 // Latest-round buckets: drive map colour, legend and the Round filter.
 export const ROUND_BUCKETS = [
-  { key: "Pre-seed / Seed", color: "#72CA9B" },
-  { key: "Series A", color: "#4C90F0" },
-  { key: "Series B", color: "#A984E8" },
-  { key: "Series C", color: "#EC9A3C" },
-  { key: "Series D+", color: "#E76A6E" },
-  { key: "Growth / Late", color: "#F0B726" },
-  { key: "EIC / Grant", color: "#2EE6D6" },
-  { key: "Undisclosed", color: "#F5498B" },
-  { key: "No round data", color: "#2F8F9D" },
+  { key: "Pre-seed / Seed", color: "#8AA05A" },
+  { key: "Series A", color: "#5B8FB8" },
+  { key: "Series B", color: "#9A6FB0" },
+  { key: "Series C", color: "#D9784E" },
+  { key: "Series D+", color: "#C4574F" },
+  { key: "Growth / Late", color: "#E0AD45" },
+  { key: "EIC / Grant", color: "#4E9C8B" },
+  { key: "Undisclosed", color: "#D77C9C" },
+  { key: "No round data", color: "#A39D94" },
 ] as const;
 export type RoundBucket = (typeof ROUND_BUCKETS)[number]["key"];
 

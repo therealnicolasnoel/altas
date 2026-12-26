@@ -1,5 +1,5 @@
-import { useMemo, useState, type ReactNode } from "react";
-import { Spinner, Switch } from "@blueprintjs/core";
+import { useMemo, useState } from "react";
+import { Switch } from "@blueprintjs/core";
 import type { Startup } from "../types";
 import { DATASETS, TRENDS, summarise, trendMembers, type TrendData, type TrendDef } from "../trends";
 
@@ -7,36 +7,16 @@ const fmtUsd = (m: number) => (m >= 1000 ? `$${(m / 1000).toFixed(1)}B` : `$${Ma
 const fmtEur = (v: number) => (v >= 1e9 ? `€${(v / 1e9).toFixed(1)}B` : v >= 1e6 ? `€${(v / 1e6).toFixed(0)}M` : `€${Math.round(v / 1e3)}k`);
 const fmtN = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e4 ? `${Math.round(n / 1e3)}k` : n.toLocaleString("en-US"));
 
-interface Props {
-  pool: Startup[];
-  data: TrendData | null;
-  active: string | null;
-  onActive: (k: string | null) => void;
-  onMap: boolean;
-  onOnMap: (v: boolean) => void;
-  onOpen: (id: string) => void;
-  groupTabs: ReactNode; // first section: which companies are shown
-  signalTabs: ReactNode; // second section, under the trends
-  signalDetail: ReactNode | null; // shown instead of a trend when a signal type is picked
-}
-
-export default function TrendPanel({ pool, data, active, onActive, onMap, onOnMap, onOpen, groupTabs, signalTabs, signalDetail }: Props) {
+/** The list of trends in the left panel. */
+export function TrendTabs({ pool, data, active, onActive }: { pool: Startup[]; data: TrendData | null; active: string | null; onActive: (k: string | null) => void }) {
   const counts = useMemo(() => new Map(TRENDS.map((t) => [t.key, trendMembers(t, pool, data).length])), [pool, data]);
-  const def = TRENDS.find((t) => t.key === active) ?? null;
   return (
-    <div className="trend-panel">
-      {groupTabs}
-      <div className="panel-header"><span>Trends</span><span className="mono dim">{data ? `DATA ${data.at.slice(0, 10)}` : <Spinner size={12} />}</span></div>
-      <div className="trend-tabs">
-        {TRENDS.map((t) => (
-          <button key={t.key} className={`trend-tab ${active === t.key ? "on" : ""}`} onClick={() => onActive(active === t.key ? null : t.key)} style={{ ["--c" as string]: t.color }}>
-            <i /><span>{t.label}</span><span className="mono dim">{counts.get(t.key)?.toLocaleString("en-US")}</span>
-          </button>
-        ))}
-      </div>
-      {signalTabs}
-      {signalDetail ?? (def ? <TrendDetail key={def.key} def={def} pool={pool} data={data} onMap={onMap} onOnMap={onOnMap} onOpen={onOpen} />
-        : <div className="trend-empty dim">Pick a trend, signal type or investor to see its data and plot it on the map.</div>)}
+    <div className="trend-tabs">
+      {TRENDS.map((t) => (
+        <button key={t.key} aria-pressed={active === t.key} className={`trend-tab ${active === t.key ? "on" : ""}`} onClick={() => onActive(active === t.key ? null : t.key)}>
+          <i style={{ background: t.color }} /><span>{t.label}</span><span className="n">{data ? counts.get(t.key)?.toLocaleString("en-US") : "·"}</span>
+        </button>
+      ))}
     </div>
   );
 }
@@ -52,7 +32,7 @@ function Bars({ rows, color }: { rows: [string, number][]; color: string }) {
   );
 }
 
-function TrendDetail({ def, pool, data, onMap, onOnMap, onOpen }: { def: TrendDef; pool: Startup[]; data: TrendData | null; onMap: boolean; onOnMap: (v: boolean) => void; onOpen: (id: string) => void }) {
+export default function TrendDetail({ def, pool, data, onMap, onOnMap, onOpen }: { def: TrendDef; pool: Startup[]; data: TrendData | null; onMap: boolean; onOnMap: (v: boolean) => void; onOpen: (id: string) => void }) {
   const members = useMemo(() => trendMembers(def, pool, data), [def, pool, data]);
   const s = useMemo(() => summarise(members, data), [members, data]);
   const [tab, setTab] = useState<"insights" | "research" | "companies">("insights");
@@ -83,7 +63,7 @@ function TrendDetail({ def, pool, data, onMap, onOnMap, onOpen }: { def: TrendDe
         <div><b>{s.funded24}</b><span>funded ≤24 mo</span></div>
         <div><b>{s.linked.size}</b><span>linked records</span></div>
       </div>
-      <div className="trend-subtabs">
+      <div className="seg trend-subtabs">
         {(["insights", "research", "companies"] as const).map((k) => <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{k[0].toUpperCase() + k.slice(1)}</button>)}
       </div>
 

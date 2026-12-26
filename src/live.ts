@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 /**
- * Tiny stores for values that change on every mouse move (cursor position, hovered company).
+ * Tiny stores for values that change on every mouse move (the hovered company).
  * Keeping them out of App state means only the few components that read them re-render,
  * instead of the whole app and every list row.
  */
@@ -22,4 +22,3 @@ export function useStore<T, S>(store: Store<T>, select: (v: T) => S): S {
 }
 
 export const hoverStore = createStore<string | null>(null);
-export const cursorStore = createStore<[number, number] | null>(null);

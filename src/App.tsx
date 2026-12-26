@@ -1,34 +1,37 @@
-import TrendPanel from "./components/TrendPanel";
+import TrendDetail, { TrendTabs } from "./components/TrendPanel";
 import { TRENDS, trendMembers, type TrendData } from "./trends";
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
-import { Alignment, Button, HTMLSelect, Icon, InputGroup, Navbar, NonIdealState, Spinner, Tooltip } from "@blueprintjs/core";
+import { Button, HTMLSelect, NonIdealState, Spinner, Tooltip } from "@blueprintjs/core";
 import type { Dataset, Signal, SignalCategory, SignalDataset, Startup, StartupGroup } from "./types";
 import { ROUND_BUCKETS, roundBucket, valuationBucket, type RoundBucket, type ValuationBucket } from "./buckets";
 import { MAP_CATEGORIES, PERIODS, SIGNAL_CATEGORIES, withinPeriod, type PeriodKey } from "./signals";
 import ResultList from "./components/ResultList";
 import { hydrate, withDetails } from "./dataset";
-import CursorReadout from "./components/CursorReadout";
-import MapView, { C_INFRA, C_SIGNAL, C_STARTUP, type TracPoint } from "./components/MapView";
+import MapView, { C_INFRA, C_SIGNAL, C_STARTUP, moveMap, type TracPoint } from "./components/MapView";
 import Inspector from "./components/Inspector";
 import SignalInspector from "./components/SignalInspector";
 import { SignalDetail, SignalTabs } from "./components/SignalTypePanel";
-import GroupTabs from "./components/GroupTabs";
-import { groupOf, loadGroups, saveGroups } from "./groups";
+import GroupMenu from "./components/GroupTabs";
+import { GROUPS, groupOf, loadGroups, saveGroups } from "./groups";
+import { Ic, SearchBox, isPhone, type Hit } from "./components/ui";
 import FacetPanel from "./components/FacetPanel";
 import { applyOverrides, emptyOverrides, type Overrides } from "./overrides";
 import { activeIsos, emptyCoverage, type Coverage } from "./coverage";
 import OntologyView, { type OntLayer } from "./components/OntologyView";
 import TractionCard from "./components/TractionCard";
 import { WorldInfra, WorldNetwork, WorldRegions, WorldView } from "./components/WorldPanel";
-import { loadWorld, placeSource, saveWorld, type Place, type World } from "./world";
+import { PLACE_CATS, loadWorld, placeSource, saveWorld, type Place, type World } from "./world";
 import { investorLinks, portfolioLinks } from "./links";
-import { portfolios, type InvestorData } from "./investors";
+import { C_INVESTOR, portfolios, type InvestorData } from "./investors";
 import { InvestorDetail, InvestorTabs } from "./components/InvestorPanel";
 import TableView, { type TableTab } from "./components/TableView";
 import { SOURCES, TRACTION_LAYERS, applyView, loadView, saveView, signalSourceOf, type OntologyView as View } from "./ontology";
 
 type SortKey = "evidence" | "valuation" | "recent" | "signals" | "name" | "web" | "hiring" | "research";
 type Module = "map" | "table" | "ontology";
+type RailKey = "trends" | "signals" | "investors" | "layers";
+const RAIL: { key: RailKey; label: string }[] = [{ key: "trends", label: "Trends" }, { key: "signals", label: "Signal types" }, { key: "investors", label: "Investors" }, { key: "layers", label: "Map layers" }];
+const RAIL_KEY = "atlas.rail.v1";
 
 const toggle = <T,>(set: Set<T>, v: T) => {
   const n = new Set(set);
@@ -58,8 +61,10 @@ export default function App() {
   const [selectedSignalId, setSelectedSignalId] = useState<string | null>(null);
   const [module, setModule] = useState<Module>("map");
   const [tableTab, setTableTab] = useState<TableTab>("startups");
-  // Phones: the filters + list panel is a bottom sheet over the map.
-  const [sheetOpen, setSheetOpen] = useState(false);
+  // Left rail: which list is shown, and whether its panel is open (hidden at first on phones).
+  const [rail, setRail] = useState<RailKey>("trends");
+  const [railOpen, setRailOpenState] = useState(() => !isPhone() && localStorage.getItem(RAIL_KEY) !== "hidden");
+  const setRailOpen = (v: boolean) => { setRailOpenState(v); if (!isPhone()) localStorage.setItem(RAIL_KEY, v ? "open" : "hidden"); };
   const [overridesPub, setOverridesPub] = useState<Overrides | null>(null);
   const [coveragePub, setCoveragePub] = useState<Coverage | null>(null);
   const [coveredOnly, setCoveredOnly] = useState(false);
@@ -81,9 +86,14 @@ export default function App() {
   const [signalKey, setSignalKey] = useState<SignalCategory | null>(null);
   const [investorKey, setInvestorKey] = useState<string | null>(null);
   const [investorData, setInvestorData] = useState<InvestorData | null>(null);
-  const pickTrend = (k: string | null) => { setTrendKey(k); setSignalKey(null); setInvestorKey(null); };
-  const pickSignal = (k: SignalCategory | null) => { setSignalKey(k); setTrendKey(null); setInvestorKey(null); };
-  const pickInvestor = (k: string | null) => { setInvestorKey(k); setTrendKey(null); setSignalKey(null); };
+  // Picking one shows it in the panel on the right, in place of an open company or signal.
+  const pick = (t: string | null, sig: SignalCategory | null, inv: string | null) => {
+    setTrendKey(t); setSignalKey(sig); setInvestorKey(inv); setSelectedId(null); setSelectedSignalId(null);
+    if ((t || sig || inv) && isPhone()) setRailOpenState(false); // the panel comes up from below
+  };
+  const pickTrend = (k: string | null) => pick(k, null, null);
+  const pickSignal = (k: SignalCategory | null) => pick(null, k, null);
+  const pickInvestor = (k: string | null) => pick(null, null, k);
   useEffect(() => { getJson<InvestorData>("data/investors.json").then(setInvestorData).catch(() => {}); }, []);
   useEffect(() => { getJson<TrendData>("data/trends.json").then(setTrendData).catch(() => {}); }, []);
   const [world, setWorldState] = useState<World>(loadWorld);
@@ -106,11 +116,12 @@ export default function App() {
         e.preventDefault();
         document.getElementById("omnisearch")?.focus();
       }
-      if (e.key === "Escape") { setSelectedId(null); setSelectedSignalId(null); }
+      // Closes the company or signal first, then the trend, signal type or investor behind it.
+      if (e.key === "Escape") { if (selectedId || selectedSignalId) { setSelectedId(null); setSelectedSignalId(null); } else { setTrendKey(null); setSignalKey(null); setInvestorKey(null); } }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [selectedId, selectedSignalId]);
 
   // Published curation (edited outside the site, committed to the repo).
   const overrides = useMemo<Overrides>(() => overridesPub ?? emptyOverrides(), [overridesPub]);
@@ -167,7 +178,7 @@ export default function App() {
     s.lat != null && layerCats.has(s.category) && withinPeriod(s, layerPeriod) && (!countries.size || isoFilter.has(s.countryCode ?? ""))),
   [signals, layerOn, layerCats, layerPeriod, countries, isoFilter]);
   // Physical-world data is loaded only when a layer needs it.
-  const needPlaces = world.places.length > 0 || module === "ontology";
+  const needPlaces = world.places.length > 0 || module === "ontology" || (rail === "layers" && railOpen);
   useEffect(() => {
     if (!needPlaces || placeData) return;
     type PD = { counts: Record<string, number>; places: Place[] };
@@ -248,8 +259,8 @@ export default function App() {
   }, [selectedBase]);
   const selected = selectedFull?.id === selectedBase?.id ? selectedFull : selectedBase;
   const selectedSignal = selectedSignalId ? signals.find((s) => s.id === selectedSignalId) ?? null : null;
-  const openStartup = useCallback((id: string | null) => { setSelectedSignalId(null); setSelectedId(id); if (id) { setModule("map"); setSheetOpen(false); } }, []);
-  const openSignal = (id: string | null) => { setSelectedId(null); setSelectedSignalId(id); if (id) { setModule("map"); setSheetOpen(false); } };
+  const openStartup = useCallback((id: string | null) => { setSelectedSignalId(null); setSelectedId(id); if (id) { setModule("map"); } }, []);
+  const openSignal = (id: string | null) => { setSelectedId(null); setSelectedSignalId(id); if (id) { setModule("map"); } };
   const filtersActive = rounds.size + valuations.size + countries.size + withSignals.size + (query ? 1 : 0) + (coveredOnly ? 1 : 0);
   const clearFilters = () => { setRounds(new Set()); setValuations(new Set()); setCountries(new Set()); setWithSignals(new Set()); setQuery(""); setCoveredOnly(false); };
 
@@ -297,7 +308,7 @@ export default function App() {
           ))}
         </div>
       ) },
-    { key: "traction", label: "Traction", icon: "trending-up", color: "#72CA9B", group: "Map layers", count: tracOn ? tracPoints.length : null, unit: "on map",
+    { key: "traction", label: "Traction", icon: "trending-up", color: "#8AA05A", group: "Map layers", count: tracOn ? tracPoints.length : null, unit: "on map",
       on: tracOn, onToggle: setTracOn, sources: srcIds("enrichment"),
       body: (
         <div className="slp-body">
@@ -308,14 +319,14 @@ export default function App() {
           ))}
         </div>
       ) },
-    { key: "network", label: "Investor network", icon: "graph", color: "#3FE0FF", group: "Map layers",
+    { key: "network", label: "Investor network", icon: "graph", color: C_INVESTOR, group: "Map layers",
       on: world.links, onToggle: (v) => setWorld({ ...world, links: v }), body: <WorldNetwork world={world} onWorld={setWorld} /> },
     { key: "infra", label: "Infrastructure & places", icon: "office", color: C_INFRA, group: "Map layers",
       count: mapPlaces.length || null, unit: "on map", on: world.places.length > 0 || world.power || world.telecom,
       sources: ["osm", "peeringdb", "wri", "openinframap"], body: <WorldInfra world={world} onWorld={setWorld} counts={placeData?.counts ?? null} /> },
-    { key: "regions", label: "Regional economy", icon: "heat-grid", color: "#D1F26D", group: "Map layers",
+    { key: "regions", label: "Regional economy", icon: "heat-grid", color: "#4E9C8B", group: "Map layers",
       on: world.region !== "off", sources: ["eurostat"], body: <WorldRegions world={world} onWorld={setWorld} /> },
-    { key: "terrain", label: "Terrain & 3D", icon: "mountain", color: "#8F99A8", group: "Map layers",
+    { key: "terrain", label: "Terrain & 3D", icon: "mountain", color: "#A39D94", group: "Map layers",
       on: true, sources: ["terrain"], body: <WorldView world={world} onWorld={setWorld} /> },
   ];
   const trendDef = TRENDS.find((t) => t.key === trendKey) ?? null;
@@ -336,131 +347,162 @@ export default function App() {
     return { signals: list.filter((s) => s.lat != null), members: filtered.filter((s) => ids.has(s.id)) };
   }, [signalKey, trendOnMap, signals, layerPeriod, countries, isoFilter, filtered]);
   const shownSignals = signalMap ? signalMap.signals : trendMap || investorMap ? NO_SIGNALS : mapSignals;
+  const hits = useMemo<Hit[]>(() => {
+    const q = deferredQuery.trim().toLowerCase();
+    if (!q) return [];
+    const rank = (n: string) => { const x = n.toLowerCase(); return x === q ? 0 : x.startsWith(q) ? 1 : x.includes(q) ? 2 : 3; };
+    const co = [...filtered].sort((x, y) => rank(x.name) - rank(y.name)).slice(0, 7).map((x): Hit & { r: number } => ({ id: x.id, kind: "company", name: x.name, note: [x.hqCity ?? x.country, x.industry].filter(Boolean).join(" · "), r: rank(x.name) }));
+    const inv = investorList.filter((v) => v.name.toLowerCase().includes(q)).sort((x, y) => rank(x.name) - rank(y.name) || (held.get(y.id)?.length ?? 0) - (held.get(x.id)?.length ?? 0)).slice(0, 3)
+      .map((v): Hit & { r: number } => ({ id: v.id, kind: "investor", name: v.name, note: `Investor · ${held.get(v.id)?.length ?? 0} companies on the map`, r: rank(v.name) }));
+    return [...co, ...inv].sort((x, y) => x.r - y.r);
+  }, [deferredQuery, filtered, investorList, held]);
+  const search = (withHits: boolean) => <SearchBox value={query} onChange={setQuery} placeholder={module === "table" && tableTab === "investors" ? "Search investors…" : "Search companies, founders, cities…"}
+    hits={withHits ? hits : undefined} onPick={(h) => { if (h.kind === "company") openStartup(h.id); else { setQuery(""); setTrendOnMap(true); pickInvestor(h.id); } }} />;
+  const picked: Record<RailKey, string | null> = { trends: trendDef?.color ?? null, signals: signalKey ? SIGNAL_CATEGORIES.find((c) => c.key === signalKey)!.color : null, investors: investor ? C_INVESTOR : null, layers: null };
+  const n = (x: number) => x.toLocaleString("en-US");
+  const mapStartups = investorMap ? investorMap.members : signalMap ? signalMap.members : trendMap ? trendMap.members : filtered;
+  const togglePlace = (k: string) => setWorld({ ...world, places: world.places.includes(k) ? world.places.filter((x) => x !== k) : [...world.places, k] });
+  const layerRow = (label: string, color: string, isOn: boolean, onClick: () => void, count?: number | null, help?: string) => (
+    <button key={label} title={help} aria-pressed={isOn} className={`trend-tab ${isOn ? "" : "off"}`} onClick={onClick}><i style={{ background: color }} /><span>{label}</span><span className="n">{count != null ? n(count) : isOn ? "On" : "Off"}</span></button>
+  );
+  const closeButton = (onClick: () => void) => <Button minimal small icon="cross" aria-label="Close" title="Close (Esc)" onClick={onClick} />;
+  const side = selectedSignal ? (
+    <SignalInspector signal={selectedSignal} startupsById={startupsById} onOpenStartup={openStartup} onClose={() => setSelectedSignalId(null)} />
+  ) : selected ? (
+    <Inspector startup={selected} hidden={view.hidden} signals={signalsByStartup.get(selected.id) ?? []} coverage={coverage[selected.countryCode]} onOpenSignal={openSignal} investorsById={investorsById} onOpenInvestor={(id) => { pickInvestor(id); setTrendOnMap(true); if (module === "table") setTableTab("investors"); }} onClose={() => setSelectedId(null)} />
+  ) : investor && (module === "map" || (module === "table" && tableTab === "investors")) ? (
+    <aside className="panel right side-detail" aria-label={investor.name}>
+      <div className="inspector-head"><span className="inspector-type"><i style={{ background: C_INVESTOR }} />Investor</span>
+        <span>{module === "table" && <Button minimal small text="Show on map" onClick={() => { setTrendOnMap(true); setModule("map"); }} />}{closeButton(() => setInvestorKey(null))}</span></div>
+      <InvestorDetail key={investor.id} investor={investor} companies={investorCompanies} byId={investorsById} onMap={trendOnMap} onOnMap={setTrendOnMap} onOpenStartup={(id) => { if (module === "table") { setTableTab("startups"); setSelectedId(id); } else openStartup(id); }} onInvestor={pickInvestor} />
+    </aside>
+  ) : module === "map" && signalKey ? (
+    <aside className="panel right side-detail" aria-label="Signal type">
+      <div className="inspector-head"><span className="inspector-type"><i style={{ background: picked.signals! }} />Signal type</span>{closeButton(() => setSignalKey(null))}</div>
+      <SignalDetail key={signalKey} category={signalKey} signals={signals} period={layerPeriod} onPeriod={setLayerPeriod} onMap={trendOnMap} onOnMap={setTrendOnMap} startupsById={startupsById} onOpenStartup={openStartup} onOpenSignal={openSignal} />
+    </aside>
+  ) : module === "map" && trendDef ? (
+    <aside className="panel right side-detail" aria-label={trendDef.label}>
+      <div className="inspector-head"><span className="inspector-type"><i style={{ background: trendDef.color }} />Trend</span>{closeButton(() => setTrendKey(null))}</div>
+      <TrendDetail key={trendDef.key} def={trendDef} pool={pool} data={trendData} onMap={trendOnMap} onOnMap={setTrendOnMap} onOpen={openStartup} />
+    </aside>
+  ) : null;
   return (
-    <div className="app">
-      <Navbar className={`app-nav ${query ? "has-query" : ""}`}>
-        <Navbar.Group align={Alignment.LEFT}>
-          <div className="app-logo"><span className="app-logo-mark">◆</span></div>
-          <Navbar.Divider />
-          {(["map", "table", "ontology"] as const).map((m) => (
-            <Button
-              key={m}
-              minimal
-              small
-              aria-label={m[0].toUpperCase() + m.slice(1)}
-              active={module === m}
-              icon={{ map: "globe-network", table: "th", ontology: "layout-hierarchy" }[m] as never}
-              text={m[0].toUpperCase() + m.slice(1)}
-              onClick={() => setModule(m)}
-            />
-          ))}
-        </Navbar.Group>
-        <Navbar.Group align={Alignment.RIGHT}>
-          <InputGroup
-            id="omnisearch"
-            className="omnisearch"
-            leftIcon="search"
-            placeholder="Search companies, founders, cities…"
-            value={query}
-            onChange={(e) => { setQuery(e.target.value); if (e.target.value) setSheetOpen(false); /* the map shows the matches */ }}
-            rightElement={query ? <Button minimal icon="cross" onClick={() => setQuery("")} /> : <kbd className="kbd-hint">/</kbd>}
+    <div className={`app ${module}mode ${side ? "has-side" : ""}`}>
+      <main className="map-wrap">
+        {error ? (
+          <NonIdealState icon="error" title="Dataset unavailable" description={`Run "npm run scrape". (${error})`} />
+        ) : !data ? (
+          <NonIdealState icon={<Spinner size={24} />} description="Loading map…" />
+        ) : (
+          <MapView
+            startups={mapStartups}
+            selectedId={selectedId}
+            onSelect={openStartup}
+            signals={shownSignals}
+            selectedSignalId={selectedSignalId}
+            onSelectSignal={openSignal}
+            highlightIds={trendMap?.linkedIds ?? []}
+            traction={trendMap ? [...trendMap.sites, ...tracPoints] : tracPoints}
+            onSelectTraction={(id, layer) => (layer === "trial" ? openStartup(id) : setSelectedTrac({ id, layer }))}
+            world={effWorld}
+            places={mapPlaces}
+            links={links}
+            regions={effWorld.region !== "off" ? regionData : null}
+            regionStops={regionStops}
           />
-        </Navbar.Group>
-      </Navbar>
+        )}
+      </main>
 
-      <div className={`app-body ${module === "table" ? "no-side" : ""}`}>
-        <aside className={`panel left ${sheetOpen ? "sheet-open" : ""}`}>
-          <div className="sheet-handle" role="button" aria-expanded={sheetOpen} onClick={() => setSheetOpen((v) => !v)}><i /><span>{sheetOpen ? "Show map" : "Trends, signals & investors"}</span></div>
-          <TrendPanel groupTabs={<GroupTabs list={viewed} on={groups} onToggle={toggleGroup} />} pool={pool} data={trendData} active={trendKey} onActive={pickTrend} onMap={trendOnMap} onOnMap={setTrendOnMap} onOpen={(id) => openStartup(id)}
-            signalTabs={<>
-              <SignalTabs signals={signals} period={layerPeriod} active={signalKey} onActive={pickSignal} />
-              {investorList.length > 0 && <InvestorTabs list={investorList} held={held} active={investorKey} onActive={pickInvestor} />}
-            </>}
-            signalDetail={investor ? <InvestorDetail key={investor.id} investor={investor} companies={investorCompanies} byId={investorsById} onMap={trendOnMap} onOnMap={setTrendOnMap} onOpenStartup={openStartup} onInvestor={pickInvestor} /> : signalKey ? <SignalDetail key={signalKey} category={signalKey} signals={signals} period={layerPeriod} onPeriod={setLayerPeriod} onMap={trendOnMap} onOnMap={setTrendOnMap}
-              startupsById={startupsById} onOpenStartup={openStartup} onOpenSignal={openSignal} /> : null} />
-        </aside>
-
-        <main className="map-wrap">
-          {error ? (
-            <NonIdealState icon="error" title="Dataset unavailable" description={`Run "npm run scrape". (${error})`} />
-          ) : !data ? (
-            <NonIdealState icon={<Spinner />} title="Loading dataset…" />
-          ) : (
-            <>
-              <MapView
-                startups={investorMap ? investorMap.members : signalMap ? signalMap.members : trendMap ? trendMap.members : filtered}
-                selectedId={selectedId}
-                onSelect={openStartup}
-                signals={shownSignals}
-                selectedSignalId={selectedSignalId}
-                onSelectSignal={openSignal}
-                highlightIds={trendMap?.linkedIds ?? []}
-                traction={trendMap ? [...trendMap.sites, ...tracPoints] : tracPoints}
-                onSelectTraction={(id, layer) => (layer === "trial" ? openStartup(id) : setSelectedTrac({ id, layer }))}
-                world={effWorld}
-                places={mapPlaces}
-                links={links}
-                regions={effWorld.region !== "off" ? regionData : null}
-                regionStops={regionStops}
-              />
-              {selectedTrac && startupsById.get(selectedTrac.id) && (
-                <TractionCard startup={startupsById.get(selectedTrac.id)!} layer={selectedTrac.layer} onOpenStartup={openStartup} onClose={() => setSelectedTrac(null)} />
-              )}
-              <div className="map-legend">
-                {investor && investorMap && <span><i style={{ background: "#3FE0FF" }} />{investor.name}: {investorMap.members.length} companies{investor.lat != null && world.links ? ", lines start at its office city" : ""}</span>}
-                {trendDef && trendOnMap && <span><i style={{ background: "transparent", border: "2px solid #FBB360" }} />{trendDef.label}: ringed = linked records{trendMap?.sites.length ? " · dots = trial sites" : ""}</span>}
-                <span><i style={{ background: C_STARTUP }} />Startups{tracOn ? " & traction" : ""}</span>
-                <span><i style={{ background: C_SIGNAL }} />Signals</span>
-                <span><i style={{ background: C_INFRA }} />Infrastructure &amp; places</span>
-                <span className="dim">bright = funded ≤24 mo or valued · faint = no data yet</span>
+      <div className="ui tl">
+        <div className="row">
+          <div className="tabs" role="tablist" aria-label="View">
+            {([["map", "Map", "map"], ["table", "Table", "table"], ["ontology", "Ontology", "layers"]] as const).map(([m, label, ic]) => (
+              <button key={m} role="tab" aria-selected={module === m} className={module === m ? "on" : ""} onClick={() => setModule(m)}><Ic k={ic} />{label}</button>
+            ))}
+          </div>
+          <GroupMenu list={viewed} on={groups} onToggle={toggleGroup} />
+          {filtersActive - (query ? 1 : 0) > 0 && <button className="chip" title="Clear the company filters" onClick={clearFilters}><span>{filtersActive - (query ? 1 : 0)} filter{filtersActive - (query ? 1 : 0) > 1 ? "s" : ""}</span><Ic k="close" /></button>}
+        </div>
+        {module === "map" && data && (
+          <div className="views">
+            <nav className="rail card" aria-label="Show on the map">
+              <button aria-expanded={railOpen} aria-label={railOpen ? "Hide panel" : "Show panel"} data-tip={railOpen ? "Hide panel" : "Show panel"} onClick={() => setRailOpen(!railOpen)}><Ic k="panel" /></button><hr />
+              {RAIL.map((x) => (
+                <button key={x.key} data-name={x.label} data-tip={x.label} aria-label={x.label} aria-pressed={rail === x.key} className={`${rail === x.key ? "on" : ""} ${picked[x.key] ? "lock" : ""}`} style={{ ["--lock" as string]: picked[x.key] ?? undefined }}
+                  onClick={() => { if (rail === x.key) setRailOpen(!railOpen); else { setRail(x.key); setRailOpen(true); } }}><Ic k={x.key === "layers" ? "sliders" : x.key} /></button>
+              ))}
+            </nav>
+            {railOpen && (
+              <div className="legend card">
+                <div className="head"><span>{RAIL.find((x) => x.key === rail)!.label}</span>
+                  <span className="dim">{rail === "signals" ? PERIODS.find((x) => x.key === layerPeriod)!.label : rail === "investors" ? n(investorList.length) : ""}</span>
+                  <button aria-label="Hide panel" title="Hide panel" onClick={() => setRailOpen(false)}><Ic k="back" /></button></div>
+                <div className="legend-body">
+                  {rail === "trends" ? <TrendTabs pool={pool} data={trendData} active={trendKey} onActive={pickTrend} />
+                    : rail === "signals" ? <SignalTabs signals={signals} period={layerPeriod} active={signalKey} onActive={pickSignal} />
+                    : rail === "investors" ? <InvestorTabs list={investorList} held={held} active={investorKey} onActive={pickInvestor} />
+                    : <div className="trend-tabs layer-tabs">
+                        {layerRow("Signals", C_SIGNAL, layerOn, () => setLayerOn(!layerOn), layerOn ? mapSignals.length : null)}
+                        {layerRow("Traction", "#8AA05A", tracOn, () => setTracOn(!tracOn), tracOn ? tracPoints.length : null, "Hiring, web traffic and research per company")}
+                        {layerRow("Investor network", C_INVESTOR, world.links, () => setWorld({ ...world, links: !world.links }), null, "Lines to companies with the same investors, when a company is selected")}
+                        {layerRow("Power grid", "#B08D57", world.power, () => setWorld({ ...world, power: !world.power }))}
+                        {layerRow("Telecom & subsea cables", "#C4574F", world.telecom, () => setWorld({ ...world, telecom: !world.telecom }))}
+                        {layerRow("3D buildings", "#A39D94", world.buildings, () => setWorld({ ...world, buildings: !world.buildings }), null, "Shown from street zoom")}
+                        <div className="lbl">Places</div>
+                        {PLACE_CATS.map((c) => layerRow(c.label, C_INFRA, world.places.includes(c.key), () => togglePlace(c.key), placeData?.counts[c.key], c.help))}
+                      </div>}
+                </div>
               </div>
-              {module === "table" && (
-                <div className="module-overlay solid">
-                  <TableView tab={tableTab} onTab={(t) => { setTableTab(t); setSelectedId(null); setSelectedSignalId(null); setInvestorKey(null); }} startups={filtered} groupCounts={viewed} groups={groups} onToggleGroup={toggleGroup} signalsByStartup={signalsByStartup}
-                    investors={investorList} held={held} query={deferredQuery} selectedId={selectedId} investorId={investorKey} onOpenStartup={(id) => { setSelectedSignalId(null); setSelectedId(id); }} onOpenInvestor={pickInvestor} />
-                </div>
-              )}
-              {module === "ontology" && (
-                <div className="module-overlay solid">
-                  <OntologyView all={all} visible={pool} signals={rawSignals} view={view} onView={setView} layers={ontLayers}
-                    worldCounts={{ ...(placeData ? { osm: placeData.places.filter((p) => placeSource(p.c) === "osm" && p.c !== "event").length, peeringdb: placeData.places.filter((p) => placeSource(p.c) === "peeringdb").length, wri: placeData.places.filter((p) => p.c === "plant").length } : {}), ...(regionData ? { eurostat: regionData.features.length } : {}) }} />
-                </div>
-              )}
-            </>
-          )}
-        </main>
-
-        {selectedSignal ? (
-          <SignalInspector signal={selectedSignal} startupsById={startupsById} onOpenStartup={openStartup} onClose={() => setSelectedSignalId(null)} />
-        ) : selected ? (
-          <Inspector startup={selected} hidden={view.hidden} signals={signalsByStartup.get(selected.id) ?? []} coverage={coverage[selected.countryCode]} onOpenSignal={openSignal} investorsById={investorsById} onOpenInvestor={(id) => { pickInvestor(id); setTrendOnMap(true); if (module === "table") { setTableTab("investors"); setSelectedId(null); } }} onClose={() => setSelectedId(null)} />
-        ) : module === "table" && tableTab === "investors" && investor ? (
-          <aside className="panel right inspector investor-side">
-            <div className="inspector-head"><span className="inspector-type"><Icon icon="bank-account" size={12} /> INVESTOR</span>
-              <span><Button minimal small icon="globe-network" text="Show on map" onClick={() => { setTrendOnMap(true); setModule("map"); }} /><Button minimal small icon="cross" aria-label="Close" onClick={() => setInvestorKey(null)} /></span></div>
-            <InvestorDetail key={investor.id} investor={investor} companies={investorCompanies} byId={investorsById} onMap={trendOnMap} onOnMap={setTrendOnMap} onOpenStartup={(id) => { setTableTab("startups"); setSelectedId(id); }} onInvestor={pickInvestor} />
-          </aside>
-        ) : null}
+            )}
+          </div>
+        )}
       </div>
 
-      <footer className="statusbar mono">
-        <span><span className="live-dot" /> {data ? "DATASET LOADED" : "CONNECTING"}</span>
-        <span>{filtered.length}/{all.length} OBJECTS</span>
-        <span>{shownSignals.length} SIGNALS ON MAP</span>
-        {tracOn && <span>{tracPoints.length} TRACTION POINTS</span>}
-        {mapPlaces.length > 0 && <span>{mapPlaces.length} PLACES</span>}
-        {view.off.length > 0 && <a className="clear-link" onClick={() => setModule("ontology")}>{view.off.length} SOURCE{view.off.length > 1 ? "S" : ""} OFF</a>}
-        {filtersActive > 0 && (
-          <Tooltip content="Clear all filters">
-            <a className="clear-link" onClick={clearFilters}>{filtersActive} FILTER{filtersActive > 1 ? "S" : ""} ✕</a>
-          </Tooltip>
-        )}
-        <span className="spacer" />
-        {module === "map" && <button className="graveyard-link" title="Something lurks in the Pacific…" onClick={() => window.dispatchEvent(new Event("fly-graveyard"))}>☠</button>}
-        <CursorReadout />
-        {data && <span>SRC: {data.sources.map((s) => `${s.name.toUpperCase()} ${s.count}`).join(" · ")}</span>}
-        {data && <span>UPDATED {new Date(data.generatedAt).toISOString().slice(0, 16).replace("T", " ")}Z</span>}
-      </footer>
+      {module === "map" && (
+        <div className="ui tr">
+          {search(true)}
+          <div className="seg mode" role="group" aria-label="View">
+            <button className={world.globe ? "" : "on"} aria-pressed={!world.globe} onClick={() => setWorld({ ...world, globe: false, terrain: false })}>2D</button>
+            <button className={world.globe ? "on" : ""} aria-pressed={world.globe} onClick={() => setWorld({ ...world, globe: true, terrain: true })}>3D</button>
+          </div>
+          <div className="seg zoom" role="group" aria-label="Zoom">
+            <button aria-label="Zoom out" title="Zoom out" onClick={() => moveMap("out")}><Ic k="minus" /></button>
+            <button aria-label="Zoom in" title="Zoom in" onClick={() => moveMap("in")}><Ic k="plus" /></button>
+            <button aria-label="Reset view" title="Reset view" onClick={() => moveMap("reset")}><Ic k="reset" /></button>
+          </div>
+        </div>
+      )}
+
+      {module === "map" && data && (
+        <div className="ui bl">
+          <div className="stats">
+            <span><i style={{ background: C_STARTUP }} /><b>{n(mapStartups.length)}</b> {investorMap ? "portfolio companies" : "companies"}</span>
+            {shownSignals.length > 0 && <span><i style={{ background: C_SIGNAL }} /><b>{n(shownSignals.length)}</b> signals</span>}
+            {mapPlaces.length > 0 && <span><i style={{ background: C_INFRA }} /><b>{n(mapPlaces.length)}</b> places</span>}
+            {trendMap && trendMap.linkedIds.length > 0 && <span><i className="ring" />has linked records{trendMap.sites.length ? ", small dots are trial sites" : ""}</span>}
+            {view.off.length > 0 && <button onClick={() => setModule("ontology")}>{view.off.length} source{view.off.length > 1 ? "s" : ""} off</button>}
+            <span title={data.sources.map((x) => `${x.name} ${x.count}`).join(" · ")}>Updated {data.generatedAt.slice(0, 10)}</span>
+            <button className="graveyard-link" aria-label="Something lurks in the Pacific" title="Something lurks in the Pacific…" onClick={() => window.dispatchEvent(new Event("fly-graveyard"))}>☠</button>
+          </div>
+        </div>
+      )}
+
+      {module === "table" && data && (
+        <TableView tab={tableTab} onTab={(t) => { setTableTab(t); setSelectedId(null); setSelectedSignalId(null); setInvestorKey(null); }} startups={filtered} signalsByStartup={signalsByStartup}
+          title={groups.size === GROUPS.length ? "All companies" : GROUPS.find((g) => groups.has(g.key))!.label} search={search(false)}
+          investors={investorList} held={held} query={deferredQuery} selectedId={selectedId} investorId={investorKey} onOpenStartup={(id) => { setSelectedSignalId(null); setSelectedId(id); }} onOpenInvestor={pickInvestor} />
+      )}
+      {module === "ontology" && data && (
+        <div className="page onto-page">
+          <OntologyView all={all} visible={pool} signals={rawSignals} view={view} onView={setView} layers={ontLayers}
+            worldCounts={{ ...(placeData ? { osm: placeData.places.filter((p) => placeSource(p.c) === "osm" && p.c !== "event").length, peeringdb: placeData.places.filter((p) => placeSource(p.c) === "peeringdb").length, wri: placeData.places.filter((p) => p.c === "plant").length } : {}), ...(regionData ? { eurostat: regionData.features.length } : {}) }} />
+        </div>
+      )}
+      {side}
+      {!side && module === "map" && selectedTrac && startupsById.get(selectedTrac.id) && (
+        <TractionCard startup={startupsById.get(selectedTrac.id)!} layer={selectedTrac.layer} onOpenStartup={openStartup} onClose={() => setSelectedTrac(null)} />
+      )}
     </div>
   );
 }

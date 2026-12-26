@@ -14,7 +14,7 @@ export function WorldView(p: P) {
         <Tooltip content="Extruded buildings from street zoom (13+)" placement="right"><Switch checked={p.world.buildings} label="3D buildings" onChange={(e) => set("buildings", e.currentTarget.checked)} /></Tooltip>
         <Switch checked={p.world.globe} label="Globe" onChange={(e) => set("globe", e.currentTarget.checked)} />
       </div>
-      <div className="dim heat-note">The dark map always shows terrain relief; 3D elevation loads from regional zoom. Rotate and tilt by dragging with the right mouse button or Ctrl + drag; on a phone, twist or slide two fingers.</div>
+      <div className="dim heat-note">The map always shows terrain relief; 3D elevation loads from regional zoom. Rotate and tilt by dragging with the right mouse button or Ctrl + drag; on a phone, twist or slide two fingers.</div>
     </>
   );
 }

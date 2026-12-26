@@ -32,6 +32,8 @@
   "dependencies": {
     "@blueprintjs/core": "^6.24.0",
     "@blueprintjs/icons": "^6.17.0",
+    "@fontsource-variable/inter-tight": "^6.0.0",
+    "@fontsource-variable/newsreader": "^6.0.0",
     "@types/react": "^18.3.32",
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "^6.3.1",

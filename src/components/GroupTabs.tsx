@@ -1,24 +1,24 @@
 import { useMemo } from "react";
 import type { Startup, StartupGroup } from "../types";
 import { GROUPS, groupOf } from "../groups";
+import { ChipMenu } from "./ui";
 
-/** Top of the sidebar: which groups of companies are shown. At least one stays on. */
-export default function GroupTabs({ list, on, onToggle }: { list: Startup[]; on: Set<StartupGroup>; onToggle: (k: StartupGroup) => void }) {
-  const { counts, shown } = useMemo(() => {
-    const counts = new Map<StartupGroup, number>();
-    for (const s of list) counts.set(groupOf(s), (counts.get(groupOf(s)) ?? 0) + 1);
-    return { counts, shown: GROUPS.reduce((n, g) => n + (on.has(g.key) ? counts.get(g.key) ?? 0 : 0), 0) };
-  }, [list, on]);
+/** Which groups of companies are shown, next to the tabs. At least one stays on. */
+export default function GroupMenu({ list, on, onToggle }: { list: Startup[]; on: Set<StartupGroup>; onToggle: (k: StartupGroup) => void }) {
+  const counts = useMemo(() => {
+    const m = new Map<StartupGroup, number>();
+    for (const s of list) m.set(groupOf(s), (m.get(groupOf(s)) ?? 0) + 1);
+    return m;
+  }, [list]);
   return (
-    <>
-      <div className="panel-header"><span>Companies</span><span className="mono dim">{shown.toLocaleString("en-US")} SHOWN</span></div>
-      <div className="trend-tabs">
-        {GROUPS.map((g) => (
-          <button key={g.key} title={g.help} aria-pressed={on.has(g.key)} className={`trend-tab group-tab ${on.has(g.key) ? "on" : ""}`} onClick={() => onToggle(g.key)} style={{ ["--c" as string]: g.color }}>
-            <i /><span>{g.label}</span><span className="mono dim">{(counts.get(g.key) ?? 0).toLocaleString("en-US")}</span>
-          </button>
-        ))}
-      </div>
-    </>
+    <ChipMenu solid width={290} label={on.size === GROUPS.length ? "All companies" : GROUPS.find((g) => on.has(g.key))?.label}>
+      <div className="lbl">Companies shown</div>
+      {GROUPS.map((g) => (
+        <label key={g.key} title={g.help}>
+          <input type="checkbox" checked={on.has(g.key)} disabled={on.size === 1 && on.has(g.key)} onChange={() => onToggle(g.key)} />
+          {g.label}<span className="sub">{(counts.get(g.key) ?? 0).toLocaleString("en-US")}</span>
+        </label>
+      ))}
+    </ChipMenu>
   );
 }

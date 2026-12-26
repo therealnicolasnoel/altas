@@ -4,7 +4,7 @@ import type { Startup } from "../types";
 import { C_INVESTOR, type Investor } from "../investors";
 import { flag } from "../format";
 
-const TOP = 6, PAGE = 60;
+const TOP = 14, PAGE = 60;
 const fmt = (n: number) => n.toLocaleString("en-US");
 
 /** Sidebar section: search every investor, or pick one of the largest portfolios on the map. */
@@ -19,12 +19,11 @@ export function InvestorTabs({ list, held, active, onActive }: { list: Investor[
   const shown = hits.slice(0, limit), current = active && !shown.some((v) => v.id === active) ? list.find((v) => v.id === active) : null;
   return (
     <>
-      <div className="panel-header"><span>Investors</span><span className="mono dim">{fmt(list.length)}</span></div>
       <div className="investor-search"><InputGroup small leftIcon="search" placeholder="Find an investor…" aria-label="Find an investor" value={q} onChange={(e) => setQ(e.target.value)} rightElement={q ? <Button minimal small icon="cross" aria-label="Clear" onClick={() => setQ("")} /> : undefined} /></div>
       <div className="trend-tabs investor-tabs">
         {[...(current ? [current] : []), ...shown].map((v) => (
-          <button key={v.id} title={`${v.name}: ${n(v)} companies on the map`} className={`trend-tab ${active === v.id ? "on" : ""}`} onClick={() => onActive(active === v.id ? null : v.id)} style={{ ["--c" as string]: C_INVESTOR }}>
-            <i /><span>{v.name}{v.cc ? <span className="dim"> {flag(v.cc)}</span> : null}</span><span className="mono dim">{fmt(n(v))}</span>
+          <button key={v.id} title={`${v.name}: ${n(v)} companies on the map`} aria-pressed={active === v.id} className={`trend-tab ${active === v.id ? "on" : ""}`} onClick={() => onActive(active === v.id ? null : v.id)}>
+            <i style={{ background: C_INVESTOR }} /><span>{v.name}{v.cc ? <span className="dim"> {flag(v.cc)}</span> : null}</span><span className="n">{fmt(n(v))}</span>
           </button>
         ))}
         {!hits.length && <div className="dim investor-none">No investor by that name.</div>}
@@ -46,8 +45,7 @@ export function InvestorDetail({ investor: v, companies, byId, onMap, onOnMap, o
 }) {
   const [limit, setLimit] = useState(PAGE);
   const box = useRef<HTMLDivElement>(null);
-  // It opens under a long list: bring it into view, also when picked from a company panel.
-  useEffect(() => { setLimit(PAGE); box.current?.scrollIntoView({ block: "start", behavior: "smooth" }); }, [v.id]);
+  useEffect(() => { setLimit(PAGE); box.current?.closest(".panel")?.scrollTo({ top: 0 }); }, [v.id]);
   const countries = useMemo(() => top(companies, (s) => s.country), [companies]);
   const max = Math.max(1, ...countries.map((c) => c[1]));
   const together = useMemo(() => {

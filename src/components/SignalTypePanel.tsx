@@ -6,7 +6,7 @@ import SignalCard from "./SignalCard";
 
 const PAGE = 40;
 
-/** Sidebar section under the trends: one tab per signal type. */
+/** The list of signal types in the left panel. */
 export function SignalTabs({ signals, period, active, onActive }: { signals: Signal[]; period: PeriodKey; active: SignalCategory | null; onActive: (k: SignalCategory | null) => void }) {
   const counts = useMemo(() => {
     const m = new Map<SignalCategory, number>();
@@ -14,16 +14,13 @@ export function SignalTabs({ signals, period, active, onActive }: { signals: Sig
     return m;
   }, [signals, period]);
   return (
-    <>
-      <div className="panel-header"><span>Signal type</span><span className="mono dim">{PERIODS.find((p) => p.key === period)!.label.toUpperCase()}</span></div>
       <div className="trend-tabs">
         {SIGNAL_CATEGORIES.map((c) => (
-          <button key={c.key} title={c.help} className={`trend-tab ${active === c.key ? "on" : ""}`} onClick={() => onActive(active === c.key ? null : c.key)} style={{ ["--c" as string]: c.color }}>
-            <i /><span>{c.label}</span><span className="mono dim">{(counts.get(c.key) ?? 0).toLocaleString("en-US")}</span>
+          <button key={c.key} title={c.help} aria-pressed={active === c.key} className={`trend-tab ${active === c.key ? "on" : ""}`} onClick={() => onActive(active === c.key ? null : c.key)}>
+            <i style={{ background: c.color }} /><span>{c.label}</span><span className="n">{(counts.get(c.key) ?? 0).toLocaleString("en-US")}</span>
           </button>
         ))}
       </div>
-    </>
   );
 }
 

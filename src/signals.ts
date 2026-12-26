@@ -1,17 +1,17 @@
 import type { Signal, SignalCategory } from "./types";
 
 export const SIGNAL_CATEGORIES: { key: SignalCategory; label: string; color: string; help: string; onMap: boolean }[] = [
-  { key: "pre-inception", label: "Pre-inception", color: "#2EE6D6", onMap: true,
+  { key: "pre-inception", label: "Pre-inception", color: "#4E9C8B", onMap: true,
     help: "ERC Proof of Concept grants: researchers funded to test the commercial potential of their work, usually before a company exists." },
-  { key: "research", label: "Research commercialisation", color: "#68C1EE", onMap: true,
+  { key: "research", label: "Research commercialisation", color: "#5B8FB8", onMap: true,
     help: "EIC Pathfinder / Transition projects: deep-tech research consortia moving technology towards market." },
-  { key: "grant", label: "EIC Accelerator win", color: "#D1F26D", onMap: true,
+  { key: "grant", label: "EIC Accelerator win", color: "#A3A14E", onMap: true,
     help: "Startups selected by the European Innovation Council for grant (+ equity) funding." },
-  { key: "funding", label: "Share issue", color: "#C87619", onMap: true,
+  { key: "funding", label: "Share issue", color: "#8C6D62", onMap: true,
     help: "New shares issued, as registered in a national trade register (Finland: PRH). Young companies issue shares when they raise equity, so this is an early, official funding signal; the amount isn't published." },
-  { key: "patent", label: "Patent / IP", color: "#FF66A1", onMap: true,
+  { key: "patent", label: "Patent / IP", color: "#D77C9C", onMap: true,
     help: "European patent applications and grants where a tracked startup is the applicant." },
-  { key: "contract", label: "Public contract", color: "#FFC940", onMap: true,
+  { key: "contract", label: "Public contract", color: "#E0AD45", onMap: true,
     help: "EU public-procurement contract awards won by a tracked startup." },
 ];
 export const MAP_CATEGORIES = SIGNAL_CATEGORIES.filter((c) => c.onMap).map((c) => c.key);

@@ -7,7 +7,7 @@ export interface Investor {
   src: string[];
 }
 export interface InvestorData { at: string; investors: Investor[] }
-export const C_INVESTOR = "#3FE0FF";
+export const C_INVESTOR = "#7C87E2";
 
 /** Companies per investor id. */
 export function portfolios(list: Startup[]): Map<string, Startup[]> {
