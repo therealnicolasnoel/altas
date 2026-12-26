@@ -154,6 +154,8 @@ Each company has an evidence score (0-100) that adds up public, dated evidence: 
 
 `npm run websites` ([`scripts/websites.mjs`](scripts/websites.mjs)) looks for the website of companies that have none. It tries likely addresses built from the company name and accepts one only when the site itself shows the company or VAT number, or the company name together with its town. It follows robots.txt, leaves the field empty when nothing is proven, and never overwrites a website. Results are kept in `scripts/data/websites.json`; companies without a match are tried again after 180 days. `WEBSITES_MINUTES` limits a run, and the next one continues. `WEBSITES_SAMPLE=150 WEBSITES_KNOWN=1` measures accuracy against companies whose website is already known.
 
+`WEBSITES_GROUP=startup` limits a run to startups and `WEBSITES_KNOWN=1` tests accuracy on companies whose site is already on record. Weaker proofs (same name and country, matching description) are also accepted for startups, so some matches can belong to a namesake: list a wrong site under `no` for that company in `websites.json` and it is never used again.
+
 ## Closed companies
 
 `npm run closed` ([`scripts/closed.mjs`](scripts/closed.mjs)) removes companies that an official register lists as dissolved, bankrupt or in liquidation: Companies House, BODACC and SIRENE (France), Bolagsverket, Brønnøysund, PRH, CRO (Ireland), and the Latvian and Estonian registers; GLEIF elsewhere. Each verdict, with its date and register link, is kept in `scripts/data/closed/`, so a removed company stays out when the sources are scraped again. `CLOSED_DRY=1` reports without changing anything.
