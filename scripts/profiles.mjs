@@ -8,6 +8,7 @@
  *   PROFILE_MINUTES=60               stop after this long
  *   PROFILE_MAX=500                  at most this many companies
  *   PROFILE_GROUPS=startup,registered   which companies (default: startup)
+ *   PROFILE_RETRY=1                  also read again sites that did not answer or were too busy
  *   PROFILE_SAMPLE=60                a spread of companies, printed
  *
  * Written to corpus/raw/<id>.json, which stays on this computer: the text belongs to the companies and names people, so it is
@@ -27,7 +28,11 @@ const groups = (process.env.PROFILE_GROUPS ?? "startup").split(","), SAMPLE = +(
 await mkdir(DIR, { recursive: true });
 const S = JSON.parse(await readFile(resolve(ROOT, "public/data/startups.json"), "utf8")).startups, ctx = await relevanceOf(ROOT);
 const P = JSON.parse(await readFile(resolve(ROOT, "scripts/data/portfolios.json"), "utf8").catch(() => "{}")), shared = new Map(Object.values(P).map((v) => [v.url?.replace(/\/$/, ""), v.name]));
-const have = new Map(); for (const f of await readdir(DIR)) have.set(f.slice(0, -5), (await stat(resolve(DIR, f))).mtimeMs);
+const have = new Map(); for (const f of await readdir(DIR)) {
+  // PROFILE_RETRY=1 reads sites again that failed for a passing reason (no answer, too busy); refusals are left alone.
+  if (process.env.PROFILE_RETRY && /"error":"(fetch failed|HTTP (429|5\d\d)|took too long|The operation was aborted)/.test((await readFile(resolve(DIR, f), "utf8")).slice(0, 300))) continue;
+  have.set(f.slice(0, -5), (await stat(resolve(DIR, f))).mtimeMs);
+}
 
 const gone = /domain (is |name is |may be )?(for sale|parked)|buy this domain|hugedomains|sedoparking|account suspended/i;
 const HOT = /rais|seed|series|funding|invest|launch|partner|customer|milestone|award|acqui|grow|expan|finanzierung|lev[ée]e|ronda/i;
@@ -72,7 +77,7 @@ if (process.argv[1]?.endsWith("profiles.mjs")) {
   console.log(`  ${list.length} companies to read (${total} with a website in this group, ${total - list.length} done or left out)`);
   let done = 0, ok = 0; const t0 = Date.now(), sum = { founders: 0, metrics: 0, customers: 0, news: 0, chars: 0 }, why = {};
   await pool(list, 24, async ({ s }) => {
-    let p; try { p = await profile(s); } catch (e) { p = { id: s.id, at: new Date().toISOString(), error: e.message.slice(0, 60) }; }
+    let p; let limit; try { p = await Promise.race([profile(s), new Promise((_, no) => { limit = setTimeout(() => no(new Error("took too long")), 180e3); })]); } catch (e) { p = { id: s.id, at: new Date().toISOString(), error: e.message.slice(0, 60) }; } finally { clearTimeout(limit); }
     if (p.error) why[p.error] = (why[p.error] ?? 0) + 1; else { ok++; sum.founders += p.people.some((x) => x.founder); sum.metrics += p.metrics.some((m) => m.about === "company"); sum.empty = (sum.empty ?? 0) + !p.pages.length; sum.customers += p.customers.length > 0; sum.news += p.news.length > 0; sum.chars += p.pages.reduce((n, x) => n + x.sections.reduce((m, y) => m + y.t.length, 0), 0); }
     await writeFile(resolve(DIR, `${s.id}.json`), JSON.stringify(p));
     if (SAMPLE) console.log(p.error ? `  - ${s.name}: ${p.error}` : `  ${s.name}: ${p.pages.map((x) => x.kind).join(",")} | founders: ${p.people.filter((x) => x.founder).map((x) => x.name).join(", ")} | ${p.metrics.filter((m) => m.about === "company").slice(0, 5).map((m) => `${m.type}: ${m.value}`).join("; ")} | customers: ${p.customers.slice(0, 4).map((c) => c.name).join(", ")}`);

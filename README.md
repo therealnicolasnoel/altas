@@ -132,6 +132,8 @@ Two steps collect what startups say about themselves and make files ready to emb
    - `corpus/chunks.jsonl`: passages of up to 1,200 characters with topic, source link, date, country, industry and evidence score. Topics: overview, problem, vision, market, product, technology, business_model, traction, growth, funding, team, impact, hiring, news, investor_view, signals, company.
    - `corpus/coverage.json`: how many companies have each kind of information.
 
+Each company gets a `text_level`: `ready` (300 words or more, covering what it sells and how or why), `partial` (100 words or more) or `thin`. `PROFILE_RETRY=1 npm run profiles` reads sites again that did not answer.
+
 Figures count as the company's own only when the sentence is about the company. The rest are kept in `other_figures`. Founders and figures are read by rules, not checked by hand, so follow the source link before relying on one.
 
 ## Startup filter

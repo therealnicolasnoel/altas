@@ -18,6 +18,7 @@ import AdmZip from "adm-zip";
 import { ROOT } from "./enrich/lib.mjs";
 import { csv } from "./expand/lib.mjs";
 import { classify } from "./lib/relevance.mjs";
+import { fold, scrub } from "./lib/profile.mjs";
 import { relevanceOf } from "./lib/relevance-data.mjs";
 
 const json = async (f, d) => JSON.parse(await readFile(resolve(ROOT, f), "utf8").catch(() => JSON.stringify(d)));
@@ -33,6 +34,16 @@ for (const [file, pre] of [[".scrape-cache/cordis-horizon.zip", ""], [".scrape-c
   for (const p of read("project.csv")) for (const o of by.get(p.id) ?? []) projects.set(o.organisationID, [...(projects.get(o.organisationID) ?? []), { id: p.id, title: p.title, objective: p.objective?.replace(/\s+/g, " ").trim(), date: p.startDate, scheme: p.fundingScheme, role: o.role }]);
 } catch (e) { console.warn(`  ! ${file}: ${e.message}`); }
 
+/** Founders of this company only: people quoted on its site carry their own company in the role ("Founder, Newly"), its founders do not. */
+const TITLE = /founder|gründer|fondat|fundador|chief|officer|c[a-z]o\b|director|president|chair|head|lead|advis|board|product|engineer|scien|tech|sales|market|operat|research|manag|partner|psycholog|cardiolog|content|develop|design|finance|growth|strateg|business|legal|ph\.?d/i;
+const spell = (n) => fold(n).replace(/(a|o|u)e/g, "$1").replace(/ß/g, "ss").split(" "), key = (n) => { const w = spell(n); return `${w[0]} ${w.at(-1)}`; };
+function founderList(l, company) {
+  l = l.map((x) => ({ ...x, name: x.name.replace(/^(AB|SL|SA|AS|OY|GmbH)\s+/, "") })).filter((x) => !/founder'?s?['’]s?\s+(associate|office|assistant)|assistant to/i.test(x.role ?? ""));
+  const guest = (x) => { const m = /(?:founder|gründer|fondateur)[^,]*,\s*([^,]+)$/i.exec(x.role ?? "") ?? /^([\w-]+\.(?:so|ai|io|com|co|app|dev)),/i.exec(x.role ?? ""); return !!m && !TITLE.test(m[1]) && !fold(m[1]).includes(fold(company).split(" ")[0]); };
+  if (l.some((x) => !guest(x))) l = l.filter((x) => !guest(x));
+  const m = new Map(); for (const x of l) { const k = key(x.name), o = m.get(k); if (!o || (x.role ?? "").length > (o.role ?? "").length) m.set(k, o ? { ...x, name: o.name } : x); } return [...m.values()];
+}
+
 const TOPIC = [
   ["problem", /\b(problem|challenge|pain|struggl|inefficien|broken|today'?s|status quo|costly|herausforderung|problème|sfida|reto)/i], ["vision", /\b(mission|vision|we believe|our purpose|manifesto|values|future of|unsere mission|notre mission)/i], ["market", /\b(market size|billion market|\bTAM\b|industry is|sector|competitor|unlike|alternative to|compared (to|with))/i],
   ["technology", /\b(technology|patent|algorithm|proprietary|architecture|science|scientific|research|clinical|mechanism|models?|technologie)/i], ["business_model", /\b(pricing|per month|per user|subscription|licen[cs]e|free trial|plans?|enterprise plan|preis)/i], ["funding", /\b(rais(ed|es|ing)|series [a-f]\b|seed round|pre-seed|investors?|funding|finanzierung|levée)/i],
@@ -44,16 +55,16 @@ const topicOf = (kind, h, t) => { if (kind === "investor") return "investor_view
 function split(t, max = 1200) { if (t.length <= max) return [t]; const out = []; let cur = "", last = ""; for (const q of t.split(/(?<=[.!?])\s+/).flatMap((x) => x.match(/.{1,1100}(\s|$)|.{1,1100}/g) ?? [])) { if (cur && cur.length + q.length > max) { out.push(cur.trim()); cur = last.length < 250 ? `${last} ` : ""; } cur += `${q} `; last = q; } if (cur.trim()) out.push(cur.trim()); return out; }
 
 const A = createWriteStream(resolve(ROOT, "corpus/companies.jsonl")), B = createWriteStream(resolve(ROOT, "corpus/chunks.jsonl")), put = (s, o) => (s.write(JSON.stringify(o) + "\n") ? null : new Promise((ok) => s.once("drain", ok)));
-const cover = {}, topics = {}; let n = 0, chunks = 0; const all = process.env.CORPUS_ALL !== "0";
+const cover = {}, startupCover = {}, levels = {}, topics = {}; let n = 0, chunks = 0; const all = process.env.CORPUS_ALL !== "0";
 for (const s of S) {
   const rel = classify(s, ctx(s)); if (rel.group === "other") continue;
   const p = raw.has(s.id) ? await json(`corpus/raw/${s.id}.json`, {}) : {}, tr = trends[s.id] ?? {}, sig = signals.get(s.id) ?? [], eu = projects.get(String(s.cordisOrgId ?? "")) ?? [], t = s.tractionDetail ?? {};
   if (!all && !p.pages) continue;
-  const founders = [...new Map([...(s.founders ?? []).map((x) => [x.toLowerCase(), { name: x, role: "Founder", source: s.sources[0]?.url ?? null }]), ...(p.people ?? []).filter((x) => x.founder).map((x) => [x.name.toLowerCase(), { name: x.name, role: x.role, source: x.url }])]).values()];
+  const founders = founderList([...new Map([...(s.founders ?? []).map((x) => [x.toLowerCase(), { name: x, role: "Founder", source: s.sources[0]?.url ?? null }]), ...(p.people ?? []).filter((x) => x.founder).map((x) => [x.name.toLowerCase(), { name: x.name, role: x.role, source: x.url }])]).values()], s.name);
   const metric = (k) => (p.metrics ?? []).filter((m) => m.type === k && m.about === "company").map(({ value, quote, url, date }) => ({ value, quote, source: url, ...(date ? { date } : {}) }));
   const rec = {
     id: s.id, name: s.name, legal_name: s.legalName, website: s.website, country: s.countryCode, city: s.hqCity, lat: s.lat, lon: s.lon, industry: s.industry, tags: s.tags, founded: s.founded ?? p.founded ?? null, group: rel.group, evidence_score: rel.score,
-    one_liner: p.description ?? s.summary ?? null, summary: s.summary, language: p.lang ?? null, links: p.links ?? {}, founders, leadership: (p.people ?? []).filter((x) => !x.founder).map(({ name, role, url }) => ({ name, role, source: url })),
+    one_liner: scrub(p.description ?? s.summary ?? "") || null, summary: s.summary ? scrub(s.summary) : null, language: p.lang ?? null, links: p.links ?? {}, founders, leadership: (p.people ?? []).filter((x) => !x.founder).map(({ name, role, url }) => ({ name, role, source: url })),
     employees: s.employees ?? p.employees ?? null, funding: { rounds: (s.rounds ?? []).map((r) => ({ stage: r.stage, date: r.date, amount: r.amountText, usd_m: r.amountUsdM, leads: r.leadInvestors, source: r.source })), valuation_usd_b: s.valuationUsdB, statements: metric("funding") },
     investors: (s.investors ?? []).map((i) => ({ id: i.id, name: i.name, country: INV.get(i.id)?.cc ?? null, basis: i.round ?? i.type ?? null })), customers: (p.customers ?? []).map((c) => ({ name: c.name, source: c.url })),
     traction: { revenue: metric("revenue"), growth: metric("growth"), customers: metric("customers"), users: metric("users"), reach: metric("reach"), volume: metric("volume"), team: metric("team"), outcomes: metric("outcome"), patents: metric("patents"), web_rank: s.traction?.webRank ?? null, open_roles: t.jobs?.open ?? null, papers: t.research?.works ?? null, citations: t.research?.citations ?? null, uk_grants: t.grants?.count ?? null, public_contracts: tr.ted?.length ?? 0, clinical_trials: tr.trials?.length ?? 0, hf_downloads: tr.hf?.downloads ?? null },
@@ -64,7 +75,7 @@ for (const s of S) {
   for (const k in has) if (has[k]) cover[k] = (cover[k] ?? 0) + 1;
   rec.topics = [];
   const meta = { company_id: s.id, company: s.name, country: s.countryCode, city: s.hqCity, industry: s.industry, founded: rec.founded, group: rel.group, score: rel.score }, seen = new Set(), out = [];
-  const chunk = (topic, body, src, o = {}) => { for (const x of split(body)) { const k = x.toLowerCase().replace(/\W/g, "").slice(0, 300); if (x.length < 40 || seen.has(k)) continue; seen.add(k); const text = `${s.name} · ${topic.replace(/_/g, " ")}${o.heading ? ` · ${o.heading}` : ""}\n${x}`; out.push({ id: `${s.id}#${createHash("sha1").update(text).digest("hex").slice(0, 12)}`, ...meta, topic, text, source: src ?? null, source_type: o.type ?? "company website", date: o.date ?? null }); if (!rec.topics.includes(topic)) rec.topics.push(topic); } };
+  const chunk = (topic, body, src, o = {}) => { for (const x of split(scrub(body))) { const k = x.toLowerCase().replace(/\W/g, "").slice(0, 300); if (x.length < 40 || seen.has(k)) continue; seen.add(k); const text = `${s.name} · ${topic.replace(/_/g, " ")}${o.heading ? ` · ${o.heading}` : ""}\n${x}`; out.push({ id: `${s.id}#${createHash("sha1").update(text).digest("hex").slice(0, 12)}`, ...meta, topic, text, source: src ?? null, source_type: o.type ?? "company website", date: o.date ?? null }); if (!rec.topics.includes(topic)) rec.topics.push(topic); } };
   // One overview passage per company from the facts, so every company can be found.
   const f = [rec.one_liner, [s.industry, [s.hqCity, s.country].filter(Boolean).join(", "), rec.founded && `founded ${rec.founded}`].filter(Boolean).join(" · "), founders.length && `Founders: ${founders.slice(0, 5).map((x) => x.name).join(", ")}`, rec.funding.rounds.length && `Rounds: ${rec.funding.rounds.slice(0, 4).map((r) => [r.stage, r.amount, r.date].filter(Boolean).join(" ")).join("; ")}`, rec.investors.length && `Investors: ${rec.investors.slice(0, 10).map((i) => i.name).join(", ")}`, rec.customers.length && `Customers shown on its site: ${rec.customers.slice(0, 10).map((c) => c.name).join(", ")}`].filter(Boolean).map((x) => x.replace(/\.?$/, "."));
   chunk("overview", f.join(" "), s.website ?? s.sources[0]?.url, { type: "dataset" });
@@ -79,8 +90,13 @@ for (const s of S) {
   if (tr.trials?.length) chunk("traction", tr.trials.slice(0, 8).map((x) => `${x.title} (${[x.phase, x.status, x.start].filter(Boolean).join(", ")})`).join(". "), tr.trials[0].url, { heading: "clinical studies", type: "ClinicalTrials.gov" });
   if (t.jobs?.jobs?.length) chunk("hiring", `Open roles: ${t.jobs.jobs.slice(0, 30).map((j) => `${j.title}${j.location ? ` (${j.location})` : ""}`).join("; ")}`, t.jobs.jobs[0].url, { type: "job board" });
   if (rec.news.length) chunk("news", rec.news.slice(0, 15).map((a) => `${a.date ? `${a.date}: ` : ""}${a.title}`).join(". "), p.site, { heading: "headlines" });
+  // Enough to compare companies by meaning: what it sells, plus how it works or why, in 300 words or more. Headlines, signals and job ads do not count.
+  const own = out.filter((c) => !["signals", "news", "hiring", "overview"].includes(c.topic)), is = (...t) => own.some((c) => t.includes(c.topic));
+  rec.text_words = own.reduce((n, c) => n + c.text.slice(c.text.indexOf("\n") + 1).split(/\s+/).length, 0);
+  rec.text_level = rec.text_words >= 300 && is("product", "problem", "traction", "business_model", "company") && is("technology", "vision", "problem", "market", "investor_view") ? "ready" : rec.text_words >= 100 ? "partial" : "thin";
+  (levels[rel.group] ??= { ready: 0, partial: 0, thin: 0 })[rec.text_level]++; if (rel.group === "startup") for (const k in has) if (has[k]) startupCover[k] = (startupCover[k] ?? 0) + 1;
   await put(A, rec); for (const c of out) { topics[c.topic] = (topics[c.topic] ?? 0) + 1; await put(B, c); } n++; chunks += out.length;
 }
 A.end(); B.end(); await Promise.all([finished(A), finished(B)]);
-await writeFile(resolve(ROOT, "corpus/coverage.json"), JSON.stringify({ at: new Date().toISOString(), companies: n, chunks, coverage: cover, topics }, null, 1));
-console.log(`✓ ${n} companies, ${chunks} passages`, cover, topics);
+await writeFile(resolve(ROOT, "corpus/coverage.json"), JSON.stringify({ at: new Date().toISOString(), companies: n, chunks, text_level: levels, coverage: cover, startups: startupCover, topics }, null, 1));
+console.log(`✓ ${n} companies, ${chunks} passages`, levels, startupCover, topics);
