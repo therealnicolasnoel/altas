@@ -6,6 +6,7 @@ A dark-themed (Blueprint) map of European startups. Live: https://therealnicolas
 - **Filters**: latest round, valuation band, country, search (`/`) across names, founders, cities, tags and lead investors.
 - **Everything shown**: every scraped company is on the map from the start, whatever its source or how complete its profile is.
 - **Profile**: properties (incl. sector/industry), latest round, extracted funding history with source sentences, lead investors, provenance; linked **Signals**.
+- **Table**: every startup and investor in a sortable grid with filters, a column picker and CSV export of the rows shown. It follows the search box and the company filters.
 - **Signals**: research commercialisation, pre-inception and early-traction signals drawn as rings on the map (toggle per type and period). The sidebar lists the signal types under the trends: picking one shows its records, newest first, and plots them with the companies they are linked to.
 
 ## Curation (edited in the repo)

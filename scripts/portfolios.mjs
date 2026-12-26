@@ -25,6 +25,9 @@ for (const v of INV0) { const stem = (registrable(v.website) ?? "").split(".")[0
 const offices = await json("scripts/data/investor-offices.json", {});
 for (const v of INV0) { const o = offices[v.id]; if (o?.cc) { v.cc ??= o.cc; if (v.lat == null && o.lat != null && o.cc === v.cc) Object.assign(v, { city: o.city, lat: o.lat, lon: o.lon }); } }
 const squash = (s) => (s ?? "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "");
+// Checked by hand: their websites or registers point to another office.
+const OFFICE = { "Lifeline Ventures": { cc: "FI", city: "Helsinki", lat: 60.1699, lon: 24.9384 }, "Axon Partners Group": { cc: "ES", city: "Madrid", lat: 40.4168, lon: -3.7038 } };
+for (const v of INV0) Object.assign(v, OFFICE[v.name]);
 if (!INV0.length || !Object.values(P).some((v) => v.name)) { console.warn("  ! no investor list or portfolios: nothing changed"); process.exit(0); }
 
 // ---------- start from the data without earlier portfolio links ----------

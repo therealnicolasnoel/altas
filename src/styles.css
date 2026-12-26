@@ -682,3 +682,52 @@ body { background: var(--bg-0); color: var(--text); font-size: 13px; overflow: h
 .investor-search { padding: 8px 10px 2px; }
 .investor-tabs .trend-tab > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .investor-none { padding: 6px; font-size: 11px; }
+
+/* ---------- Table tab ---------- */
+.table-view { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; background: var(--bg-0); }
+.dt-tabs { display: flex; gap: 4px; padding: 0 12px; border-bottom: 1px solid var(--line); background: var(--bg-1); flex-shrink: 0; }
+.dt-tabs button { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--text-3); font: inherit; font-size: 12px; padding: 10px 10px 8px; cursor: pointer; }
+.dt-tabs button:hover { color: var(--text); }
+.dt-tabs button.on { color: var(--text); font-weight: 600; border-bottom-color: var(--blue-2); }
+.dt-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; flex-shrink: 0; }
+.dt-tools .spacer { flex: 1; }
+.dt-tools .dt-switch { margin: 0 4px; font-size: 12px; }
+.dt-count { font-size: 11px; }
+.dt-chip { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 6px 0 8px; font: inherit; font-size: 11px; color: var(--text); background: rgba(45, 114, 210, 0.18); border: 1px solid var(--blue); border-radius: 2px; cursor: pointer; }
+.dt-scroll { flex: 1; min-height: 0; overflow: auto; border-top: 1px solid var(--line); position: relative; overflow-anchor: none; }
+.dt { table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 12px; }
+.dt th, .dt td { height: 32px; box-sizing: border-box; padding: 0 10px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-2); }
+.dt th { position: sticky; top: 0; z-index: 2; padding: 0; background: var(--bg-2); }
+.dt th button { display: flex; align-items: center; gap: 7px; width: 100%; height: 31px; padding: 0 10px; background: none; border: 0; color: var(--text-2); font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
+.dt th button span:not([class]) { overflow: hidden; text-overflow: ellipsis; }
+.dt th button:hover { color: var(--text); background: var(--bg-3); }
+.dt th svg { color: var(--text-3); }
+.dt th .dt-dir { margin-left: auto; }
+.dt th .dt-dir svg { color: var(--blue-2); }
+.dt th:first-child, .dt tr:not(.dt-gap) td:first-child { position: sticky; left: 0; background: var(--bg-1); z-index: 1; }
+.dt th:first-child { z-index: 3; background: var(--bg-2); }
+.dt td.num { text-align: right; }
+.dt tbody tr:not(.dt-gap) { cursor: pointer; }
+.dt tbody tr:not(.dt-gap):hover td, .dt tbody tr:not(.dt-gap):hover td:first-child { background: var(--bg-2); }
+.dt tbody tr.on td, .dt tbody tr.on td:first-child { background: #1B2B42; }
+.dt-gap td { padding: 0; border: 0; }
+.dt a { color: var(--blue-2); }
+.dt-name { display: flex; align-items: center; gap: 8px; width: 100%; padding: 0; background: none; border: 0; color: var(--text); font: inherit; font-weight: 600; text-align: left; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dt-none { color: var(--line-2); }
+.dt-tabs button:focus-visible, .dt th button:focus-visible, .dt-name:focus-visible, .dt-chip:focus-visible { outline: 2px solid var(--blue-2); outline-offset: -2px; }
+.dt-empty { position: sticky; left: 0; padding: 60px 0; }
+.dt-pop { width: 290px; max-height: min(60vh, 520px); overflow-y: auto; padding: 12px; display: grid; gap: 8px; }
+.dt-columns { width: 200px; gap: 0; }
+.dt-columns .bp6-checkbox { margin-bottom: 7px; font-size: 12px; }
+.dt-filter { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 8px; font-size: 12px; color: var(--text-2); }
+.dt-range { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.investor-side .trend-detail { overflow-y: auto; flex: 1; border-top: 0; }
+@media (max-width: 768px) {
+  .dt-tabs button { padding: 13px 12px 11px; }
+  .dt-tools { padding: 8px; }
+  .dt-tools .spacer { display: none; }
+  .dt-count { order: 9; width: 100%; }
+  .dt th:first-child, .dt td:first-child { max-width: 150px; }
+}
+
+.app-body.no-side > .panel.left { display: none; }

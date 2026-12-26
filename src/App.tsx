@@ -24,10 +24,11 @@ import { loadWorld, placeSource, saveWorld, type Place, type World } from "./wor
 import { investorLinks, portfolioLinks } from "./links";
 import { portfolios, type InvestorData } from "./investors";
 import { InvestorDetail, InvestorTabs } from "./components/InvestorPanel";
+import TableView, { type TableTab } from "./components/TableView";
 import { SOURCES, TRACTION_LAYERS, applyView, loadView, saveView, signalSourceOf, type OntologyView as View } from "./ontology";
 
 type SortKey = "evidence" | "valuation" | "recent" | "signals" | "name" | "web" | "hiring" | "research";
-type Module = "map" | "ontology";
+type Module = "map" | "table" | "ontology";
 
 const toggle = <T,>(set: Set<T>, v: T) => {
   const n = new Set(set);
@@ -56,6 +57,7 @@ export default function App() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selectedSignalId, setSelectedSignalId] = useState<string | null>(null);
   const [module, setModule] = useState<Module>("map");
+  const [tableTab, setTableTab] = useState<TableTab>("startups");
   // Phones: the filters + list panel is a bottom sheet over the map.
   const [sheetOpen, setSheetOpen] = useState(false);
   const [overridesPub, setOverridesPub] = useState<Overrides | null>(null);
@@ -340,13 +342,14 @@ export default function App() {
         <Navbar.Group align={Alignment.LEFT}>
           <div className="app-logo"><span className="app-logo-mark">◆</span></div>
           <Navbar.Divider />
-          {(["map", "ontology"] as const).map((m) => (
+          {(["map", "table", "ontology"] as const).map((m) => (
             <Button
               key={m}
               minimal
               small
+              aria-label={m[0].toUpperCase() + m.slice(1)}
               active={module === m}
-              icon={{ map: "globe-network", ontology: "layout-hierarchy" }[m] as never}
+              icon={{ map: "globe-network", table: "th", ontology: "layout-hierarchy" }[m] as never}
               text={m[0].toUpperCase() + m.slice(1)}
               onClick={() => setModule(m)}
             />
@@ -365,7 +368,7 @@ export default function App() {
         </Navbar.Group>
       </Navbar>
 
-      <div className="app-body">
+      <div className={`app-body ${module === "table" ? "no-side" : ""}`}>
         <aside className={`panel left ${sheetOpen ? "sheet-open" : ""}`}>
           <div className="sheet-handle" role="button" aria-expanded={sheetOpen} onClick={() => setSheetOpen((v) => !v)}><i /><span>{sheetOpen ? "Show map" : "Trends, signals & investors"}</span></div>
           <TrendPanel groupTabs={<GroupTabs list={viewed} on={groups} onToggle={toggleGroup} />} pool={pool} data={trendData} active={trendKey} onActive={pickTrend} onMap={trendOnMap} onOnMap={setTrendOnMap} onOpen={(id) => openStartup(id)}
@@ -411,6 +414,12 @@ export default function App() {
                 <span><i style={{ background: C_INFRA }} />Infrastructure &amp; places</span>
                 <span className="dim">bright = funded ≤24 mo or valued · faint = no data yet</span>
               </div>
+              {module === "table" && (
+                <div className="module-overlay solid">
+                  <TableView tab={tableTab} onTab={(t) => { setTableTab(t); setSelectedId(null); setSelectedSignalId(null); setInvestorKey(null); }} startups={filtered} groupCounts={viewed} groups={groups} onToggleGroup={toggleGroup} signalsByStartup={signalsByStartup}
+                    investors={investorList} held={held} query={deferredQuery} selectedId={selectedId} investorId={investorKey} onOpenStartup={(id) => { setSelectedSignalId(null); setSelectedId(id); }} onOpenInvestor={pickInvestor} />
+                </div>
+              )}
               {module === "ontology" && (
                 <div className="module-overlay solid">
                   <OntologyView all={all} visible={pool} signals={rawSignals} view={view} onView={setView} layers={ontLayers}
@@ -424,7 +433,13 @@ export default function App() {
         {selectedSignal ? (
           <SignalInspector signal={selectedSignal} startupsById={startupsById} onOpenStartup={openStartup} onClose={() => setSelectedSignalId(null)} />
         ) : selected ? (
-          <Inspector startup={selected} hidden={view.hidden} signals={signalsByStartup.get(selected.id) ?? []} coverage={coverage[selected.countryCode]} onOpenSignal={openSignal} investorsById={investorsById} onOpenInvestor={(id) => { pickInvestor(id); setTrendOnMap(true); }} onClose={() => setSelectedId(null)} />
+          <Inspector startup={selected} hidden={view.hidden} signals={signalsByStartup.get(selected.id) ?? []} coverage={coverage[selected.countryCode]} onOpenSignal={openSignal} investorsById={investorsById} onOpenInvestor={(id) => { pickInvestor(id); setTrendOnMap(true); if (module === "table") { setTableTab("investors"); setSelectedId(null); } }} onClose={() => setSelectedId(null)} />
+        ) : module === "table" && tableTab === "investors" && investor ? (
+          <aside className="panel right inspector investor-side">
+            <div className="inspector-head"><span className="inspector-type"><Icon icon="bank-account" size={12} /> INVESTOR</span>
+              <span><Button minimal small icon="globe-network" text="Show on map" onClick={() => { setTrendOnMap(true); setModule("map"); }} /><Button minimal small icon="cross" aria-label="Close" onClick={() => setInvestorKey(null)} /></span></div>
+            <InvestorDetail key={investor.id} investor={investor} companies={investorCompanies} byId={investorsById} onMap={trendOnMap} onOnMap={setTrendOnMap} onOpenStartup={(id) => { setTableTab("startups"); setSelectedId(id); }} onInvestor={pickInvestor} />
+          </aside>
         ) : null}
       </div>
 
