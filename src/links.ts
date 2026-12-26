@@ -1,4 +1,5 @@
 import type { Startup } from "./types";
+import type { Investor } from "./investors";
 
 /** Colours for up to eight investors at once (cycled). */
 const PALETTE = ["#3FE0FF", "#FF9D4D", "#D1F26D", "#FF66A1", "#A984E8", "#FFC940", "#72CA9B", "#8ABBFF"];
@@ -56,4 +57,13 @@ export function investorLinks(id: string, pool: Startup[]): GeoJSON.FeatureColle
     }
   });
   return features.length ? { type: "FeatureCollection", features } : null;
+}
+
+/** Arcs from an investor's office city to the companies in its portfolio. */
+export function portfolioLinks(v: Investor, companies: Startup[]): GeoJSON.FeatureCollection | null {
+  if (v.lat == null || v.lon == null || !companies.length) return null;
+  const from: [number, number] = [v.lon, v.lat], color = PALETTE[0];
+  const top = [...companies].filter((s) => s.lat != null).sort((a, b) => (b.score ?? 0) - (a.score ?? 0)).slice(0, 150);
+  return { type: "FeatureCollection", features: top.map((s) => ({ type: "Feature", geometry: { type: "LineString", coordinates: arc(from, [s.lon!, s.lat!]) },
+    properties: { inv: v.name, color, to: s.name, toId: s.id, total: companies.length } })) };
 }

@@ -115,7 +115,23 @@ Every dot on the map is the same size, in one colour per object class: blue for 
 
 `npm run fill` ([`scripts/fill.mjs`](scripts/fill.mjs)) fills empty founding years, industries, company numbers, websites and staff counts, and never overwrites a value. `filled` on each company records the source of each value. Sources: VAT numbers, websites and project topics in the CORDIS grant files; Companies House, Bolagsverket, Brønnøysund and PRH bulk files; SIRENE. A founding year from a register is the registration year. It also merges records with the same company number and marks UK companies that file dormant accounts (`dormant`).
 
-`npm run portfolios` ([`scripts/portfolios.mjs`](scripts/portfolios.mjs)) reads the public portfolio pages of European investors, following robots.txt, and links them to companies on the map by website, or by exact name in the investor's home region.
+Investors are handled in three steps, all part of the weekly scrape. They follow robots.txt and use no accounts or keys.
+
+1. `npm run investors` ([`scripts/investors.mjs`](scripts/investors.mjs)) builds the investor list from the EU register of venture fund managers (ESMA EuVECA), Wikidata, member directories of the national venture capital associations, investors named in funding rounds, and a seed list of well-known firms ([`scripts/data/investors-seed.json`](scripts/data/investors-seed.json)).
+2. `npm run portfolio-crawl` ([`scripts/portfolio-crawl.mjs`](scripts/portfolio-crawl.mjs)) finds and reads each investor's portfolio page, then reads the websites of companies the map does not have to see where they are based. `CRAWL_MINUTES` limits a run and the next one continues; `CRAWL_SAMPLE=60` tries a few.
+3. `npm run portfolios` ([`scripts/portfolios.mjs`](scripts/portfolios.mjs)) makes no requests. It links investors to companies by website, or by exact name in the right country, and adds the missing companies. A company is added only from a venture investor's portfolio and only when its own website shows a European location. The others stay in `scripts/data/portfolio-companies.json` with the reason. Investors outside Europe are listed when they back at least two companies on the map.
+
+## Startup text for vectorising
+
+Two steps collect what startups say about themselves and make files ready to embed. Run them by hand; they are not part of the weekly scrape. The output in `corpus/` stays on the computer that ran them: the text belongs to the companies and names people.
+
+1. `npm run profiles` ([`scripts/profiles.mjs`](scripts/profiles.mjs)) reads up to 10 pages of each startup's site (home, about, team, product, customers, technology, pricing, news, careers), its three latest posts on funding or growth, and what its investors write about it. It keeps founders, leadership, customers, stated figures with their sentence and page, news and clean text. It follows robots.txt, removes e-mail addresses and phone numbers, and continues where it stopped. `PROFILE_MINUTES`, `PROFILE_MAX`, `PROFILE_GROUPS=startup,registered` and `PROFILE_SAMPLE` limit a run.
+2. `npm run corpus` ([`scripts/corpus.mjs`](scripts/corpus.mjs)) makes no requests. It adds rounds, investors, signals, EU project descriptions, trials and open roles, then writes:
+   - `corpus/companies.jsonl`: one structured record per company.
+   - `corpus/chunks.jsonl`: passages of up to 1,200 characters with topic, source link, date, country, industry and evidence score. Topics: overview, problem, vision, market, product, technology, business_model, traction, growth, funding, team, impact, hiring, news, investor_view, signals, company.
+   - `corpus/coverage.json`: how many companies have each kind of information.
+
+Figures count as the company's own only when the sentence is about the company. The rest are kept in `other_figures`. Founders and figures are read by rules, not checked by hand, so follow the source link before relying on one.
 
 ## Startup filter
 

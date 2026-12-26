@@ -36,7 +36,7 @@ export default function TrendPanel({ pool, data, active, onActive, onMap, onOnMa
       </div>
       {signalTabs}
       {signalDetail ?? (def ? <TrendDetail key={def.key} def={def} pool={pool} data={data} onMap={onMap} onOnMap={onOnMap} onOpen={onOpen} />
-        : <div className="trend-empty dim">Pick a trend or signal type to see its data and plot it on the map.</div>)}
+        : <div className="trend-empty dim">Pick a trend, signal type or investor to see its data and plot it on the map.</div>)}
     </div>
   );
 }

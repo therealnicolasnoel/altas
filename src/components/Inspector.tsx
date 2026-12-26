@@ -1,6 +1,7 @@
 import { registerOf } from "../registers";
 import { Button, Callout, NonIdealState, Tab, Tabs, Tag, Icon, Tooltip } from "@blueprintjs/core";
 import type { Round, Signal, Startup } from "../types";
+import type { Investor } from "../investors";
 import SignalCard from "./SignalCard";
 import { COVERAGE_HELP, type CountryCoverage } from "../coverage";
 import { GROUPS, groupOf } from "../groups";
@@ -11,8 +12,8 @@ import { flag, fmtCoord, fmtNum, fmtUsdB } from "../format";
 const roundLine = (r: Round) =>
   [r.stage === "Undisclosed" ? "Round (stage undisclosed)" : r.stage, r.amountText, r.date].filter(Boolean).join(" · ");
 
-export default function Inspector({ startup: s, hidden = [], signals, coverage, onOpenSignal, onClose }: {
-  startup: Startup; hidden?: string[]; signals: Signal[]; coverage?: CountryCoverage; onOpenSignal: (id: string) => void; onClose: () => void;
+export default function Inspector({ startup: s, hidden = [], signals, coverage, onOpenSignal, investorsById, onOpenInvestor, onClose }: {
+  startup: Startup; hidden?: string[]; signals: Signal[]; coverage?: CountryCoverage; onOpenSignal: (id: string) => void; investorsById?: Map<string, Investor>; onOpenInvestor?: (id: string) => void; onClose: () => void;
 }) {
   const selfMap = new Map([[s.id, s]]);
   const signalPanel = signals.length ? (
@@ -142,7 +143,7 @@ export default function Inspector({ startup: s, hidden = [], signals, coverage, 
         <div className="panel-header"><span>Investors <span className="dim">(funding rounds and portfolio pages)</span></span></div>
         <table className="props">
           <tbody>
-            {s.investors.map((i) => <tr key={i.id}><th className="inv-name">{i.name}</th><td className="dim">{i.round}</td></tr>)}
+            {s.investors.map((i) => <tr key={i.id}><th className="inv-name">{onOpenInvestor && investorsById?.has(i.id) ? <a onClick={() => onOpenInvestor(i.id)}>{i.name}</a> : i.name}</th><td className="dim">{i.round}</td></tr>)}
           </tbody>
         </table>
       </>}

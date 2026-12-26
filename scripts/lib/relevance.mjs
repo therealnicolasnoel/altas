@@ -109,7 +109,9 @@ export function classify(s, x = {}) {
   const old = age != null && age > 15 && !(vc && s.filled?.founded);
   const names = `${s.name} ${s.legalName ?? ""}`, code = String(s.nace ?? "").replace(/\D/g, "").slice(0, 2);
   // One investor selling, or an early founding year, does not outweigh an investor-backed company with plenty of recent evidence.
-  const active = vc && recent && score >= 30;
+  // Two or more investors still listing it is the same kind of evidence.
+  const listed = (s.investors ?? []).filter((i) => i.round === "Portfolio page").length >= 2 && age <= 20;
+  const active = (vc && recent && score >= 30) || listed;
   let kind = null;
   if (x.keep) kind = null;
   else if (s.dormant && !vc && !(age != null && age <= 3)) kind = "Dormant in the official register";

@@ -4,6 +4,7 @@ export const discoveryGroupOf = (name = "") =>
   : /MESR|Startup Portugal|innovative-startup register|StartupHouse|GovTech/.test(name) ? "startup-lists"
   : /Innovate UK/.test(name) ? "innovate-uk"
   : /^ROR/.test(name) ? "ror"
+  : /^Portfolio page: |^Company website$/.test(name) ? "investors"
   : /HTGF/.test(name) ? "htgf"
   : /register|YTJ|Enhetsregisteret|CVR|Bolagsverket|Brønnøysund/i.test(name) ? "registers"
   : /^AI research/.test(name) ? "web-research"

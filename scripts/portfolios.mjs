@@ -1,132 +1,166 @@
 #!/usr/bin/env node
 /**
- * Investor portfolio pages: which companies on the map a European investor lists as its own.
+ * Links investors to the companies in their portfolios and adds the companies the map does not have yet.
+ * No requests: works from what scripts/investors.mjs and scripts/portfolio-crawl.mjs saved in scripts/data.
  *
- *   npm run portfolios          crawl (each investor at most every 30 days), then link
- *   PORTFOLIO_APPLY=1           link only, from scripts/data/portfolios.json
+ *   npm run portfolios
+ *   PORTFOLIO_DRY=1    report only
  *
- * Follows robots.txt, two requests at a time per site; investors whose site refuses automated visits are left out.
- * A company is linked when its website matches, or when its name is exact and unique and it is in the investor's home
- * region. Portfolio companies that are not on the map are kept in the file, not added: the pages rarely say where they are.
+ * Linking: the company's website matches, or its name is exact and unique in the investor's own country and fits the
+ * link. Adding: only from venture portfolios, only when the company's own site says it is based in Europe; the rest stays
+ * in the files. Everything written here is marked (via "portfolio", round "Portfolio page") and rebuilt on every run.
+ * Also writes public/data/investors.json, the investor list the site shows.
  */
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { load } from "cheerio";
-import { ROOT, nameKey, registrable, sleep } from "./enrich/lib.mjs";
-import { UA, slug } from "./lib/util.mjs";
+import { ROOT, nameKey, registrable } from "./enrich/lib.mjs";
+import { NOT_SITE, entries, trusted } from "./lib/portfolio-rules.mjs";
+import { completeness } from "./lib/quality.mjs";
+import { EUROPE, ISO_TO_COUNTRY, inEurope, jitter, prettyCompanyName, slug } from "./lib/util.mjs";
 
-const OUT = resolve(ROOT, "public/data/startups.json"), FILE = resolve(ROOT, "scripts/data/portfolios.json");
-const NORDIC = "FI SE NO DK IS", BALTIC = "EE LV LT", DACH = "DE AT CH", BENELUX = "BE NL LU", CEE = "PL CZ SK HU RO BG";
-// name, page, home region, detail path ("" = the page links straight to the companies)
-const INVESTORS = [
-  ["Seedcamp", "https://seedcamp.com/our-companies/", "GB", ""], ["Northzone", "https://northzone.com/portfolio", NORDIC, "portfolio"], ["Index Ventures", "https://www.indexventures.com/companies/", "", "companies"], ["Accel", "https://www.accel.com/companies", "", "companies"],
-  ["HV Capital", "https://www.hvcapital.com/portfolio", DACH, "portfolio"], ["Speedinvest", "https://www.speedinvest.com/portfolio", DACH, "portfolio"], ["Partech", "https://partechpartners.com/companies", "FR", "companies"], ["Kima Ventures", "https://www.kimaventures.com/portfolio", "FR", ""],
-  ["Elaia", "https://elaia.com/portfolio", "FR", "portfolio"], ["Alven", "https://alven.co/portfolio", "FR", "portfolio"], ["Inventure", "https://www.inventure.vc/portfolio", `${NORDIC} ${BALTIC}`, "venture"], ["Lifeline Ventures", "https://www.lifelineventures.com/companies/", "FI", ""],
-  ["Icebreaker.vc", "https://www.icebreaker.vc/portfolio", "FI SE EE", ""], ["byFounders", "https://byfounders.vc/portfolio", `${NORDIC} ${BALTIC}`, ""], ["Octopus Ventures", "https://octopusventures.com/portfolio/", "GB", ""], ["MMC Ventures", "https://mmc.vc/portfolio/", "GB", "portfolio"],
-  ["Hoxton Ventures", "https://hoxtonventures.com/portfolio/", "GB", "portfolio"], ["Notion Capital", "https://www.notioncapital.com/portfolio", "GB", "portfolio"], ["Oxford Science Enterprises", "https://www.oxfordscienceenterprises.com/portfolio", "GB", "portfolio"], ["Parkwalk", "https://parkwalk.vc/portfolio/", "GB", ""],
-  ["Northern Gritstone", "https://www.northern-gritstone.com/portfolio", "GB", ""], ["Kibo Ventures", "https://www.kiboventures.com/portfolio", "ES", ""], ["P101", "https://p101.it/portfolio/", "IT", "azienda"], ["United Ventures", "https://unitedventures.com/portfolio/", "IT", "portfolio"],
-  ["Inovo", "https://inovo.vc/portfolio", CEE, ""], ["OTB Ventures", "https://otb.vc/portfolio/", CEE, ""], ["Karma Ventures", "https://www.karma.vc/portfolio", `${NORDIC} ${BALTIC}`, ""], ["Change Ventures", "https://www.changeventures.com/portfolio", BALTIC, ""],
-  ["Marathon Venture Capital", "https://marathon.vc/portfolio", "GR", "portfolio"], ["VentureFriends", "https://www.venturefriends.vc/portfolio", "GR", "portfolio-companies"], ["Innovation Industries", "https://www.innovationindustries.com/portfolio", BENELUX, "portfolio"], ["INKEF", "https://www.inkef.com/", BENELUX, ""],
-  ["Newion", "https://www.newion.com/portfolio", BENELUX, ""], ["b2venture", "https://www.b2venture.vc/portfolio", DACH, ""], ["Redalpine", "https://www.redalpine.com/portfolio", DACH, "portfolio"], ["Sofinnova Partners", "https://sofinnovapartners.com/portfolio", "FR", "portfolio"],
-  ["Project A", "https://www.project-a.vc/companies", DACH, ""], ["World Fund", "https://www.worldfund.vc/portfolio", DACH, "portfolio"], ["Antler", "https://www.antler.co/portfolio", "", ""], ["Industrifonden", "https://industrifonden.com/portfolio", "SE", ""],
-  ["Investinor", "https://investinor.no/en/portfolio/", "NO", ""], ["Voima Ventures", "https://voimaventures.com/portfolio/", "FI SE", "portfolio-items"], ["NordicNinja", "https://nordicninja.com/portfolio/", `${NORDIC} ${BALTIC}`, "portfolio"], ["Sunstone", "https://sunstone.eu/portfolio/", NORDIC, "portfolio"],
-  ["SFC Capital", "https://portal.sfccapital.com/portfolio", "GB", ""], ["Atlantic Bridge", "https://www.abven.com/portfolio/", "IE", ""], ["QBIC", "https://www.qbic.be/portfolio", BENELUX, "portfolio"], ["Matterwave Ventures", "https://www.matterwave.vc/portfolio", DACH, ""],
-];
-const NOT_CO = /linkedin|twitter|^x\.com|facebook|instagram|youtu|google|medium\.com|vimeo|cookie|spotify|apple\.com|github|webflow|wordpress|w3\.org|cloudflare|typeform|hubspot|tiktok|crunchbase|gstatic|jsdelivr|unpkg|schema\.org|hsforms|substack|notion\.s|getro|vercel|usercentrics|privacy|techcrunch|sifted|forbes|bloomberg|reuters|airtable|calendly|mailchi|squarespace|wixsite|bit\.ly|goo\.gl|whatsapp|pitchbook|dealroom|eu-startups|businesswire|prnewswire|euronext|nasdaq|consilium|europa\.eu|\.gov/i;
+const OUT = resolve(ROOT, "public/data/startups.json"), json = async (f, d) => JSON.parse(await readFile(resolve(ROOT, f), "utf8").catch(() => JSON.stringify(d)));
+const data = await json("public/data/startups.json"), INV0 = (await json("scripts/data/investors.json", { list: [] })).list, P = await json("scripts/data/portfolios.json", {}), C = await json("scripts/data/portfolio-companies.json", {});
+// Directories often give only a web address: take the spelling from the investor's own page title.
+for (const v of INV0) { const stem = (registrable(v.website) ?? "").split(".")[0].replace(/-/g, ""), sq = (s) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, ""); if (stem && (sq(v.name) === stem || v.name === v.name.toLowerCase())) { const t = (P[v.id]?.title ?? "").split(/\s+[|–—\-·•]\s+|[|:–—]\s/).map((x) => x.trim()).find((x) => x.length < 45 && x.length > 1 && (sq(x) === stem || sq(x) === sq(v.name) || (stem.length > 3 && sq(x).startsWith(stem) && x.split(" ").length <= 4))); v.name = t ?? (v.name === v.name.toLowerCase() ? v.name.replace(/\b\w/g, (c) => c.toUpperCase()) : v.name); } }
+const offices = await json("scripts/data/investor-offices.json", {});
+for (const v of INV0) { const o = offices[v.id]; if (o?.cc) { v.cc ??= o.cc; if (v.lat == null && o.lat != null && o.cc === v.cc) Object.assign(v, { city: o.city, lat: o.lat, lon: o.lon }); } }
+const squash = (s) => (s ?? "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "");
+if (!INV0.length || !Object.values(P).some((v) => v.name)) { console.warn("  ! no investor list or portfolios: nothing changed"); process.exit(0); }
 
-async function page(url) {
-  const r = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(20000) });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  return { html: await r.text(), url: r.url };
-}
-/** Disallowed path prefixes for every crawler (User-agent: *). */
-async function robots(origin) {
-  const t = await fetch(`${origin}/robots.txt`, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(10000) }).then((r) => (r.ok ? r.text() : "")).catch(() => "");
-  const out = []; let mine = false, prevAgent = false;
-  for (const line of t.split("\n")) {
-    const [k, ...v] = line.replace(/#.*/, "").split(":"), key = k.trim().toLowerCase(), val = v.join(":").trim();
-    if (key === "user-agent") { mine = (prevAgent && mine) || val === "*"; prevAgent = true; continue; }
-    if (key) prevAgent = false;
-    if (mine && key === "disallow" && val) out.push(val.replace(/\*.*$/, ""));
-  }
-  return (path) => !out.some((p) => p && path.startsWith(p));
-}
-const outside = ($, own) => $("a[href^='http']").map((_, a) => {
-  const d = registrable($(a).attr("href"));
-  return d && d !== own && !NOT_CO.test(d) ? { d, url: $(a).attr("href"), text: ($(a).attr("aria-label") || $(a).attr("title") || $(a).find("img[alt]").attr("alt") || $(a).text()).replace(/\s+/g, " ").trim() } : null;
-}).get();
-const squash = (s) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "");
-
-async function crawl([name, url, , detail]) {
-  const origin = new URL(url).origin, allowed = await robots(origin);
-  if (!allowed(new URL(url).pathname)) throw new Error("robots.txt disallows it");
-  const p = await page(url), $ = load(p.html), own = registrable(p.url), out = new Map();
-  if (!detail) {
-    for (const l of outside($, own)) if (!out.has(l.d)) out.set(l.d, { name: l.text.length > 1 && l.text.length < 40 && !/visit|website|learn|read|view|http|www|logo/i.test(l.text) ? l.text : l.d.split(".")[0], website: `https://${l.d}`, page: url });
-    return [...out.values()];
-  }
-  const links = [...new Set($("a[href]").map((_, a) => { try { const u = new URL($(a).attr("href"), p.url); return u.pathname.split("/").filter(Boolean).slice(-2)[0] === detail && u.origin === new URL(p.url).origin ? u.origin + u.pathname : null; } catch { return null; } }).get())].filter((u) => allowed(new URL(u).pathname));
-  await Promise.all([0, 1].map(async () => {
-    while (links.length) {
-      const u = links.shift(), slug = decodeURIComponent(u.split("/").filter(Boolean).at(-1));
-      try {
-        const d = load((await page(u)).html);
-        const title = d("h1").first().text().replace(/\s+/g, " ").trim(), nm = title && title.length < 40 && squash(title).includes(squash(slug).slice(0, 4)) ? title : slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-        // The company's own site: a link whose domain looks like its name, or one labelled as the website.
-        const ls = outside(d, own), key = squash(slug).slice(0, 5), site = ls.find((l) => squash(l.d).includes(key)) ?? ls.find((l) => /website|visit/i.test(l.text));
-        out.set(u, { name: nm, website: site ? `https://${site.d}` : null, page: u });
-      } catch { /* one page missing */ }
-      await sleep(400);
-    }
-  }));
-  return [...out.values()];
-}
-
-let saved = {}; try { saved = JSON.parse(await readFile(FILE, "utf8")); } catch { /* first run */ }
-if (!process.env.PORTFOLIO_APPLY) {
-  await Promise.all(INVESTORS.map(async (inv) => {
-    if (Date.now() - (saved[inv[0]]?.at ?? 0) < 30 * 864e5) return;
-    try {
-      const list = await crawl(inv);
-      if (list.length < 5) throw new Error(`only ${list.length} companies found`);
-      saved[inv[0]] = { at: Date.now(), url: inv[1], companies: list };
-      console.log(`  ${inv[0]}: ${list.length}, ${list.filter((c) => c.website).length} with a website`);
-    } catch (err) { console.warn(`  ! ${inv[0]}: ${err.message}`); }
-  }));
-  await writeFile(FILE, JSON.stringify(saved, null, 1));
-}
-
-const data = JSON.parse(await readFile(OUT, "utf8")), S = data.startups;
-const byDomain = new Map(), byName = new Map();
+// ---------- start from the data without earlier portfolio links ----------
+const S = data.startups.filter((s) => s.via !== "portfolio"), was = new Map(); // was: websites found through a portfolio in an earlier run
 for (const s of S) {
-  s.investors = (s.investors ?? []).filter((i) => !i.id?.startsWith("portfolio-")); // rebuilt every run
-  if (s.filled?.website === "Investor portfolio") { s.website = null; delete s.filled.website; }
+  s.investors = (s.investors ?? []).filter((i) => i.round !== "Portfolio page" && !i.id?.startsWith("portfolio-"));
+  if (s.filled?.website === "Investor portfolio") { was.set(registrable(s.website), s); s.website = null; delete s.filled.website; }
   if (s.filled?.tier) { s.tier = "candidate"; delete s.filled.tier; }
   if (s.evidence) s.evidence = s.evidence.filter((e) => !e.startsWith("Portfolio of "));
   s.sources = s.sources.filter((x) => !x.name.startsWith("Portfolio page: "));
 }
-for (const s of S) {
-  const d = registrable(s.website); if (d) byDomain.set(d, [...(byDomain.get(d) ?? []), s]);
-  for (const n of new Set([s.name, s.legalName].filter(Boolean).map(nameKey))) if (n.length >= 4) byName.set(n, [...(byName.get(n) ?? []), s]);
-}
-let links = 0, total = 0; const hit = new Set(), viaName = [];
-for (const [name, , region] of INVESTORS) for (const c of saved[name]?.companies ?? []) {
-  total++;
-  const d = registrable(c.website), dom = d ? byDomain.get(d) : null;
-  let s = dom?.length === 1 ? dom[0] : null;
-  // By name only when the investor's link fits the name too: "Genesis" at genesis-ai.company is another company.
-  if (!s && (!d || squash(c.name).includes(squash(d.split(".")[0])))) {
-    const l = (byName.get(nameKey(c.name)) ?? []).filter((x) => region.split(" ").includes(x.countryCode));
-    if (l.length === 1 && !(d && registrable(l[0].website) && registrable(l[0].website) !== d)) { s = l[0]; viaName.push(`${name}: ${c.name} = ${s.name} (${s.countryCode}) ${c.website}`); }
+
+// ---------- one identity per investor ----------
+// The same investor is written in several ways in funding news; only spellings that cannot be another firm are joined.
+const SAME = { "danish export and investment fund": "EIFO", "export and investment fund of denmark": "EIFO", "the export and investment fund of denmark": "EIFO", "high-tech gründerfonds": "High-Tech Gründerfonds", htgf: "High-Tech Gründerfonds", a16z: "Andreessen Horowitz", "european innovation council": "European Innovation Council", eic: "European Innovation Council", "founderful": "Wingman Ventures", "new enterprise associates": "NEA", "google ventures": "GV" };
+const plain = (n) => n.replace(/\s*\([^)]*\)/g, "").replace(/^the\s+/i, "").trim(), keyOf = (n) => { const p = plain(n), a = SAME[p.toLowerCase()] ?? p; return nameKey(a).replace(/vc$/, ""); };
+// Join duplicates: the same full name, the same portfolio page, or a register entry ("X Management") of a firm with that name in the same country.
+const INV = (() => {
+  const n = (v) => P[v.id]?.companies?.length ?? 0, rank = [...INV0].sort((a, b) => n(b) - n(a) || !!b.website - !!a.website || !!b.cc - !!a.cc), out = [], by = new Map(), owner = new Map();
+  const bare = (x) => keyOf(x.replace(/\b(nordic\s+)?(fund\s*\w*\s*)?(management|manager|services|partners|ventures|capital|iii?|iv|v)\b/gi, " ").trim());
+  for (const v of rank) {
+    if (v.name === v.name.toUpperCase() && v.name.length > 6 && /\s/.test(v.name)) v.name = prettyCompanyName(v.name);
+    const k = [`n:${keyOf(v.name)}`, ...(n(v) ? [`p:${P[v.id].url}`] : [])], b = bare(v.name), reg = v.cc && b.length >= 4 ? `b:${b}|${v.cc}` : null;
+    const into = k.map((x) => by.get(x)).find(Boolean) ?? (!v.website && reg ? by.get(reg) : null);
+    if (into) { into.sources = [...new Set([...into.sources, ...v.sources])]; for (const f of ["website", "cc", "lat", "lon", "city"]) into[f] ??= v[f]; k.push(`n:${keyOf(v.name)}`); }
+    else out.push(v);
+    for (const x of [...k, ...(reg && v.website ? [reg] : [])]) if (!by.has(x)) by.set(x, into ?? v);
+    owner.set(v.id, into ?? v);
   }
-  if (!s) continue;
-  links++; hit.add(s.id);
-  if (!s.investors.some((i) => nameKey(i.name) === nameKey(name))) s.investors.push({ id: `portfolio-${slug(name)}`, name, round: "Portfolio page" });
-  s.sources.push({ name: `Portfolio page: ${name}`, url: c.page });
-  (s.evidence ??= []).push(`Portfolio of ${name}`);
-  if (s.tier === "candidate") { s.tier = "confirmed"; (s.filled ??= {}).tier = "Investor portfolio"; } // backed by a venture investor
+  INV0.alias = by; INV0.owner = owner; return out;
+})();
+const byKey = { get: (k) => INV0.alias.get(`n:${k}`) };
+for (const s of S) { const seen = new Map(); for (const i of s.investors) { const v = byKey.get(keyOf(i.name)), id = v?.id ?? i.id, x = { ...i, id, ...(v ? { name: v.name } : {}) }; if (!seen.has(id) || (!seen.get(id).round && x.round)) seen.set(id, x); } s.investors = [...seen.values()]; }
+
+// ---------- link ----------
+const byDomain = new Map(), byName = new Map(), push = (m, k, v) => m.set(k, [...(m.get(k) ?? []), v]);
+const index = (s) => { const d = registrable(s.website); if (d) push(byDomain, d, s); for (const n of new Set([s.name, s.legalName].filter(Boolean).map(nameKey))) if (n.length >= 4) push(byName, n, s); };
+S.forEach(index);
+const PE_NAME = /real estate|infrastruct|buyout|credit|mezzanine/i, invById = new Map(INV.map((v) => [v.id, v])), investorSites = new Set(INV.map((v) => registrable(v.website)).filter(Boolean));
+function link(s, v, id, c) {
+  const have = s.investors.find((i) => i.id === id);
+  if (!have) s.investors.push({ id, name: v.name, round: "Portfolio page" });
+  if (!s.sources.some((x) => x.name === `Portfolio page: ${v.name}`)) { s.sources.push({ name: `Portfolio page: ${v.name}`, url: c.page ?? v.url }); (s.evidence ??= []).push(`Portfolio of ${v.name}`); }
+  if (s.tier === "candidate" && v.kind !== "pe") { s.tier = "confirmed"; (s.filled ??= {}).tier = "Investor portfolio"; }
   if (!s.website && c.website) { s.website = c.website; (s.filled ??= {}).website = "Investor portfolio"; }
 }
-console.log(`✓ ${Object.keys(saved).length} investors, ${total} portfolio entries; ${links} links to ${hit.size} companies on the map (${S.filter((s) => s.filled?.tier).length} were candidates)`);
-if (process.env.PORTFOLIO_DEBUG) console.log(viaName.filter((_, i) => i % Math.ceil(viaName.length / 40) === 0).join("\n"));
-await writeFile(OUT, JSON.stringify(data));
+const missing = new Map(), stat = { entries: 0, linked: 0, viaName: 0, outside: 0, unplaced: 0, notLooked: 0, noSite: 0, notCompany: 0 }, names = [];
+for (const [pid, raw] of Object.entries(P)) if (trusted(INV0.owner.get(pid), raw)) for (const c of entries(raw)) {
+  const own = INV0.owner.get(pid), id = own.id, v = { ...raw, name: own.name };
+  stat.entries++;
+  const d = registrable(c.website), dom = d ? byDomain.get(d) : null, cc = invById.get(id)?.cc;
+  let s = dom?.length === 1 ? dom[0] : null;
+  if (!s && !dom?.length && d && was.has(d) && nameKey(was.get(d).name) === nameKey(c.name)) s = was.get(d);
+  // By name only when the link fits the name too ("Genesis" at genesis-ai.company is another company), and in the investor's country or where the company's own site says it is.
+  if (!s && (!d || squash(c.name).includes(squash(d.split(".")[0])))) {
+    const home = C[d]?.cc ?? cc, l = (byName.get(nameKey(c.name)) ?? []).filter((x) => x.countryCode === home);
+    if (l.length === 1 && !(d && registrable(l[0].website) && registrable(l[0].website) !== d)) { s = l[0]; stat.viaName++; names.push(`${v.name}: ${c.name} = ${s.name} (${s.countryCode})`); }
+  }
+  if (s) { stat.linked++; link(s, v, id, c); continue; }
+  if (dom?.length > 1) continue;
+  if (!d || NOT_SITE.test(d)) { stat.noSite++; continue; }
+  if (v.kind !== "vc" || PE_NAME.test(v.name)) continue;
+  push(missing, d, { v, id, c });
+}
+
+// ---------- add ----------
+byDomain.clear(); byName.clear(); for (const s of S) index(s); // websites filled in by the links above count too
+const INDUSTRY = [ // clear wording only; no industry is better than a wrong one
+  [/\b(biotech\w*|therapeutics?|drug (discovery|development)|antibod(y|ies)|oncology|gene therap(y|ies)|cell therap(y|ies)|clinical[- ]stage|vaccines?|biopharma\w*|pharmaceuticals?)\b/i, "Pharma & biotech"], [/\b(med-?tech|medical devices?|clinicians?|digital health|health-?tech|telemedicine|telehealth|diagnostics)\b/i, "Healthcare & life sciences"],
+  [/\b(quantum (comput\w+|technolog\w+|processors?)|photonics?|semiconductors?|nanotech\w*)\b/i, "Deep tech / R&D"], [/\b(satellites?|spacecraft|launch vehicles?|aerospace|space (company|technology|industry))\b/i, "Aerospace"], [/\b(robots?|robotics?)\b/i, "Robotics"], [/\b(cyber ?-?security|threat detection)\b/i, "Cybersecurity"],
+  [/\b(fintech|neobank|insurtech|payments? (platform|infrastructure|solutions?|provider)|lending|cryptocurrenc\w+|blockchain|embedded finance)\b/i, "Fintech"], [/\b(batter(y|ies)|renewables?|renewable energy|solar (energy|panels?|power)|wind (energy|power|turbines?)|green hydrogen|energy storage|heat pumps?|electricity)\b/i, "Clean energy & infrastructure"],
+  [/\b(carbon (removal|capture|footprint|accounting)|climate[- ]tech|decarboni[sz]\w+|circular economy)\b/i, "Climate & environment"], [/\b(plant-based|alternative proteins?|food-?tech|agri-?tech|ag-?tech|precision farming|farmers)\b/i, "Agriculture & food"], [/\b(ed-?tech|learning platform|e-?learning)\b/i, "Education"],
+  [/\b(game studio|games? (developer|development|studio)|video games?|mobile games?)\b/i, "Gaming"], [/\b(prop-?tech|con-?tech|construction (industry|sites?|projects?|companies))\b/i, "Construction"], [/\b(electric vehicles?|e-?bikes?|micro-?mobility|car sharing|fleet management)\b/i, "Automotive & mobility"],
+  [/\b(AI|artificial intelligence|machine learning|LLMs?)\b/, "Artificial intelligence & data"], [/\b(software|SaaS|APIs?|developers?)\b/i, "Software"],
+];
+const industry = (t) => { const x = t && INDUSTRY.find(([re]) => re.test(t))?.[1]; return x ?? null; };
+const NOT_COMPANY = { // what the organisation is, not what it mentions: a spinout names its university, a fintech names banks
+  name: /^(universit|.{0,30}\buniversit(y|ät|à|é|et|eit)\b)|chamber of|\b(association|stiftung|business bank|sparebank|policlinico|magazin)\b|\b(foundation|capital partners)$/i,
+  text: /\b(is|are|as) (an?|the|a leading) [^.]{0,70}\b(venture capital|private equity|growth equity|investment|vc|law) (firm|fund|company|investor)\b|\b(early-stage )?(venture capital|private equity|growth equity|law) (firm|fund) (focus|invest|based|founded|with|support|back|headquart|special)|^[^.]{0,60}\. (global |leading |early-stage )*(venture capital|private equity) (firm|fund)\b|(tilbyder|offers) .{0,40}uddannelse|industry body|swiss investment fund|private equity (and|&) debt news|zrzesza|\b(is|are) an? [^.]{0,50}(digital|creative|branding|web design|marketing) agency\b|global branding agency|web design,? (agency|print)|recruitment agency|accelerator program(me)? (for|run)|alternative asset manager|schweizer bank/i,
+};
+const GENERIC = /^(home|homepage|welcome|index|untitled|startseite|accueil|inicio|just a moment|website|app|main|coming soon|new page)$/i;
+/** The best spelling of the name: what the investor, the site's own name tag and its title say, whichever is closest to the web address. */
+function nameFor(d, c, r) {
+  const stem = squash(d.split(".")[0]).replace(/^(get|try|join|use|go)(?=.{4})|(app|hq)$/g, "") || squash(d), parts = (r.title ?? "").split(/\s+[|–—\-·:•]\s+|[|:–—,]\s/);
+  const all = [c.name, r.og, ...parts].map((x) => (x ?? "").replace(/&amp;/g, "&").replace(/\s+/g, " ").replace(/\s*[.™®]+$/, "").replace(/\s+(gmbh|ltd\.?|limited|b\.?v\.?|ab|oy|aps|a\/s|as|s\.?a\.?s?|inc\.?|ag|s\.?l\.?|s\.?r\.?l\.?|holding)$/i, "").trim()).filter((x) => x.length > 1 && x.length <= 40 && !GENERIC.test(x) && !/\.(com|io|ai|eu|co|ch|de|fr|vc)$/i.test(x));
+  const score = (n) => { const q = squash(n); if (q.length < 2) return 99; const w = n.split(/[\s-]+/); if (w.length >= 3 && w.map((x) => x[0]).join("").toLowerCase() === stem) return -1; const same = q === stem || q === squash(d) || q === squash(d.split(".")[0]); if (same) return (/\s/.test(n) || /[a-z][A-Z]/.test(n) ? 0 : 0.5) + (n === n.toLowerCase() || (n === n.toUpperCase() && n.length > 4) ? 0.3 : 0); if (stem.includes(q) || q.includes(stem) || (q.length > 3 && q.slice(0, 4) === stem.slice(0, 4))) { const x = Math.abs(q.length - stem.length); return x <= 12 ? 1 + x : 99; } return 99; };
+  const best = all.map((n) => [score(n), n]).sort((x, y) => x[0] - y[0])[0];
+  const out = best && best[0] < 99 ? best[1] : r.og && all.includes(r.og) && r.og.split(" ").length <= 3 ? r.og : d.split(".")[0].replace(/-/g, " ");
+  return out === out.toLowerCase() ? out.replace(/(^|\s)([a-zà-ÿ])/g, (_, p, x) => p + x.toUpperCase()) : out;
+}
+const COUNTRIES = new Set(Object.values(ISO_TO_COUNTRY));
+/** Districts become their city ("2nd arrondissement of Paris", "Dublin 2"); a country is not a city. */
+function cityOf(r) { const c = r.city?.replace(/^\d+(st|nd|rd|th|er|e) arrondissement (of|de) /i, "").replace(/\s+\d{1,2}$/, "").replace(/ (im|am|an|aan|den|der) (\w)/gi, (_, a, b) => ` ${a.toLowerCase()} ${b.toUpperCase()}`) ?? null; return c && COUNTRIES.has(c) && c !== "Luxembourg" ? { city: null, lat: null, lon: null } : { city: c }; }
+const ids = new Set(S.map((s) => s.id)), added = [];
+for (const [d, l] of missing) {
+  const r = C[d]?.cc ? { ...C[d], ...cityOf(C[d]), cc: { UK: "GB", EL: "GR" }[C[d].cc] ?? C[d].cc } : C[d]; if (!r) { stat.notLooked++; continue; }
+  if (!r.cc) { stat[r.no === "outside Europe" ? "outside" : "unplaced"]++; continue; }
+  const stem5 = squash(d.split(".")[0]).slice(0, 5), c = l.filter((x) => squash(x.c.name).includes(stem5)).sort((a, b) => a.c.name.length - b.c.name.length)[0]?.c ?? l[0].c, name = nameFor(d, c, r), text = `${name}. ${r.desc ?? r.title ?? ""}`;
+  if (/\b(since|seit|depuis|dal|desde|sinds|sedan|founded in|established in|gegründet)\s+(1[89]\d\d|200[0-5])\b|depuis [2-9]\d ans|over [2-9]\d years|[2-9]\d years of experience/i.test(text)) { stat.established = (stat.established ?? 0) + 1; continue; }
+  if (/\bnews\b|magazine|newspaper|podcast/i.test(`${name} ${r.title ?? ""}`) || (l.length === 1 && l[0].c.name.split(" ").length > 3 && !squash(l[0].c.name).includes(squash(d.split(".")[0]).slice(0, 5)))) { stat.notCompany++; continue; } // a link to an article
+  if (NOT_COMPANY.name.test(name) || NOT_COMPANY.text.test(text) || /\.(ac\.uk|edu)$|^(unisg|unibo|unica|univaq|policlinicogemelli|universeum|universum-bremen)\./.test(d) || investorSites.has(d)) { stat.notCompany++; continue; }
+  if (/\b(ventures|venture partners|capital partners|technopark|science park)$/i.test(name)) { stat.notCompany++; continue; }
+  // The same site was linked by name in the meantime, or the same name at the same address with another ending (liquidsun.fi and liquidsun.co).
+  const near = (byDomain.get(d) ?? []).length ? byDomain.get(d) : (byName.get(nameKey(name)) ?? []).filter((x) => x.countryCode === r.cc && registrable(x.website)?.split(".")[0] === d.split(".")[0]);
+  if (near.length) { if (near.length === 1) { for (const x of l) link(near[0], x.v, x.id, x.c); stat.linked += l.length; } continue; }
+  // Same name in the same country without a website of its own: that is this company.
+  const twin = (byName.get(nameKey(name)) ?? []).filter((x) => x.countryCode === r.cc && x.via !== "portfolio");
+  if (twin.length === 1 && !twin[0].website) { for (const x of l) link(twin[0], x.v, x.id, x.c); stat.linked += l.length; continue; }
+  const country = ISO_TO_COUNTRY[r.cc], [, capLat, capLon] = EUROPE[country], city = r.lat != null, precision = city ? "city" : "country";
+  const [dy, dx] = jitter(name + d, city ? 0.03 : 0.35), lat = (r.lat ?? capLat) + dy, lon = (r.lon ?? capLon) + dx; if (!inEurope(lat, lon)) continue;
+  let id = slug(name) || slug(d); if (ids.has(id)) id = `${id}-${r.cc.toLowerCase()}`; while (ids.has(id)) id += "-2"; ids.add(id);
+  const founded = l.map((x) => x.c.founded).find(Boolean) ?? null, s = {
+    id, name, legalName: null, cordisOrgId: null, summary: r.desc ?? null, industry: industry(r.desc ?? r.title), tags: [], country, countryCode: r.cc, hqCity: r.city ?? null, lat: +lat.toFixed(5), lon: +lon.toFixed(5), geoPrecision: precision,
+    valuationUsdB: null, valuationDate: null, valuationSource: null, latestRound: null, rounds: [], founded, employees: null, website: `https://${d}`, founders: [], yc: null, wikidata: null, wikipedia: null,
+    sources: [{ name: "Company website", url: r.site }], signals: [], tier: "confirmed", evidence: [r.how === "Wikidata" ? "Location from Wikidata" : `Location from the company's website (${r.how})`], investors: [], via: "portfolio",
+  };
+  for (const x of l) link(s, x.v, x.id, x.c);
+  s.completeness = completeness(s); S.push(s); index(s); added.push(s);
+}
+
+// ---------- the investor list for the site ----------
+const count = new Map(); for (const s of S) for (const i of s.investors) count.set(i.id, (count.get(i.id) ?? 0) + 1);
+const list = INV.flatMap((v) => {
+  const p = P[v.id], n = count.get(v.id) ?? 0, eu = !!ISO_TO_COUNTRY[v.cc];
+  if (!n && !trusted(v, p)) return []; // an association member that is not shown to be an investor
+  // Outside Europe, or unknown: listed only when it demonstrably backs companies here.
+  if (eu ? !n && !v.website : n < (v.cc ? 2 : 1)) return [];
+  return [{ id: v.id, name: v.name, ...(v.website ? { website: v.website } : {}), ...(v.cc ? { cc: v.cc } : {}), ...(v.city ? { city: v.city } : {}), ...(v.lat != null && v.cc ? { lat: +v.lat.toFixed(4), lon: +v.lon.toFixed(4) } : {}), ...(p?.kind ? { kind: p.kind } : {}), ...(p?.companies?.length ? { listed: p.companies.length, page: p.url, at: new Date(p.at).toISOString().slice(0, 10) } : {}), src: v.sources }];
+}).sort((a, b) => (count.get(b.id) ?? 0) - (count.get(a.id) ?? 0));
+
+console.log(`  ${Object.values(P).filter((v) => v.companies?.length).length} portfolios with ${stat.entries} entries:`, stat);
+console.log(`✓ ${stat.linked} links to companies on the map, ${added.length} companies added (${added.filter((s) => s.geoPrecision === "city").length} with a city); ${list.length} investors listed, ${list.filter((v) => count.get(v.id)).length} with companies on the map`);
+if (process.env.PORTFOLIO_DEBUG) { const some = (l, n) => l.filter((_, i) => i % Math.max(1, Math.floor(l.length / n)) === 0).slice(0, n); console.log("by name:", some(names, 25).join(" | ")); for (const s of some(added, 60)) console.log(`  ${s.name} · ${s.website} · ${s.countryCode} ${s.hqCity ?? "-"} · ${s.industry} · ${s.investors.map((i) => i.name).join(", ").slice(0, 60)} · ${(s.summary ?? "").slice(0, 80)}`); }
+if (!process.env.PORTFOLIO_DRY) {
+  data.startups = S; data.count = S.length;
+  data.sources = [...data.sources.filter((x) => x.name !== "Investor portfolios"), { name: "Investor portfolios", count: S.filter((s) => s.investors.some((i) => i.round === "Portfolio page")).length }];
+  await writeFile(OUT, JSON.stringify(data));
+  await writeFile(resolve(ROOT, "public/data/investors.json"), JSON.stringify({ at: new Date().toISOString().slice(0, 10), investors: list }));
+}

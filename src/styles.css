@@ -677,3 +677,8 @@ body { background: var(--bg-0); color: var(--text); font-size: 13px; overflow: h
 .group-box b { color: var(--c); }
 .group-box p { margin: 4px 0 0; }
 .group-box ul { margin: 4px 0 0; padding-left: 14px; }
+
+/* Investors (sidebar, under the signal types) */
+.investor-search { padding: 8px 10px 2px; }
+.investor-tabs .trend-tab > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.investor-none { padding: 6px; font-size: 11px; }

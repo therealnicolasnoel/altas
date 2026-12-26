@@ -49,8 +49,8 @@ console.log("  groups", n, "\n  other:", kinds);
 
 if (process.env.RELEVANCE_TEST) {
   // Investor pages were crawled separately from the other sources: hide them and see whether the rest still finds the startup.
-  const held = S.filter((s) => s.investors?.some((i) => i.id?.startsWith("portfolio-")));
-  const hid = held.map((s) => { const c = structuredClone(s); c.investors = c.investors.filter((i) => !i.id?.startsWith("portfolio-")); c.evidence = c.evidence.filter((e) => !/^Portfolio of/.test(e)); return classify(c, ctx(s)).group; });
+  const held = S.filter((s) => s.investors?.some((i) => i.round === "Portfolio page"));
+  const hid = held.map((s) => { const c = structuredClone(s); c.investors = c.investors.filter((i) => !i.round === "Portfolio page"); c.evidence = c.evidence.filter((e) => !/^Portfolio of/.test(e)); return classify(c, ctx(s)).group; });
   const g = (l) => Object.fromEntries(GROUPS.map((k) => [k, l.filter((x) => x === k).length]));
   console.log(`  ${held.length} investor-backed companies: with that evidence`, g(held.map((s) => res.get(s).group)), "hidden", g(hid));
   console.log("  investor-backed but other:", held.filter((s) => res.get(s).group === "other").slice(0, 12).map((s) => `${s.name}: ${res.get(s).kind}`));

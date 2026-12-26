@@ -26,6 +26,8 @@ export const SOURCES: DataSource[] = [
     help: "Government lists: French research startups, i-Lab and i-Nov winners, Italian innovative-startup registers (some provinces), Portuguese certified startups, EU GovTech catalogue." },
   { id: "innovate-uk", label: "Innovate UK", kind: "discovery", publisher: "UK Research and Innovation", url: "https://www.ukri.org/publications/innovate-uk-funded-projects-since-2004/", cadence: "weekly", help: "Micro and small UK companies in Innovate UK funded projects since 2016/17." },
   { id: "htgf", label: "HTGF portfolio", kind: "discovery", publisher: "High-Tech Gründerfonds", url: "https://www.htgf.de/en/portfolio/", cadence: "weekly", help: "Portfolio of Germany's largest seed investor." },
+  { id: "investors", label: "Investor portfolios", kind: "discovery", publisher: "Investors' own websites", url: "https://registers.esma.europa.eu", cadence: "weekly (each investor every two months)",
+    help: "Companies on the portfolio pages of venture investors. Investors come from the EU venture fund register, Wikidata, national venture capital associations and funding rounds; company locations come from the companies' own websites." },
   { id: "ror", label: "ROR", kind: "discovery", publisher: "Research Organization Registry", url: "https://ror.org", cadence: "monthly", help: "Research-active companies founded since 2008." },
   { id: "web-research", label: "Web research", kind: "discovery", publisher: "Accelerators, VCs, ecosystem sites", url: "https://funding.tech.eu", cadence: "weekly",
     help: "Companies listed on portfolio pages, ecosystem directories and funding trackers." },

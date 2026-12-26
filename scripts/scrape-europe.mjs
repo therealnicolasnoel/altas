@@ -51,6 +51,8 @@ for (const [script, a] of groups) step(script, a);
 step("scripts/expand.mjs");
 // Fill empty fields from official files, then link investor portfolios.
 step("scripts/fill.mjs");
+// Investors: refresh the list, read portfolio pages (time-boxed with CRAWL_MINUTES, resumes next time), link and add companies.
+if (!args.includes("--no-investors")) { step("scripts/investors.mjs"); step("scripts/portfolio-crawl.mjs"); }
 step("scripts/portfolios.mjs");
 // Remove companies that official registers list as dissolved, bankrupt or in liquidation.
 step("scripts/closed.mjs");

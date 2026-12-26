@@ -21,7 +21,9 @@ import OntologyView, { type OntLayer } from "./components/OntologyView";
 import TractionCard from "./components/TractionCard";
 import { WorldInfra, WorldNetwork, WorldRegions, WorldView } from "./components/WorldPanel";
 import { loadWorld, placeSource, saveWorld, type Place, type World } from "./world";
-import { investorLinks } from "./links";
+import { investorLinks, portfolioLinks } from "./links";
+import { portfolios, type InvestorData } from "./investors";
+import { InvestorDetail, InvestorTabs } from "./components/InvestorPanel";
 import { SOURCES, TRACTION_LAYERS, applyView, loadView, saveView, signalSourceOf, type OntologyView as View } from "./ontology";
 
 type SortKey = "evidence" | "valuation" | "recent" | "signals" | "name" | "web" | "hiring" | "research";
@@ -36,6 +38,7 @@ const getJson = <T,>(path: string) =>
   fetch(`${import.meta.env.BASE_URL}${path}`).then((r) => (r.ok ? (r.json() as Promise<T>) : Promise.reject(new Error(`HTTP ${r.status}`))));
 
 const NO_SIGNALS: Signal[] = [];
+const NO_INVESTORS: InvestorData["investors"] = [];
 
 export default function App() {
   const [data, setData] = useState<Dataset | null>(null);
@@ -72,10 +75,14 @@ export default function App() {
   const [trendData, setTrendData] = useState<TrendData | null>(null);
   const [trendKey, setTrendKey] = useState<string | null>(null);
   const [trendOnMap, setTrendOnMap] = useState(true);
-  // Sidebar: either a trend or a signal type is open, never both.
+  // Sidebar: one trend, signal type or investor is open at a time.
   const [signalKey, setSignalKey] = useState<SignalCategory | null>(null);
-  const pickTrend = (k: string | null) => { setTrendKey(k); setSignalKey(null); };
-  const pickSignal = (k: SignalCategory | null) => { setSignalKey(k); setTrendKey(null); };
+  const [investorKey, setInvestorKey] = useState<string | null>(null);
+  const [investorData, setInvestorData] = useState<InvestorData | null>(null);
+  const pickTrend = (k: string | null) => { setTrendKey(k); setSignalKey(null); setInvestorKey(null); };
+  const pickSignal = (k: SignalCategory | null) => { setSignalKey(k); setTrendKey(null); setInvestorKey(null); };
+  const pickInvestor = (k: string | null) => { setInvestorKey(k); setTrendKey(null); setSignalKey(null); };
+  useEffect(() => { getJson<InvestorData>("data/investors.json").then(setInvestorData).catch(() => {}); }, []);
   useEffect(() => { getJson<TrendData>("data/trends.json").then(setTrendData).catch(() => {}); }, []);
   const [world, setWorldState] = useState<World>(loadWorld);
   const setWorld = (w: World) => { setWorldState(w); saveWorld(w); };
@@ -184,7 +191,19 @@ export default function App() {
     return placeData.places.filter((p) => on.has(p.c) && (!countries.size || isoFilter.has(p.cc ?? "") || p.c === "event"));
   }, [placeData, effWorld.places, countries, isoFilter]);
   // Investor network: arcs from the selected company to other companies backed by the same investors.
-  const links = useMemo(() => (world.links && selectedId ? investorLinks(selectedId, pool) : null), [world.links, selectedId, pool]);
+  const companyLinks = useMemo(() => (world.links && selectedId ? investorLinks(selectedId, pool) : null), [world.links, selectedId, pool]);
+  // A picked investor shows its whole portfolio, whichever company groups are on.
+  const investorList = investorData?.investors ?? NO_INVESTORS;
+  const investorsById = useMemo(() => new Map(investorList.map((v) => [v.id, v])), [investorList]);
+  const held = useMemo(() => portfolios(viewed), [viewed]);
+  const investor = investorKey ? investorsById.get(investorKey) ?? null : null;
+  const investorCompanies = useMemo(() => (investor ? held.get(investor.id) ?? [] : []), [investor, held]);
+  const investorMap = useMemo(() => {
+    if (!investor || !trendOnMap) return null;
+    const shown = countries.size ? investorCompanies.filter((s) => countries.has(s.country)) : investorCompanies;
+    return { members: shown, links: world.links ? portfolioLinks(investor, shown) : null };
+  }, [investor, trendOnMap, investorCompanies, countries, world.links]);
+  const links = companyLinks ?? investorMap?.links ?? null;
   const regionStops = useMemo(() => {
     if (!regionData || world.region === "off") return [];
     const v = regionData.features.map((f) => f.properties?.[world.region]).filter((x): x is number => typeof x === "number").sort((a, b) => a - b);
@@ -314,7 +333,7 @@ export default function App() {
     const ids = new Set(list.flatMap((s) => s.startupIds));
     return { signals: list.filter((s) => s.lat != null), members: filtered.filter((s) => ids.has(s.id)) };
   }, [signalKey, trendOnMap, signals, layerPeriod, countries, isoFilter, filtered]);
-  const shownSignals = signalMap ? signalMap.signals : trendMap ? NO_SIGNALS : mapSignals;
+  const shownSignals = signalMap ? signalMap.signals : trendMap || investorMap ? NO_SIGNALS : mapSignals;
   return (
     <div className="app">
       <Navbar className={`app-nav ${query ? "has-query" : ""}`}>
@@ -348,10 +367,13 @@ export default function App() {
 
       <div className="app-body">
         <aside className={`panel left ${sheetOpen ? "sheet-open" : ""}`}>
-          <div className="sheet-handle" role="button" aria-expanded={sheetOpen} onClick={() => setSheetOpen((v) => !v)}><i /><span>{sheetOpen ? "Show map" : "Trends & signals"}</span></div>
+          <div className="sheet-handle" role="button" aria-expanded={sheetOpen} onClick={() => setSheetOpen((v) => !v)}><i /><span>{sheetOpen ? "Show map" : "Trends, signals & investors"}</span></div>
           <TrendPanel groupTabs={<GroupTabs list={viewed} on={groups} onToggle={toggleGroup} />} pool={pool} data={trendData} active={trendKey} onActive={pickTrend} onMap={trendOnMap} onOnMap={setTrendOnMap} onOpen={(id) => openStartup(id)}
-            signalTabs={<SignalTabs signals={signals} period={layerPeriod} active={signalKey} onActive={pickSignal} />}
-            signalDetail={signalKey ? <SignalDetail key={signalKey} category={signalKey} signals={signals} period={layerPeriod} onPeriod={setLayerPeriod} onMap={trendOnMap} onOnMap={setTrendOnMap}
+            signalTabs={<>
+              <SignalTabs signals={signals} period={layerPeriod} active={signalKey} onActive={pickSignal} />
+              {investorList.length > 0 && <InvestorTabs list={investorList} held={held} active={investorKey} onActive={pickInvestor} />}
+            </>}
+            signalDetail={investor ? <InvestorDetail key={investor.id} investor={investor} companies={investorCompanies} byId={investorsById} onMap={trendOnMap} onOnMap={setTrendOnMap} onOpenStartup={openStartup} onInvestor={pickInvestor} /> : signalKey ? <SignalDetail key={signalKey} category={signalKey} signals={signals} period={layerPeriod} onPeriod={setLayerPeriod} onMap={trendOnMap} onOnMap={setTrendOnMap}
               startupsById={startupsById} onOpenStartup={openStartup} onOpenSignal={openSignal} /> : null} />
         </aside>
 
@@ -363,7 +385,7 @@ export default function App() {
           ) : (
             <>
               <MapView
-                startups={signalMap ? signalMap.members : trendMap ? trendMap.members : filtered}
+                startups={investorMap ? investorMap.members : signalMap ? signalMap.members : trendMap ? trendMap.members : filtered}
                 selectedId={selectedId}
                 onSelect={openStartup}
                 signals={shownSignals}
@@ -382,6 +404,7 @@ export default function App() {
                 <TractionCard startup={startupsById.get(selectedTrac.id)!} layer={selectedTrac.layer} onOpenStartup={openStartup} onClose={() => setSelectedTrac(null)} />
               )}
               <div className="map-legend">
+                {investor && investorMap && <span><i style={{ background: "#3FE0FF" }} />{investor.name}: {investorMap.members.length} companies{investor.lat != null && world.links ? ", lines start at its office city" : ""}</span>}
                 {trendDef && trendOnMap && <span><i style={{ background: "transparent", border: "2px solid #FBB360" }} />{trendDef.label}: ringed = linked records{trendMap?.sites.length ? " · dots = trial sites" : ""}</span>}
                 <span><i style={{ background: C_STARTUP }} />Startups{tracOn ? " & traction" : ""}</span>
                 <span><i style={{ background: C_SIGNAL }} />Signals</span>
@@ -401,7 +424,7 @@ export default function App() {
         {selectedSignal ? (
           <SignalInspector signal={selectedSignal} startupsById={startupsById} onOpenStartup={openStartup} onClose={() => setSelectedSignalId(null)} />
         ) : selected ? (
-          <Inspector startup={selected} hidden={view.hidden} signals={signalsByStartup.get(selected.id) ?? []} coverage={coverage[selected.countryCode]} onOpenSignal={openSignal} onClose={() => setSelectedId(null)} />
+          <Inspector startup={selected} hidden={view.hidden} signals={signalsByStartup.get(selected.id) ?? []} coverage={coverage[selected.countryCode]} onOpenSignal={openSignal} investorsById={investorsById} onOpenInvestor={(id) => { pickInvestor(id); setTrendOnMap(true); }} onClose={() => setSelectedId(null)} />
         ) : null}
       </div>
 
