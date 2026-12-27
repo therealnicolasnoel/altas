@@ -72,7 +72,9 @@ Matching is on the company's own domain first, then its name (and city for regis
 
 ## Ontology
 
-All controls live in the **Ontology** module, drawn as a stacked wireframe of layers. Map layers on top: Companies (filters and the object list), Signals, Traction, Investor network, Infrastructure & places, Regional economy, Terrain & 3D. Model layers below: Properties, Object types, All data sources. Selecting a plane opens its controls, an on-map switch where it has one, and the sources that feed it, each of which can be switched off. Presets (Everything, Official records only, Traction scout, Deep-tech / research) apply to the whole stack. The map's rail holds the trends, signal types, investors and quick switches for the map layers.
+The **Ontology** tab shows the whole system as a 3D stack: open sources on the ground, then Collect, Store and Understand, the user's view, the connected objects (company, investor, round, founder, signal, topic, country, place) and the pages on top. Clicking a part explains it with live figures; "Follow one startup" walks through all of them. All controls are here too: every source is a switch, and **Your view** holds the presets (Everything, Official records only, Traction scout, Deep-tech / research), the visible properties, the company filters and the map layers.
+
+Texts and controls are in `src/components/OntologyView.tsx`, the drawing and the layout of the layers in `src/ontologyStack.ts`. To add a part, add it to `FIXED` and give it a text in `DOC`; a new entry in `SOURCES` (`src/ontology.ts`) gets its own cube. The map's rail holds the trends, signal types, investors and quick switches for the map layers.
 
 ## Traction layer
 

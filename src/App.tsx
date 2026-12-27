@@ -18,7 +18,7 @@ import { Ic, SearchBox, isPhone, type Hit } from "./components/ui";
 import FacetPanel from "./components/FacetPanel";
 import { applyOverrides, emptyOverrides, type Overrides } from "./overrides";
 import { activeIsos, emptyCoverage, type Coverage } from "./coverage";
-import OntologyView, { type OntLayer } from "./components/OntologyView";
+import OntologyView, { type OntLayer, type OntPage } from "./components/OntologyView";
 import TractionCard from "./components/TractionCard";
 import { WorldInfra, WorldNetwork, WorldRegions, WorldView } from "./components/WorldPanel";
 import { PLACE_CATS, loadWorld, placeSource, saveWorld, type Place, type World } from "./world";
@@ -339,7 +339,7 @@ export default function App() {
       on: true, sources: ["terrain"], body: <WorldView world={world} onWorld={setWorld} /> },
   ];
   const deferredAsk = useDeferredValue(ask);
-  const { sem, failed: semFailed, answer } = useSemantic((module === "map" && network) || module === "table" || !!selectedId, module === "table" && !byMeaning ? "" : deferredAsk);
+  const { sem, failed: semFailed, answer } = useSemantic((module === "map" && network) || module === "table" || module === "ontology" || !!selectedId, module === "table" && !byMeaning ? "" : deferredAsk);
   const trendDef = TRENDS.find((t) => t.key === trendKey) ?? null;
   const trendMap = useMemo(() => {
     if (!trendDef || !trendOnMap) return null;
@@ -378,8 +378,15 @@ export default function App() {
     <button key={label} title={help} aria-pressed={isOn} className={`trend-tab ${isOn ? "" : "off"}`} onClick={onClick}><i style={{ background: color }} /><span>{label}</span><span className="n">{count != null ? n(count) : isOn ? "On" : "Off"}</span></button>
   );
   const move = network ? moveNetwork : moveMap;
+  // From the ontology to the page it describes.
+  const openPage = (page: OntPage, id?: string) => {
+    if (page === "card") { setNetwork(false); if (id) openStartup(id); return; }
+    if (page === "table") { setTableTab("startups"); setModule("table"); return; }
+    pick(null, null, null); setModule("map"); setNetwork(page === "semantic");
+    if (page === "trends" || page === "investors" || page === "signals") { setRail(page); setRailOpen(true); }
+  };
   const closeButton = (onClick: () => void) => <Button minimal small icon="cross" aria-label="Close" title="Close (Esc)" onClick={onClick} />;
-  const side = selectedSignal ? (
+  const side = module === "ontology" ? null : selectedSignal ? (
     <SignalInspector signal={selectedSignal} startupsById={startupsById} onOpenStartup={openStartup} onClose={() => setSelectedSignalId(null)} />
   ) : selected ? (
     <Inspector startup={selected} hidden={view.hidden} signals={signalsByStartup.get(selected.id) ?? []} coverage={coverage[selected.countryCode]} onOpenSignal={openSignal} semantic={sem} onOpenStartup={(id) => { setSelectedSignalId(null); setSelectedId(id); }} investorsById={investorsById} onOpenInvestor={(id) => { pickInvestor(id); setTrendOnMap(true); if (module === "table") setTableTab("investors"); }} onClose={() => setSelectedId(null)} />
@@ -513,6 +520,7 @@ export default function App() {
       {module === "ontology" && data && (
         <div className="page onto-page">
           <OntologyView all={all} visible={pool} signals={rawSignals} view={view} onView={setView} layers={ontLayers}
+            investors={investorList.length} trends={trendData} semantic={sem} updated={data.generatedAt} onGo={openPage}
             worldCounts={{ ...(placeData ? { osm: placeData.places.filter((p) => placeSource(p.c) === "osm" && p.c !== "event").length, peeringdb: placeData.places.filter((p) => placeSource(p.c) === "peeringdb").length, wri: placeData.places.filter((p) => p.c === "plant").length } : {}), ...(regionData ? { eurostat: regionData.features.length } : {}) }} />
         </div>
       )}
