@@ -1,6 +1,89 @@
 {
- "at": "2026-12-27T16:16:32.429Z",
+ "at": "2026-12-27T17:19:38.935Z",
  "runs": [
+  {
+   "at": "2026-12-27T17:19:38.935Z",
+   "kind": "daily",
+   "companies": 43003,
+   "investors": 1789,
+   "added": 636,
+   "removed": 7,
+   "newInvestors": 22,
+   "newLinks": 46,
+   "names": [
+    "Remote",
+    "Ambagon Therapeutics",
+    "ChannelEngine",
+    "Proportunity",
+    "Worldsensing",
+    "Promofarma",
+    "Game Strategies",
+    "Kd",
+    "Paack",
+    "Plenit",
+    "VRANDED Haus",
+    "Saltz",
+    "Acta power",
+    "Agnostic",
+    "Aletiq",
+    "Allisone AI",
+    "Arcascience",
+    "Assur'up",
+    "KIRHA",
+    "Certalis",
+    "EPC Champagne",
+    "Cleo Labs",
+    "Cohort",
+    "Colonies",
+    "Coprod",
+    "Cowboy",
+    "Crealo",
+    "Cuure",
+    "Cuvée Privée",
+    "Daidelos",
+    "Detail",
+    "Getdirecto",
+    "Discandooo",
+    "Dotblocks",
+    "Eclipse flow",
+    "Elia Games",
+    "Excellence ai",
+    "Feedier",
+    "Goflynt",
+    "FullEnrich"
+   ],
+   "steps": [
+    {
+     "step": "portfolio-crawl",
+     "seconds": 1235
+    },
+    {
+     "step": "portfolios",
+     "seconds": 2
+    },
+    {
+     "step": "closed",
+     "seconds": 5
+    },
+    {
+     "step": "relevance",
+     "seconds": 1
+    },
+    {
+     "step": "websites",
+     "seconds": 489
+    },
+    {
+     "step": "enrich",
+     "seconds": 487
+    },
+    {
+     "step": "build-signals",
+     "seconds": 1500,
+     "problem": "time limit"
+    }
+   ]
+  },
   {
    "at": "2026-12-27T16:16:32.429Z",
    "kind": "daily",
