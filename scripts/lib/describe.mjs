@@ -43,7 +43,7 @@ export function lines(s, raw) {
 
 const STOP = new Set("the and for with that from into their they them this these those using used use based which who what more than such other others can its it's are is was be by of to in on at an a or as via not all any new high low make makes making made help helps provide provides offer offers platform software solution solutions system systems service services tool tools technology product products company companies business businesses customer customers user users people".split(" "));
 const words = (t) => fold(t).match(/[a-z0-9]{3,}/g)?.filter((w) => !STOP.has(w)) ?? [], stem = (w) => w.slice(0, Math.max(4, Math.min(6, w.length - 1)));
-const EMPTY = /^(n\/?a|none|not (stated|mentioned|specified|available|clear)|unknown|unclear|unspecified|empty|null|no .{0,25}(stated|mentioned)|customers?|users?|businesses|companies|people|everyone|software|platform|products?|services?|solutions?|technology|company|website)\.?$/i;
+const EMPTY = /^(n\/?a|none|no (information|data|details?)|not (stated|mentioned|specified|available|clear)|unknown|unclear|unspecified|empty|null|no .{0,25}(stated|mentioned)|customers?|users?|businesses|companies|people|everyone|software|platform|products?|services?|solutions?|technology|company|website)\.?$/i;
 const PRAISE = /\b(world'?s? )?(leading|innovative|cutting[- ]edge|state[- ]of[- ]the[- ]art|revolutionary|next[- ]generation|best[- ]in[- ]class|world[- ]class|most advanced|unique|seamless|groundbreaking)\b,?\s*/gi;
 const english = (t) => (fold(t).match(/\b(the|and|for|with|of|to|is|your|our|in)\b/g)?.length ?? 0) / Math.max(1, t.split(" ").length) > 0.07;
 

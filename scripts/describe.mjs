@@ -7,6 +7,7 @@
  *
  *   DESCRIBE_MINUTES=60    stop after this long; the next run goes on where this one stopped
  *   DESCRIBE_MODEL=…       another installed Ollama model
+ *   DESCRIBE_MIN_SCORE=20  only startups with at least this much public evidence (0 to 100)
  *   DESCRIBE_IDS=a,b       only these companies, printed instead of saved (DESCRIBE_OUT=file keeps them)
  *
  * The page text comes from scripts/profiles.mjs (corpus/raw, not published). The model gets numbered lines of that text and must say which
@@ -36,8 +37,8 @@ async function ask(text) {
 if (process.env.DESCRIBE_RUN || ids) {
   const app = await readJson(resolve(ROOT, "public/data/app/startups.json"), '{"startups":[]}'), group = new Map(app.startups.map((s) => [s.id, s.group])), score = new Map(app.startups.map((s) => [s.id, s.score ?? 0]));
   const done = new Set(); if (existsSync(LOG) && !ids) for (const l of (await readFile(LOG, "utf8")).split("\n")) if (l) { const r = JSON.parse(l); if (r.v === VERSION && Date.now() - new Date(r.at) < 180 * 864e5) done.add(r.id); }
-  const until = Date.now() + +(process.env.DESCRIBE_MINUTES ?? 60) * 60e3, t0 = Date.now();
-  const todo = (ids ? ids.map((i) => S.find((s) => s.id === i)).filter(Boolean) : S.filter((s) => group.get(s.id) === "startup" && !done.has(s.id)).sort((a, b) => score.get(b.id) - score.get(a.id)));
+  const MIN = +(process.env.DESCRIBE_MIN_SCORE ?? 0), until = Date.now() + +(process.env.DESCRIBE_MINUTES ?? 60) * 60e3, t0 = Date.now();
+  const todo = (ids ? ids.map((i) => S.find((s) => s.id === i)).filter(Boolean) : S.filter((s) => group.get(s.id) === "startup" && score.get(s.id) >= MIN && !done.has(s.id)).sort((a, b) => score.get(b.id) - score.get(a.id)));
   // On a laptop: wait while it runs on battery with less than 30% left.
   const low = () => { try { const t = execFileSync("pmset", ["-g", "batt"], { encoding: "utf8" }); return /Battery Power/.test(t) && +/(\d+)%/.exec(t)[1] < 30; } catch { return false; } };
   let n = 0, read = 0, fails = 0; const all = [];
