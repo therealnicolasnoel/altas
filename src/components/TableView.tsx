@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useRef, type ReactNode } from "react";
 import type { Signal, Startup } from "../types";
 import type { Investor } from "../investors";
 import { flag, fmtUsdB } from "../format";
@@ -23,10 +23,13 @@ export default function TableView({ tab, onTab, startups, title, search, signals
   tab: TableTab; onTab: (t: TableTab) => void; startups: Startup[]; title: string; search: ReactNode; signalsByStartup: Map<string, Signal[]>;
   investors: Investor[]; held: Map<string, Startup[]>; query: string; selectedId: string | null; investorId: string | null; onOpenStartup: (id: string) => void; onOpenInvestor: (id: string) => void;
 }) {
+  const open = useRef(onOpenStartup); open.current = onOpenStartup; // the columns stay the same between renders
   const startupColumns = useMemo<Column<Startup>[]>(() => [
     { key: "name", label: "Name", icon: "office", width: 210, value: (s) => s.name, cell: (s) => <><i className="sector-dot" style={{ background: sectorOf(s.industry).color }} />{s.name}</> },
     { key: "product", label: "Product", icon: "layers", width: 260, help: "What it makes, read by AI from the company's website", value: (s) => s.product },
     { key: "customer", label: "Customer", icon: "people", width: 200, help: "Who it is for, read by AI from the company's website", value: (s) => s.customer },
+    { key: "similar", label: "Similar startups", icon: "trends", width: 340, help: "The startups whose product and website text are closest in meaning, closest first. Compared by a free AI model; only among startups it has read so far.", value: (s) => s.similar?.map((x) => x[1]).join(", "),
+      cell: (s) => <>{s.similar!.map(([id, name], i) => <span key={id}>{i > 0 && ", "}<button className="dt-link" onClick={(e) => { e.stopPropagation(); open.current(id); }}>{name}</button></span>)}</> },
     { key: "summary", label: "Description", icon: "text", width: 320, value: (s) => s.summary },
     { key: "industry", label: "Industry", icon: "tag", width: 180, pick: true, value: (s) => s.industry },
     { key: "country", label: "Country", icon: "globe", width: 150, pick: true, value: (s) => s.country, cell: (s) => <>{flag(s.countryCode)} {s.country}</> },

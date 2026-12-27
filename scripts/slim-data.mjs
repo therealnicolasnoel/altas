@@ -28,6 +28,7 @@ const t = Date.now();
 const data = JSON.parse(await readFile(IN, "utf8"));
 const context = await relevanceOf(ROOT); // startup or registered entity, and evidence score of every company
 const saved = JSON.parse(await readFile(resolve(ROOT, "scripts/data/descriptions.json"), "utf8").catch(() => "{}")); // scripts/describe.mjs
+const similar = JSON.parse(await readFile(resolve(ROOT, "scripts/data/similar.json"), "utf8").catch(() => "{}")), nameOf = new Map(data.startups.map((s) => [s.id, s.name])); // scripts/vectors.mjs
 const details = new Map(); // country → { id: { sources, evidence, roundEvidence, traction } }
 const startups = data.startups.flatMap((s) => {
   const { sources, evidence, completeness, tractionDetail, filled, vat, ...rest } = s;
@@ -43,6 +44,7 @@ const startups = data.startups.flatMap((s) => {
   const src = [...new Set((sources ?? []).map((x) => discoveryGroupOf(x.name)))];
   const out = { ...rest, group: rel.group, score: rel.score, src, rounds: (s.rounds ?? []).map(({ evidence: _e, ...r }) => r) };
   if (ok && p.parts) { out.product = p.parts.product; out.customer = p.parts.customer; }
+  const near = (similar[s.id] ?? []).filter(([id]) => nameOf.has(id)).map(([id]) => [id, nameOf.get(id)]); if (near.length) out.similar = near;
   delete out.latestRound;
   for (const k of Object.keys(out)) if (out[k] == null) delete out[k];
   return [out];

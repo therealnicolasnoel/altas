@@ -21,6 +21,7 @@
     "relevance": "node scripts/relevance.mjs",
     "founders": "node scripts/founders.mjs",
     "describe": "node scripts/describe.mjs",
+    "vectors": "node scripts/vectors.mjs",
     "websites": "node scripts/websites.mjs",
     "signals": "node scripts/build-signals.mjs",
     "enrich": "node scripts/enrich.mjs",

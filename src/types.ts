@@ -118,6 +118,7 @@ export interface Startup {
   /** Comparable description (scripts/describe.mjs): same parts for every company. */
   product?: string;
   customer?: string;
+  similar?: [id: string, name: string][]; // closest by meaning (scripts/vectors.mjs)
   profile?: { product?: string; customer?: string; problem?: string; how?: string; url?: string | null; at?: string; raised?: { v: string; url: string } };
 }
 

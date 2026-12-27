@@ -284,6 +284,8 @@ a:hover { color: var(--ink); text-decoration-color: currentColor; }
 .dt-gap td { padding: 0; border: 0; }
 .dt a { color: var(--ink-2); font-weight: 500; text-decoration: none; }
 .dt a:hover { color: var(--ink); text-decoration: underline; }
+.dt-link { padding: 0; background: none; border: 0; color: inherit; }
+.dt-link:hover, .dt-link:focus-visible { text-decoration: underline; text-underline-offset: 2px; }
 .dt-name { display: block; width: 100%; padding: 0; background: none; border: 0; color: var(--ink); font-weight: 500; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dt-none { color: var(--focus); }
 .dt-empty { position: sticky; left: 0; padding: 60px 20px; text-align: center; color: var(--ink-3); }
