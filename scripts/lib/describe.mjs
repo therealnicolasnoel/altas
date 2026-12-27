@@ -33,7 +33,7 @@ const SKIP = /cookie|privacy|datenschutz|all rights reserved|javascript|subscrib
 export function lines(s, raw) {
   const out = [], seen = new Set(); let total = 0;
   const add = (t, url, room) => { t = clean(t); const k = fold(t).slice(0, 80); if (t.length < 25 || SKIP.test(t) || seen.has(k) || total > 2400) return 0; seen.add(k); t = t.slice(0, Math.min(320, Math.max(60, room))); out.push({ t, url }); total += t.length; return t.length; };
-  if (s.summary && !PROJECT.test(s.summary)) add(s.summary, s.sources?.[0]?.url ?? s.website, 320);
+  if (s.summary && !PROJECT.test(s.summary)) add(s.summary, s.wikipedia ?? s.website, 320);
   if (raw) { add(raw.title, raw.site, 160); add(raw.description, raw.site, 320); }
   for (const [kinds, max] of [[["home"], 900], [["about"], 600], [["product", "technology"], 500], [["investor"], 320]]) {
     let room = max; for (const p of (raw?.pages ?? []).filter((x) => kinds.includes(x.kind))) for (const x of p.sections) { if (room < 40) break; room -= add(x.h && !x.t.startsWith(x.h) ? `${x.h}. ${x.t}` : x.t, p.url, room); }
@@ -60,6 +60,8 @@ export function check(a, L, s) {
   for (const k of ["product", "customer", "problem", "how"]) {
     let v = clean(a[k]).replace(PRAISE, "").replace(/[."]+$/, "").trim(); if (!v || EMPTY.test(v)) { dropped[k] = "empty"; continue; }
     if (fold(v) === own || v.split(" ").length > 22 || /[<>{}]|https?:/.test(v)) { dropped[k] = `form: ${v}`; continue; }
+    if (!isEn && v.split(" ").some((x) => /^\p{Ll}*[à-öø-ÿ]\p{Ll}*$/u.test(x.toLowerCase()) && text.toLowerCase().includes(x.toLowerCase()))) { dropped[k] = `not translated: ${v}`; continue; }
+    if (k === "customer" && /^(artificial intelligence|ai|machine learning|data|cloud|internet)$/i.test(v)) { dropped[k] = `not a customer: ${v}`; continue; }
     const w = words(v).filter((x) => !own.includes(x)), found = w.filter((x) => stems.has(stem(x)));
     // English text: most words of the answer must be in it. Other languages: the cited line must exist and names and numbers must match.
     const score = w.length ? found.length / w.length : 1, cited = L[a[`${k}_line`] - 1];
