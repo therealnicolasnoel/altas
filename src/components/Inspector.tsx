@@ -72,7 +72,7 @@ export default function Inspector({ startup: s, hidden = [], signals, coverage, 
           {show("coords") && <tr><th>Coordinates</th><td className="mono">{fmtCoord(s.lat, s.lon)} <span className="dim">[{s.geoPrecision}]</span></td></tr>}
           {show("founded") && <tr><th>Founded</th><td className="mono">{s.founded ?? "—"}{from("founded")}</td></tr>}
           {show("employees") && <tr><th>Team size</th><td className="mono">{fmtNum(s.employees)}</td></tr>}
-          {show("founders") && <tr><th>Founders</th><td>{s.founders.length ? s.founders.join(", ") : "—"}</td></tr>}
+          {show("founders") && <tr><th>Founders</th><td>{s.founders.length ? s.founders.join(", ") : "—"}{s.founders.length > 0 && s.filled?.founders && <span className="dim sans"> · <a href={s.filled.founders} target="_blank" rel="noreferrer">Named on this page</a></span>}</td></tr>}
           {show("website") && <tr><th>Website</th><td>{s.website ? <a href={s.website} target="_blank" rel="noreferrer">{host}</a> : "—"}{from("website")}</td></tr>}
           {show("yc") && s.yc && <tr><th>Y Combinator</th><td><a href={s.yc.url} target="_blank" rel="noreferrer">{s.yc.batch}</a>{s.yc.stage && <span className="dim"> · {s.yc.stage} stage</span>}</td></tr>}
           {show("tags") && s.tags.length > 0 && <tr><th>Tags</th><td className="tag-cell">{s.tags.map((t) => <Tag key={t} minimal>{t}</Tag>)}</td></tr>}

@@ -27,7 +27,7 @@ const count = (k) => S.filter((s) => s[k] != null && s[k] !== "").length;
 const FIELDS = ["website", "founded", "industry", "businessId", "employees"];
 const before = Object.fromEntries(FIELDS.map((k) => [k, count(k)]));
 
-for (const s of S) { for (const k of Object.keys(s.filled ?? {})) s[k] = k === "tier" ? "candidate" : null; delete s.filled; delete s.dormant; delete s.nace; }
+for (const s of S) { for (const k of Object.keys(s.filled ?? {})) s[k] = k === "tier" ? "candidate" : k === "founders" ? [] : null; delete s.filled; delete s.dormant; delete s.nace; }
 const fill = (s, k, v, from) => { if (v == null || v === "" || (s[k] != null && s[k] !== "")) return false; s[k] = v; (s.filled ??= {})[k] = from; return true; };
 const yearOf = (d) => { const y = +(String(d ?? "").match(/(18|19|20)\d\d/)?.[0] ?? 0); return y > 1800 && y <= new Date().getFullYear() ? y : null; };
 

@@ -27,6 +27,7 @@ else if (s0 && i0 && g0) {
   drop("investor links", s0.startups.reduce((n, s) => n + s.investors.length, 0), s1.startups.reduce((n, s) => n + s.investors.length, 0), 0.08);
   drop("funding rounds", s0.startups.reduce((n, s) => n + s.rounds.length, 0), s1.startups.reduce((n, s) => n + s.rounds.length, 0), 0.1);
   drop("websites", s0.startups.filter((s) => s.website).length, s1.startups.filter((s) => s.website).length, 0.08);
+  drop("companies with founders", s0.startups.filter((s) => s.founders?.length).length, s1.startups.filter((s) => s.founders?.length).length, 0.1, 100);
   const c0 = by(s0.startups, (s) => s.countryCode), c1 = by(s1.startups, (s) => s.countryCode); for (const k in c0) drop(`companies in ${k}`, c0[k], c1[k] ?? 0, 0.2, 100);
   const k0 = by(g0.signals, (s) => s.category), k1 = by(g1.signals, (s) => s.category); for (const k in k0) drop(`${k} signals`, k0[k], k1[k] ?? 0, 0.2, 50);
   if (new Set(s1.startups.map((s) => s.id)).size !== s1.startups.length) problems.push("two companies share an id");

@@ -53,6 +53,8 @@ step("scripts/closed.mjs");
 step("scripts/relevance.mjs");
 // Find missing websites (time-boxed with WEBSITES_MINUTES; continues where the last run stopped).
 step("scripts/websites.mjs", [], { minutes: 24 * 60 });
+// Founders named on the companies' own sites, from scripts/data/founders.json.
+step("scripts/founders.mjs");
 
 // Per-country report (after the dedicated scrapers changed their countries).
 const data = JSON.parse(await readFile(OUT, "utf8"));

@@ -116,6 +116,8 @@ Every dot on the map is the same size, in one colour per object class: blue for 
 
 `npm run fill` ([`scripts/fill.mjs`](scripts/fill.mjs)) fills empty founding years, industries, company numbers, websites and staff counts, and never overwrites a value. `filled` on each company records the source of each value. Sources: VAT numbers, websites and project topics in the CORDIS grant files; Companies House, Bolagsverket, Brønnøysund and PRH bulk files; SIRENE. A founding year from a register is the registration year. It also merges records with the same company number and marks UK companies that file dormant accounts (`dormant`).
 
+`npm run founders` ([`scripts/founders.mjs`](scripts/founders.mjs)) adds founders named on the company's own team or about page, or on its investor's page. Only the name is shown, with a link to that page. A name is left out when it could be a quoted customer, an investor's partner or someone who founded another firm. The names are in `scripts/data/founders.json`; to remove someone, delete them there; to correct a company, set `founders` in `public/data/overrides.json`.
+
 Investors are handled in three steps: the list is refreshed weekly, the portfolio pages daily (each page about once a week). They follow robots.txt and use no accounts or keys.
 
 1. `npm run investors` ([`scripts/investors.mjs`](scripts/investors.mjs)) builds the investor list from the EU register of venture fund managers (ESMA EuVECA), Wikidata, member directories of the national venture capital associations, investors named in funding rounds, and a seed list of well-known firms ([`scripts/data/investors-seed.json`](scripts/data/investors-seed.json)).
