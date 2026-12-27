@@ -8,13 +8,14 @@
  *   DESCRIBE_MINUTES=60    stop after this long; the next run goes on where this one stopped
  *   DESCRIBE_MODEL=…       another installed Ollama model
  *   DESCRIBE_MIN_SCORE=20  only startups with at least this much public evidence (0 to 100)
+ *   DESCRIBE_PARALLEL=3    read this many companies at once, on a temporary Ollama server of its own (about 40% faster)
  *   DESCRIBE_IDS=a,b       only these companies, printed instead of saved (DESCRIBE_OUT=file keeps them)
  *
  * The page text comes from scripts/profiles.mjs (corpus/raw, not published). The model gets numbered lines of that text and must say which
  * line each answer comes from. Code then checks the answer against the text; what cannot be found there is left out, never guessed.
  */
 import { appendFile, readFile, writeFile } from "node:fs/promises";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { ROOT, registrable } from "./enrich/lib.mjs";
@@ -23,7 +24,7 @@ import { INDUSTRIES, PROMPT, SCHEMA, VERSION, check, lines } from "./lib/describ
 import { facts } from "./lib/facts.mjs";
 
 const OUT = resolve(ROOT, "public/data/startups.json"), FILE = resolve(ROOT, "scripts/data/descriptions.json"), LOG = resolve(ROOT, "corpus/descriptions.jsonl");
-const HOST = "http://localhost:11434", MODEL = process.env.DESCRIBE_MODEL ?? "llama3.2:3b", ids = process.env.DESCRIBE_IDS?.split(",").filter(Boolean);
+const AT_ONCE = +(process.env.DESCRIBE_PARALLEL ?? 1); let HOST = "http://localhost:11434"; const MODEL = process.env.DESCRIBE_MODEL ?? "llama3.2:3b", ids = process.env.DESCRIBE_IDS?.split(",").filter(Boolean);
 const readJson = async (f, or) => JSON.parse(await readFile(f, "utf8").catch(() => or));
 const data = JSON.parse(await readFile(OUT, "utf8")), S = data.startups;
 
@@ -41,9 +42,15 @@ if (process.env.DESCRIBE_RUN || ids) {
   const todo = (ids ? ids.map((i) => S.find((s) => s.id === i)).filter(Boolean) : S.filter((s) => group.get(s.id) === "startup" && score.get(s.id) >= MIN && !done.has(s.id)).sort((a, b) => score.get(b.id) - score.get(a.id)));
   // On a laptop: wait while it runs on battery with less than 30% left.
   const low = () => { try { const t = execFileSync("pmset", ["-g", "batt"], { encoding: "utf8" }); return /Battery Power/.test(t) && +/(\d+)%/.exec(t)[1] < 30; } catch { return false; } };
+  if (AT_ONCE > 1) {
+    const server = spawn(process.env.OLLAMA ?? "ollama", ["serve"], { stdio: "ignore", env: { ...process.env, OLLAMA_HOST: "127.0.0.1:11500", OLLAMA_NUM_PARALLEL: `${AT_ONCE}` } });
+    server.on("error", (e) => { console.log(`  could not start Ollama: ${e.message}`); process.exit(1); });
+    process.on("exit", () => server.kill()); for (const x of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(x, () => process.exit(1));
+    HOST = "http://127.0.0.1:11500"; for (let i = 0; i < 30 && !(await fetch(HOST).catch(() => null))?.ok; i++) await new Promise((r) => setTimeout(r, 500));
+  }
   let n = 0, read = 0, fails = 0; const all = [];
-  for (const s of todo) {
-    if (Date.now() > until) break;
+  const queue = todo[Symbol.iterator](), worker = async () => { for (const s of { [Symbol.iterator]: () => ({ next: () => queue.next() }) }) {
+    if (Date.now() > until || fails > 4) break;
     if (!ids && n % 20 === 0 && low()) { console.log("  battery low: waiting for the charger"); while (low() && Date.now() < until) await new Promise((r) => setTimeout(r, 60e3)); }
     const raw = await readJson(resolve(ROOT, `corpus/raw/${s.id}.json`), "null"), L = lines(s, raw?.pages ? raw : null); n++;
     if (!L.length) { if (ids) all.push({ id: s.id, name: s.name, none: true }); continue; }
@@ -52,8 +59,9 @@ if (process.env.DESCRIBE_RUN || ids) {
       read++; fails = 0;
       if (ids) all.push({ name: s.name, lines: L, ...r, ...check(answer, L, s) }); else await appendFile(LOG, JSON.stringify(r) + "\n");
     } catch (e) { console.log(`  ${s.name}: ${e.message}`); if (++fails > 4) { console.log("  the model does not answer: stopping"); break; } }
-    if (!ids && read % 50 === 0) { const per = (Date.now() - t0) / read; console.log(`  ${read} read · ${(per / 1000).toFixed(1)} s each · ${todo.length - n} to go, about ${((todo.length - n) * per / 36e5).toFixed(1)} h`); }
-  }
+    if (!ids && read && read % 50 === 0) { const per = (Date.now() - t0) / read; console.log(`  ${read} read · ${(per / 1000).toFixed(1)} s each · ${todo.length - n} to go, about ${((todo.length - n) * per / 36e5).toFixed(1)} h`); }
+  } };
+  await Promise.all(Array.from({ length: AT_ONCE }, worker));
   if (ids) { console.log(`${read} read, ${((Date.now() - t0) / 1000 / Math.max(1, read)).toFixed(1)} s each`); if (process.env.DESCRIBE_OUT) await writeFile(process.env.DESCRIBE_OUT, JSON.stringify(all, null, 1)); process.exit(0); }
   // A long run started from an old copy of the companies: only the answers are saved. Run again without DESCRIBE_RUN to add them.
   console.log(`✓ ${read} companies read, answers saved`); process.exit(0);
