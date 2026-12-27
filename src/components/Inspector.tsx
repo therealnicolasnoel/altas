@@ -34,6 +34,14 @@ export default function Inspector({ startup: s, hidden = [], signals, coverage, 
   const overview = (
     <div className="inspector-body">
       {s.summary && <p className="summary">{s.summary}</p>}
+      {s.profile?.product && <div className="does">
+        <div className="panel-header"><span>What it does</span></div>
+        <table className="props"><tbody>
+          {([["Product", s.profile.product], ["Customer", s.profile.customer], ["Problem", s.profile.problem], ["How it works", s.profile.how]] as const).map(([k, v]) =>
+            <tr key={k}><th>{k}</th><td>{v ?? <span className="dim">Not stated</span>}</td></tr>)}
+        </tbody></table>
+        <p className="dim does-note">Read by AI{s.profile.url && <> from <a href={s.profile.url} target="_blank" rel="noreferrer">this page</a></>}{s.profile.at && ` on ${s.profile.at}`}. It can contain mistakes.</p>
+      </div>}
       {s.geoPrecision === "country" && (
         <Callout intent="none" icon="geosearch" compact className="geo-warn">
           HQ city unknown — plotted near the {s.country} capital.
@@ -58,6 +66,7 @@ export default function Inspector({ startup: s, hidden = [], signals, coverage, 
               ) : "—"}
             </td>
           </tr>}
+          {show("round") && s.profile?.raised && <tr><th>Raised</th><td>{s.profile.raised.v} <span className="dim sans"> · <a href={s.profile.raised.url} target="_blank" rel="noreferrer">Company says</a></span></td></tr>}
           {show("valuation") && <tr>
             <th>Valuation</th>
             <td className="mono">
@@ -71,7 +80,7 @@ export default function Inspector({ startup: s, hidden = [], signals, coverage, 
           {show("hq") && <tr><th>Headquarters</th><td>{flag(s.countryCode)} {s.hqCity ? `${s.hqCity}, ` : ""}{s.country}</td></tr>}
           {show("coords") && <tr><th>Coordinates</th><td className="mono">{fmtCoord(s.lat, s.lon)} <span className="dim">[{s.geoPrecision}]</span></td></tr>}
           {show("founded") && <tr><th>Founded</th><td className="mono">{s.founded ?? "—"}{from("founded")}</td></tr>}
-          {show("employees") && <tr><th>Team size</th><td className="mono">{fmtNum(s.employees)}</td></tr>}
+          {show("employees") && <tr><th>Team size</th><td className="mono">{fmtNum(s.employees)}{from("employees")}</td></tr>}
           {show("founders") && <tr><th>Founders</th><td>{s.founders.length ? s.founders.join(", ") : "—"}{s.founders.length > 0 && s.filled?.founders && <span className="dim sans"> · <a href={s.filled.founders} target="_blank" rel="noreferrer">Named on this page</a></span>}</td></tr>}
           {show("website") && <tr><th>Website</th><td>{s.website ? <a href={s.website} target="_blank" rel="noreferrer">{host}</a> : "—"}{from("website")}</td></tr>}
           {show("yc") && s.yc && <tr><th>Y Combinator</th><td><a href={s.yc.url} target="_blank" rel="noreferrer">{s.yc.batch}</a>{s.yc.stage && <span className="dim"> · {s.yc.stage} stage</span>}</td></tr>}

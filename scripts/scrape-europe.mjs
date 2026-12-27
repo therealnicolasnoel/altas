@@ -55,6 +55,7 @@ step("scripts/relevance.mjs");
 step("scripts/websites.mjs", [], { minutes: 24 * 60 });
 // Founders named on the companies' own sites, from scripts/data/founders.json.
 step("scripts/founders.mjs");
+step("scripts/describe.mjs");
 
 // Per-country report (after the dedicated scrapers changed their countries).
 const data = JSON.parse(await readFile(OUT, "utf8"));

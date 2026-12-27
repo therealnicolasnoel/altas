@@ -115,6 +115,10 @@ export interface Startup {
   tractionDetail?: TractionDetail | null;
   /** Where gap-filled values came from (scripts/fill.mjs), e.g. { founded: "Companies House" }. */
   filled?: Record<string, string>;
+  /** Comparable description (scripts/describe.mjs): same parts for every company. */
+  product?: string;
+  customer?: string;
+  profile?: { product?: string; customer?: string; problem?: string; how?: string; url?: string | null; at?: string; raised?: { v: string; url: string } };
 }
 
 export interface Dataset {

@@ -25,6 +25,8 @@ export default function TableView({ tab, onTab, startups, title, search, signals
 }) {
   const startupColumns = useMemo<Column<Startup>[]>(() => [
     { key: "name", label: "Name", icon: "office", width: 210, value: (s) => s.name, cell: (s) => <><i className="sector-dot" style={{ background: sectorOf(s.industry).color }} />{s.name}</> },
+    { key: "product", label: "Product", icon: "layers", width: 260, help: "What it makes, read by AI from the company's website", value: (s) => s.product },
+    { key: "customer", label: "Customer", icon: "people", width: 200, help: "Who it is for, read by AI from the company's website", value: (s) => s.customer },
     { key: "summary", label: "Description", icon: "text", width: 320, value: (s) => s.summary },
     { key: "industry", label: "Industry", icon: "tag", width: 180, pick: true, value: (s) => s.industry },
     { key: "country", label: "Country", icon: "globe", width: 150, pick: true, value: (s) => s.country, cell: (s) => <>{flag(s.countryCode)} {s.country}</> },

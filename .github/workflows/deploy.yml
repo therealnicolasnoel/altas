@@ -26,6 +26,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Founders, descriptions and facts saved in scripts/data, also when they are newer than the last data update.
+      - run: node scripts/founders.mjs && node scripts/describe.mjs
       - name: Build
         run: npm run build
         env:

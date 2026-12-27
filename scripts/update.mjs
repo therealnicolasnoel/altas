@@ -19,5 +19,6 @@ step("scripts/closed.mjs", [], { minutes: 10, env: { CLOSED_APPLY: "1" } }); // 
 step("scripts/relevance.mjs", [], { minutes: 10, env: { RELEVANCE_OFFLINE: "1" } });
 step("scripts/websites.mjs", [], { minutes: 20, env: { WEBSITES_MINUTES: process.env.WEBSITES_MINUTES ?? "8" } });
 step("scripts/founders.mjs", [], { minutes: 5 });
+step("scripts/describe.mjs", [], { minutes: 5 });
 step("scripts/enrich.mjs", [], { minutes: 20, env: { ENRICH_ONLY: "jobs", ENRICH_MINUTES: process.env.ENRICH_MINUTES ?? "8" } });
 step("scripts/build-signals.mjs", [], { minutes: 25, env: { SIGNALS_ONLY: "contracts,funding" } });

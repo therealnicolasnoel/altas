@@ -146,7 +146,7 @@ export default function App() {
   const pool = useMemo(() => viewed.filter((s) => groups.has(groupOf(s))), [viewed, groups]);
   // Search text per company, built once per dataset instead of on every keystroke.
   const haystack = useMemo(() => new Map(all.map((s) => [s.id,
-    [s.name, s.industry ?? "", s.country, s.hqCity ?? "", ...s.founders, ...s.tags, ...s.investors.map((i) => i.name)].join("\u0001").toLowerCase()])), [all]);
+    [s.name, s.product ?? "", s.customer ?? "", s.industry ?? "", s.country, s.hqCity ?? "", ...s.founders, ...s.tags, ...s.investors.map((i) => i.name)].join("\u0001").toLowerCase()])), [all]);
   // Typing stays responsive: the list and map catch up a frame later.
   const deferredQuery = useDeferredValue(query);
   const filtered = useMemo(() => {
