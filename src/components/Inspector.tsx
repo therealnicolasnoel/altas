@@ -7,13 +7,14 @@ import { COVERAGE_HELP, type CountryCoverage } from "../coverage";
 import { GROUPS, groupOf } from "../groups";
 import { sectorOf } from "../sectors";
 import { roundColor } from "../buckets";
+import { CLUSTER_COLORS, vectorColor, vectorOf, type Semantic } from "../semantic";
 import { flag, fmtCoord, fmtNum, fmtUsdB } from "../format";
 
 const roundLine = (r: Round) =>
   [r.stage === "Undisclosed" ? "Round (stage undisclosed)" : r.stage, r.amountText, r.date].filter(Boolean).join(" · ");
 
-export default function Inspector({ startup: s, hidden = [], signals, coverage, onOpenSignal, investorsById, onOpenInvestor, onClose }: {
-  startup: Startup; hidden?: string[]; signals: Signal[]; coverage?: CountryCoverage; onOpenSignal: (id: string) => void; investorsById?: Map<string, Investor>; onOpenInvestor?: (id: string) => void; onClose: () => void;
+export default function Inspector({ startup: s, hidden = [], signals, coverage, semantic: sem, onOpenStartup, onOpenSignal, investorsById, onOpenInvestor, onClose }: {
+  startup: Startup; hidden?: string[]; signals: Signal[]; coverage?: CountryCoverage; semantic?: Semantic | null; onOpenStartup?: (id: string) => void; onOpenSignal: (id: string) => void; investorsById?: Map<string, Investor>; onOpenInvestor?: (id: string) => void; onClose: () => void;
 }) {
   const selfMap = new Map([[s.id, s]]);
   const signalPanel = signals.length ? (
@@ -123,6 +124,15 @@ export default function Inspector({ startup: s, hidden = [], signals, coverage, 
         </>
       )}
 
+      {sem?.row.has(s.id) && <>
+        <div className="panel-header"><span>Vector</span></div>
+        <div className="vecbox">
+          <div className="vecgrid" role="img" aria-label="Vector as coloured squares">{Array.from(vectorOf(sem, s.id)!, (x, i) => <i key={i} style={{ background: vectorColor(x) }} />)}</div>
+          <p className="dim">{sem.dim} dimensions, compressed to {sem.small} · {sem.model}. Orange is positive, blue is negative.</p>
+          <p><i className="sector-dot" style={{ background: CLUSTER_COLORS[sem.cl[sem.row.get(s.id)!] % CLUSTER_COLORS.length] }} />{sem.clusters[sem.cl[sem.row.get(s.id)!]].label}</p>
+          {s.similar && <p>Closest: {s.similar.map(([id, name], i) => <span key={id}>{i > 0 && ", "}<button className="text-link" onClick={() => onOpenStartup?.(id)}>{name}</button></span>)}</p>}
+        </div>
+      </>}
       {show("provenance") && <><div className="panel-header"><span>Provenance</span></div>
       <ul className="sources">
         {s.sources.map((src) => (

@@ -284,6 +284,41 @@ a:hover { color: var(--ink); text-decoration-color: currentColor; }
 .dt-gap td { padding: 0; border: 0; }
 .dt a { color: var(--ink-2); font-weight: 500; text-decoration: none; }
 .dt a:hover { color: var(--ink); text-decoration: underline; }
+/* Vectors as coloured bars, and the network map */
+.vstrip { display: inline-flex; vertical-align: middle; height: 14px; border-radius: 2px; overflow: hidden; margin-right: 8px; }
+.vstrip i { display: block; width: 3px; height: 100%; }
+.vecbox { padding: 2px 18px 6px; font-size: 12px; }
+.vecbox p { margin: 6px 0 0; } .vecbox p.dim { font-size: 11px; }
+.vecgrid { display: grid; grid-template-columns: repeat(32, 1fr); gap: 1px; border-radius: 3px; overflow: hidden; }
+.vecgrid i { display: block; aspect-ratio: 1; }
+.text-link { padding: 0; border: 0; background: none; text-decoration: underline; text-decoration-color: var(--focus); text-underline-offset: 2px; }
+.text-link:hover { text-decoration-color: currentColor; }
+.mode-search { display: flex; gap: 6px; }
+.network { position: absolute; inset: 0; width: 100%; height: 100%; background: #f7f6f3; touch-action: none; cursor: grab; z-index: 3; }
+.network.pointing { cursor: pointer; } .network.dragging { cursor: grabbing; }
+.network-wait { display: grid; place-items: center; color: var(--ink-3); cursor: default; }
+.network-tip { position: absolute; top: 0; left: 0; z-index: 8; pointer-events: none; visibility: hidden; display: flex; flex-direction: column; gap: 3px; min-width: 190px; max-width: 290px; padding: 9px 11px; font-size: 11.5px; color: var(--ink-2); }
+.network-tip.show { visibility: visible; }
+.network-tip b { font-size: 12.5px; font-weight: 600; color: var(--ink); }
+.network-tip em { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-style: normal; font-size: 11px; color: var(--ink-3); }
+.network-tip em span { margin-left: auto; padding-left: 8px; white-space: nowrap; }
+.network-tip i, .network-list i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.network-left { top: 58px; left: 20px; }
+.network-ask { left: 50%; bottom: 20px; transform: translateX(-50%); width: min(480px, calc(100vw - 40px)); display: flex; flex-direction: column-reverse; gap: 6px; }
+.network-ask .card { display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 12px; color: var(--ink-3); }
+.network-ask .card:focus-within { border-color: var(--focus); }
+.network-ask input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-size: 13px; color: var(--ink); }
+.network-ask input::placeholder { color: var(--ink-3); }
+.network-ask .card button { width: 28px; height: 28px; margin-right: -6px; display: grid; place-items: center; border: 0; background: none; color: var(--ink-3); }
+.network-ask .hint { align-self: center; padding: 4px 10px; border: 1px solid var(--line); border-radius: 4px; background: #fff; font-size: 11.5px; color: var(--ink-3); }
+.network-ask .hint button { padding: 0; border: 0; background: none; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+.network-list { padding: 0 10px; }
+.network-list button { display: flex; align-items: center; gap: 9px; width: 100%; padding: 7px 8px; border: 0; border-radius: 4px; background: none; text-align: left; font-size: 12px; }
+.network-list button:hover, .network-list button:focus-visible { background: var(--chip); }
+.network-list button > span:nth-child(2) { flex: 1; min-width: 0; }
+.network-list b { display: block; font-weight: 500; } .network-list em { display: block; font-style: normal; font-size: 11.5px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.network-list + .does-note { padding-bottom: 16px; }
+.network-stats { max-width: 24vw; }
 .dt-link { padding: 0; background: none; border: 0; color: inherit; }
 .dt-link:hover, .dt-link:focus-visible { text-decoration: underline; text-underline-offset: 2px; }
 .dt-name { display: block; width: 100%; padding: 0; background: none; border: 0; color: var(--ink); font-weight: 500; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -422,6 +457,10 @@ a:hover { color: var(--ink); text-decoration-color: currentColor; }
   .tr > .seg.zoom { right: 10px; } .tr > .seg.zoom button { width: 38px; }
   .bl { bottom: 8px; left: 10px; right: 40px; max-width: none; }
   .stats { font-size: 11px; flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
+  .tr > .chip.semantic { position: fixed; bottom: 34px; left: 104px; z-index: 5; }
+  .network-left { top: 102px; left: 10px; right: 10px; } .network-left .views { margin-top: 0; }
+  .network-ask { bottom: 82px; width: calc(100vw - 20px); } .network-stats { max-width: none; }
+  .has-side .network-ask, .has-side .tr > .chip.semantic, .app:has(.network-list) :is(.network-ask, .tr > .chip.semantic, .tr > .seg, .bl) { display: none; }
   .has-side .tr > .seg, .has-side .bl { display: none; }
   .page:has(.shade) { z-index: 8; } /* the sheet dims the tabs too */
 

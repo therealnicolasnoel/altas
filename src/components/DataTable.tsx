@@ -30,6 +30,7 @@ const csv = (v: Value) => { if (empty(v)) return ""; const t = typeof v === "str
 /** A sortable, filterable grid. Only the rows on screen are drawn, so it stays fast with tens of thousands of rows. */
 export default function DataTable<T>({ id, columns, rows, rowId, unit, sort: first, selectedId, onOpen, title, tabs, search }: Props<T>) {
   const [sort, setSort] = useState(first);
+  useEffect(() => setSort(first), [first.key]); // a search by meaning sorts by match, and back
   const [filters, setFilters] = useState<Record<string, Filter>>({});
   const [hidden, setHidden] = useState(() => loadHidden(id));
   const [top, setTop] = useState(0);

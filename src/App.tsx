@@ -25,6 +25,8 @@ import { PLACE_CATS, loadWorld, placeSource, saveWorld, type Place, type World }
 import { investorLinks, portfolioLinks } from "./links";
 import { C_INVESTOR, portfolios, type InvestorData } from "./investors";
 import { InvestorDetail, InvestorTabs } from "./components/InvestorPanel";
+import SemanticMap, { moveNetwork } from "./components/SemanticMap";
+import { useSemantic } from "./semantic";
 import TableView, { type TableTab } from "./components/TableView";
 import { SOURCES, TRACTION_LAYERS, applyView, loadView, saveView, signalSourceOf, type OntologyView as View } from "./ontology";
 
@@ -63,6 +65,11 @@ export default function App() {
   const [selectedSignalId, setSelectedSignalId] = useState<string | null>(null);
   const [module, setModule] = useState<Module>("map");
   const [tableTab, setTableTab] = useState<TableTab>("startups");
+  // Startups by meaning: the network map, and searching the table by meaning instead of by words.
+  const [network, setNetwork] = useState(false);
+  const [networkFlat, setNetworkFlat] = useState(false);
+  const [byMeaning, setByMeaning] = useState(false);
+  const [ask, setAsk] = useState("");
   // Left rail: which list is shown, and whether its panel is open (hidden at first on phones).
   const [rail, setRail] = useState<RailKey>("trends");
   const [railOpen, setRailOpenState] = useState(() => !isPhone() && localStorage.getItem(RAIL_KEY) !== "hidden");
@@ -331,6 +338,8 @@ export default function App() {
     { key: "terrain", label: "Terrain & 3D", icon: "mountain", color: "#A39D94", group: "Map layers",
       on: true, sources: ["terrain"], body: <WorldView world={world} onWorld={setWorld} /> },
   ];
+  const deferredAsk = useDeferredValue(ask);
+  const { sem, failed: semFailed, answer } = useSemantic((module === "map" && network) || module === "table" || !!selectedId, module === "table" && !byMeaning ? "" : deferredAsk);
   const trendDef = TRENDS.find((t) => t.key === trendKey) ?? null;
   const trendMap = useMemo(() => {
     if (!trendDef || !trendOnMap) return null;
@@ -358,7 +367,8 @@ export default function App() {
       .map((v): Hit & { r: number } => ({ id: v.id, kind: "investor", name: v.name, note: `Investor · ${held.get(v.id)?.length ?? 0} companies on the map`, r: rank(v.name) }));
     return [...co, ...inv].sort((x, y) => x.r - y.r);
   }, [deferredQuery, filtered, investorList, held]);
-  const search = (withHits: boolean) => <SearchBox value={query} onChange={setQuery} placeholder={module === "table" && tableTab === "investors" ? "Search investors…" : "Search companies, founders, cities…"}
+  const meaningSearch = module === "table" && tableTab === "startups" && byMeaning;
+  const search = (withHits: boolean) => <SearchBox value={meaningSearch ? ask : query} onChange={meaningSearch ? setAsk : setQuery} placeholder={meaningSearch ? "Describe what it does…" : module === "table" && tableTab === "investors" ? "Search investors…" : "Search companies, founders, cities…"}
     hits={withHits ? hits : undefined} onPick={(h) => { if (h.kind === "company") openStartup(h.id); else { setQuery(""); setTrendOnMap(true); pickInvestor(h.id); } }} />;
   const picked: Record<RailKey, string | null> = { trends: trendDef?.color ?? null, signals: signalKey ? SIGNAL_CATEGORIES.find((c) => c.key === signalKey)!.color : null, investors: investor ? C_INVESTOR : null, layers: null };
   const n = (x: number) => x.toLocaleString("en-US");
@@ -367,11 +377,12 @@ export default function App() {
   const layerRow = (label: string, color: string, isOn: boolean, onClick: () => void, count?: number | null, help?: string) => (
     <button key={label} title={help} aria-pressed={isOn} className={`trend-tab ${isOn ? "" : "off"}`} onClick={onClick}><i style={{ background: color }} /><span>{label}</span><span className="n">{count != null ? n(count) : isOn ? "On" : "Off"}</span></button>
   );
+  const move = network ? moveNetwork : moveMap;
   const closeButton = (onClick: () => void) => <Button minimal small icon="cross" aria-label="Close" title="Close (Esc)" onClick={onClick} />;
   const side = selectedSignal ? (
     <SignalInspector signal={selectedSignal} startupsById={startupsById} onOpenStartup={openStartup} onClose={() => setSelectedSignalId(null)} />
   ) : selected ? (
-    <Inspector startup={selected} hidden={view.hidden} signals={signalsByStartup.get(selected.id) ?? []} coverage={coverage[selected.countryCode]} onOpenSignal={openSignal} investorsById={investorsById} onOpenInvestor={(id) => { pickInvestor(id); setTrendOnMap(true); if (module === "table") setTableTab("investors"); }} onClose={() => setSelectedId(null)} />
+    <Inspector startup={selected} hidden={view.hidden} signals={signalsByStartup.get(selected.id) ?? []} coverage={coverage[selected.countryCode]} onOpenSignal={openSignal} semantic={sem} onOpenStartup={(id) => { setSelectedSignalId(null); setSelectedId(id); }} investorsById={investorsById} onOpenInvestor={(id) => { pickInvestor(id); setTrendOnMap(true); if (module === "table") setTableTab("investors"); }} onClose={() => setSelectedId(null)} />
   ) : investor && (module === "map" || (module === "table" && tableTab === "investors")) ? (
     <aside className="panel right side-detail" aria-label={investor.name}>
       <div className="inspector-head"><span className="inspector-type"><i style={{ background: C_INVESTOR }} />Investor</span>
@@ -414,6 +425,9 @@ export default function App() {
             regionStops={regionStops}
           />
         )}
+        {network && module === "map" && data && (sem
+          ? <SemanticMap sem={sem} byId={startupsById} visible={mapStartups} selectedId={selectedId} onSelect={openStartup} flat={networkFlat} answer={answer} ask={ask} onAsk={setAsk} panelOpen={!!side} />
+          : <div className="network network-wait">{semFailed ? "The semantic map could not be loaded." : <Spinner size={24} />}</div>)}
       </main>
 
       <div className="ui tl">
@@ -426,7 +440,7 @@ export default function App() {
           <GroupMenu list={viewed} on={groups} onToggle={toggleGroup} />
           {filtersActive - (query ? 1 : 0) > 0 && <button className="chip" title="Clear the company filters" onClick={clearFilters}><span>{filtersActive - (query ? 1 : 0)} filter{filtersActive - (query ? 1 : 0) > 1 ? "s" : ""}</span><Ic k="close" /></button>}
         </div>
-        {module === "map" && data && (
+        {module === "map" && !network && data && (
           <div className="views">
             <nav className="rail card" aria-label="Show on the map">
               <button aria-expanded={railOpen} aria-label={railOpen ? "Hide panel" : "Show panel"} data-tip={railOpen ? "Hide panel" : "Show panel"} onClick={() => setRailOpen(!railOpen)}><Ic k="panel" /></button><hr />
@@ -465,18 +479,19 @@ export default function App() {
         <div className="ui tr">
           {search(true)}
           <div className="seg mode" role="group" aria-label="View">
-            <button className={world.globe ? "" : "on"} aria-pressed={!world.globe} onClick={() => setWorld({ ...world, globe: false, terrain: false })}>2D</button>
-            <button className={world.globe ? "on" : ""} aria-pressed={world.globe} onClick={() => setWorld({ ...world, globe: true, terrain: true })}>3D</button>
+            {([["2D", true], ["3D", false]] as const).map(([label, isFlat]) => { const yes = (network ? networkFlat : !world.globe) === isFlat; return (
+              <button key={label} className={yes ? "on" : ""} aria-pressed={yes} onClick={() => (network ? setNetworkFlat(isFlat) : setWorld({ ...world, globe: !isFlat, terrain: !isFlat }))}>{label}</button>); })}
           </div>
+          <button className={`chip semantic ${network ? "dark" : ""}`} aria-pressed={network} title={network ? "Back to the map of Europe" : "Map startups by what they do and search by meaning"} onClick={() => { if (!network) { pickTrend(null); setSelectedTrac(null); } setNetwork(!network); }}><Ic k="network" /><span>Semantic</span></button>
           <div className="seg zoom" role="group" aria-label="Zoom">
-            <button aria-label="Zoom out" title="Zoom out" onClick={() => moveMap("out")}><Ic k="minus" /></button>
-            <button aria-label="Zoom in" title="Zoom in" onClick={() => moveMap("in")}><Ic k="plus" /></button>
-            <button aria-label="Reset view" title="Reset view" onClick={() => moveMap("reset")}><Ic k="reset" /></button>
+            <button aria-label="Zoom out" title="Zoom out" onClick={() => move("out")}><Ic k="minus" /></button>
+            <button aria-label="Zoom in" title="Zoom in" onClick={() => move("in")}><Ic k="plus" /></button>
+            <button aria-label="Reset view" title="Reset view" onClick={() => move("reset")}><Ic k="reset" /></button>
           </div>
         </div>
       )}
 
-      {module === "map" && data && (
+      {module === "map" && !network && data && (
         <div className="ui bl">
           <div className="stats">
             <span><i style={{ background: C_STARTUP }} /><b>{n(mapStartups.length)}</b> {investorMap ? "portfolio companies" : "companies"}</span>
@@ -491,7 +506,7 @@ export default function App() {
       )}
 
       {module === "table" && data && (
-        <TableView tab={tableTab} onTab={(t) => { setTableTab(t); setSelectedId(null); setSelectedSignalId(null); setInvestorKey(null); }} startups={filtered} signalsByStartup={signalsByStartup}
+        <TableView semantic={sem} answer={byMeaning ? answer : null} byMeaning={byMeaning} asking={byMeaning && !!ask.trim()} onByMeaning={(v) => { setByMeaning(v); if (v) { if (query) setAsk(query); setQuery(""); } else { setQuery(ask); setAsk(""); } }} tab={tableTab} onTab={(t) => { setTableTab(t); setSelectedId(null); setSelectedSignalId(null); setInvestorKey(null); }} startups={filtered} signalsByStartup={signalsByStartup}
           title={groups.size === GROUPS.length ? "All companies" : GROUPS.find((g) => groups.has(g.key))!.label} search={search(false)}
           investors={investorList} held={held} query={deferredQuery} selectedId={selectedId} investorId={investorKey} onOpenStartup={(id) => { setSelectedSignalId(null); setSelectedId(id); }} onOpenInvestor={pickInvestor} />
       )}
