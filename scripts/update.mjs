@@ -21,4 +21,4 @@ step("scripts/websites.mjs", [], { minutes: 20, env: { WEBSITES_MINUTES: process
 step("scripts/founders.mjs", [], { minutes: 5 });
 step("scripts/describe.mjs", [], { minutes: 5 });
 step("scripts/enrich.mjs", [], { minutes: 20, env: { ENRICH_ONLY: "jobs", ENRICH_MINUTES: process.env.ENRICH_MINUTES ?? "8" } });
-step("scripts/build-signals.mjs", [], { minutes: 25, env: { SIGNALS_ONLY: "contracts,funding" } });
+step("scripts/build-signals.mjs", [], { minutes: 60, env: { SIGNALS_ONLY: "contracts,funding" } });
