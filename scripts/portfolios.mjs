@@ -31,6 +31,8 @@ for (const v of INV0) Object.assign(v, OFFICE[v.name]);
 if (!INV0.length || !Object.values(P).some((v) => v.name)) { console.warn("  ! no investor list or portfolios: nothing changed"); process.exit(0); }
 
 // ---------- start from the data without earlier portfolio links ----------
+// A company keeps the id and name it was published with, however an investor's page spells it at the next read.
+const published = new Map(data.startups.filter((s) => s.via === "portfolio" && s.website).map((s) => [registrable(s.website), { id: s.id, name: s.name }]));
 const S = data.startups.filter((s) => s.via !== "portfolio"), was = new Map(); // was: websites found through a portfolio in an earlier run
 for (const s of S) {
   s.investors = (s.investors ?? []).filter((i) => i.round !== "Portfolio page" && !i.id?.startsWith("portfolio-"));
@@ -45,8 +47,9 @@ for (const s of S) {
 const SAME = { "danish export and investment fund": "EIFO", "export and investment fund of denmark": "EIFO", "the export and investment fund of denmark": "EIFO", "high-tech gründerfonds": "High-Tech Gründerfonds", htgf: "High-Tech Gründerfonds", a16z: "Andreessen Horowitz", "european innovation council": "European Innovation Council", eic: "European Innovation Council", "founderful": "Wingman Ventures", "new enterprise associates": "NEA", "google ventures": "GV" };
 const plain = (n) => n.replace(/\s*\([^)]*\)/g, "").replace(/^the\s+/i, "").trim(), keyOf = (n) => { const p = plain(n), a = SAME[p.toLowerCase()] ?? p; return nameKey(a).replace(/vc$/, ""); };
 // Join duplicates: the same full name, the same portfolio page, or a register entry ("X Management") of a firm with that name in the same country.
+const listedNow = new Set((await json("public/data/investors.json", { investors: [] })).investors.map((v) => v.id)); // keeps the id an investor is published with
 const INV = (() => {
-  const n = (v) => P[v.id]?.companies?.length ?? 0, rank = [...INV0].sort((a, b) => n(b) - n(a) || !!b.website - !!a.website || !!b.cc - !!a.cc), out = [], by = new Map(), owner = new Map();
+  const n = (v) => P[v.id]?.companies?.length ?? 0, rank = [...INV0].sort((a, b) => listedNow.has(b.id) - listedNow.has(a.id) || n(b) - n(a) || !!b.website - !!a.website || !!b.cc - !!a.cc), out = [], by = new Map(), owner = new Map();
   const bare = (x) => keyOf(x.replace(/\b(nordic\s+)?(fund\s*\w*\s*)?(management|manager|services|partners|ventures|capital|iii?|iv|v)\b/gi, " ").trim());
   for (const v of rank) {
     if (v.name === v.name.toUpperCase() && v.name.length > 6 && /\s/.test(v.name)) v.name = prettyCompanyName(v.name);
@@ -121,11 +124,11 @@ function nameFor(d, c, r) {
 const COUNTRIES = new Set(Object.values(ISO_TO_COUNTRY));
 /** Districts become their city ("2nd arrondissement of Paris", "Dublin 2"); a country is not a city. */
 function cityOf(r) { const c = r.city?.replace(/^\d+(st|nd|rd|th|er|e) arrondissement (of|de) /i, "").replace(/\s+\d{1,2}$/, "").replace(/ (im|am|an|aan|den|der) (\w)/gi, (_, a, b) => ` ${a.toLowerCase()} ${b.toUpperCase()}`) ?? null; return c && COUNTRIES.has(c) && c !== "Luxembourg" ? { city: null, lat: null, lon: null } : { city: c }; }
-const ids = new Set(S.map((s) => s.id)), added = [];
+const ids = new Set(S.map((s) => s.id)), reserved = new Set([...published.values()].map((x) => x.id)), added = [];
 for (const [d, l] of missing) {
   const r = C[d]?.cc ? { ...C[d], ...cityOf(C[d]), cc: { UK: "GB", EL: "GR" }[C[d].cc] ?? C[d].cc } : C[d]; if (!r) { stat.notLooked++; continue; }
   if (!r.cc) { stat[r.no === "outside Europe" ? "outside" : "unplaced"]++; continue; }
-  const stem5 = squash(d.split(".")[0]).slice(0, 5), c = l.filter((x) => squash(x.c.name).includes(stem5)).sort((a, b) => a.c.name.length - b.c.name.length)[0]?.c ?? l[0].c, name = nameFor(d, c, r), text = `${name}. ${r.desc ?? r.title ?? ""}`;
+  const stem5 = squash(d.split(".")[0]).slice(0, 5), c = l.filter((x) => squash(x.c.name).includes(stem5)).sort((a, b) => a.c.name.length - b.c.name.length)[0]?.c ?? l[0].c, fresh = nameFor(d, c, r), prior = published.get(d)?.name, name = prior && !(squash(prior) === squash(fresh) && !/[\s-]|[a-z][A-Z]/.test(prior) && /\s/.test(fresh)) ? prior : fresh, text = `${name}. ${r.desc ?? r.title ?? ""}`;
   if (/\b(since|seit|depuis|dal|desde|sinds|sedan|founded in|established in|gegründet)\s+(1[89]\d\d|200[0-5])\b|depuis [2-9]\d ans|over [2-9]\d years|[2-9]\d years of experience/i.test(text)) { stat.established = (stat.established ?? 0) + 1; continue; }
   if (/\bnews\b|magazine|newspaper|podcast/i.test(`${name} ${r.title ?? ""}`) || (l.length === 1 && l[0].c.name.split(" ").length > 3 && !squash(l[0].c.name).includes(squash(d.split(".")[0]).slice(0, 5)))) { stat.notCompany++; continue; } // a link to an article
   if (NOT_COMPANY.name.test(name) || NOT_COMPANY.text.test(text) || /\.(ac\.uk|edu)$|^(unisg|unibo|unica|univaq|policlinicogemelli|universeum|universum-bremen)\./.test(d) || investorSites.has(d)) { stat.notCompany++; continue; }
@@ -138,7 +141,7 @@ for (const [d, l] of missing) {
   if (twin.length === 1 && !twin[0].website) { for (const x of l) link(twin[0], x.v, x.id, x.c); stat.linked += l.length; continue; }
   const country = ISO_TO_COUNTRY[r.cc], [, capLat, capLon] = EUROPE[country], city = r.lat != null, precision = city ? "city" : "country";
   const [dy, dx] = jitter(name + d, city ? 0.03 : 0.35), lat = (r.lat ?? capLat) + dy, lon = (r.lon ?? capLon) + dx; if (!inEurope(lat, lon)) continue;
-  let id = slug(name) || slug(d); if (ids.has(id)) id = `${id}-${r.cc.toLowerCase()}`; while (ids.has(id)) id += "-2"; ids.add(id);
+  const pub = published.get(d); let id = pub?.id ?? (slug(name) || slug(d)); const free = (x) => !ids.has(x) && (x === pub?.id || !reserved.has(x)); if (!free(id)) id = `${id}-${r.cc.toLowerCase()}`; while (!free(id)) id += "-2"; ids.add(id);
   const founded = l.map((x) => x.c.founded).find(Boolean) ?? null, s = {
     id, name, legalName: null, cordisOrgId: null, summary: r.desc ?? null, industry: industry(r.desc ?? r.title), tags: [], country, countryCode: r.cc, hqCity: r.city ?? null, lat: +lat.toFixed(5), lon: +lon.toFixed(5), geoPrecision: precision,
     valuationUsdB: null, valuationDate: null, valuationSource: null, latestRound: null, rounds: [], founded, employees: null, website: `https://${d}`, founders: [], yc: null, wikidata: null, wikipedia: null,

@@ -39,7 +39,7 @@ const PROVIDERS = {
 
 export async function jobs(startups) {
   const c = await cache("jobs");
-  const todo = startups.filter((s) => s.website && !c.fresh(s.id, 14));
+  const todo = startups.filter((s) => s.website && !c.fresh(s.id, 14)).sort((a, b) => (c.data[a.id]?.at ?? "").localeCompare(c.data[b.id]?.at ?? "")); // oldest first
   console.log(`  ${todo.length} companies to check (${startups.length - todo.length} cached)`);
   await pool(todo, 16, async (s) => {
     const dom = registrable(s.website);

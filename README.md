@@ -116,7 +116,7 @@ Every dot on the map is the same size, in one colour per object class: blue for 
 
 `npm run fill` ([`scripts/fill.mjs`](scripts/fill.mjs)) fills empty founding years, industries, company numbers, websites and staff counts, and never overwrites a value. `filled` on each company records the source of each value. Sources: VAT numbers, websites and project topics in the CORDIS grant files; Companies House, Bolagsverket, Brønnøysund and PRH bulk files; SIRENE. A founding year from a register is the registration year. It also merges records with the same company number and marks UK companies that file dormant accounts (`dormant`).
 
-Investors are handled in three steps, all part of the weekly scrape. They follow robots.txt and use no accounts or keys.
+Investors are handled in three steps: the list is refreshed weekly, the portfolio pages daily (each page about once a week). They follow robots.txt and use no accounts or keys.
 
 1. `npm run investors` ([`scripts/investors.mjs`](scripts/investors.mjs)) builds the investor list from the EU register of venture fund managers (ESMA EuVECA), Wikidata, member directories of the national venture capital associations, investors named in funding rounds, and a seed list of well-known firms ([`scripts/data/investors-seed.json`](scripts/data/investors-seed.json)).
 2. `npm run portfolio-crawl` ([`scripts/portfolio-crawl.mjs`](scripts/portfolio-crawl.mjs)) finds and reads each investor's portfolio page, then reads the websites of companies the map does not have to see where they are based. `CRAWL_MINUTES` limits a run and the next one continues; `CRAWL_SAMPLE=60` tries a few.
@@ -244,7 +244,21 @@ npm run dev
 
 ## Deploy (GitHub Pages)
 
-`.github/workflows/deploy.yml` builds and deploys the committed dataset on every push to `main`; every Monday (or on manual dispatch) it re-scrapes every country and the signals (about an hour, mostly the EPO patent queries), commits the refreshed data and redeploys. `SIGNALS_ONLY=cordis,patents npm run signals` reruns only selected signal steps.
+`.github/workflows/deploy.yml` builds and deploys the committed dataset on every push to `main`.
+
+## Regular updates
+
+`.github/workflows/update.yml` keeps the data current and starts a deploy when it has saved something.
+
+| When (UTC, GitHub may start hours later) | What |
+| --- | --- |
+| Monday to Saturday, 02:17 | `npm run update` ([`scripts/update.mjs`](scripts/update.mjs)): re-reads the oldest seventh of the investor portfolio pages, adds companies that are new on them and drops links that are gone, looks up websites, checks open jobs (as many as fit in 8 minutes, oldest first) and public contracts |
+| Sunday, 01:17 | `npm run scrape`: full rebuild from every source and register, investor list, closed companies, signals |
+
+- **By hand**: *Actions → Update data → Run workflow*, or push a change to `.github/run-update` containing `daily` or `weekly`.
+- **Safety check**: [`scripts/check-update.mjs`](scripts/check-update.mjs) compares every update with the last commit. If far too many companies, investors, links, rounds or signals disappeared, the published files stay as they were and the run is marked as failed.
+- **Log**: `public/data/updates.json` lists the last 60 updates: what was added and removed, how long each step took, and which steps failed. The site shows the time of the last one, checks for a newer one every 15 minutes and offers to load it.
+- Each step has a time limit. `SIGNALS_ONLY=cordis,patents npm run signals` reruns only selected signal steps.
 
 ## Roadmap
 

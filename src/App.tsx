@@ -1,3 +1,4 @@
+import { Freshness } from "./components/Freshness";
 import TrendDetail, { TrendTabs } from "./components/TrendPanel";
 import { TRENDS, trendMembers, type TrendData } from "./trends";
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
@@ -38,8 +39,9 @@ const toggle = <T,>(set: Set<T>, v: T) => {
   n.has(v) ? n.delete(v) : n.add(v);
   return n;
 };
+// no-cache: ask whether the copy in the browser is still current; unchanged files are not downloaded again.
 const getJson = <T,>(path: string) =>
-  fetch(`${import.meta.env.BASE_URL}${path}`).then((r) => (r.ok ? (r.json() as Promise<T>) : Promise.reject(new Error(`HTTP ${r.status}`))));
+  fetch(`${import.meta.env.BASE_URL}${path}`, { cache: "no-cache" }).then((r) => (r.ok ? (r.json() as Promise<T>) : Promise.reject(new Error(`HTTP ${r.status}`))));
 
 const NO_SIGNALS: Signal[] = [];
 const NO_INVESTORS: InvestorData["investors"] = [];
@@ -482,7 +484,7 @@ export default function App() {
             {mapPlaces.length > 0 && <span><i style={{ background: C_INFRA }} /><b>{n(mapPlaces.length)}</b> places</span>}
             {trendMap && trendMap.linkedIds.length > 0 && <span><i className="ring" />has linked records{trendMap.sites.length ? ", small dots are trial sites" : ""}</span>}
             {view.off.length > 0 && <button onClick={() => setModule("ontology")}>{view.off.length} source{view.off.length > 1 ? "s" : ""} off</button>}
-            <span title={data.sources.map((x) => `${x.name} ${x.count}`).join(" · ")}>Updated {data.generatedAt.slice(0, 10)}</span>
+            <Freshness generatedAt={data.generatedAt} sources={data.sources.map((x) => `${x.name} ${x.count}`).join(" · ")} />
             <button className="graveyard-link" aria-label="Something lurks in the Pacific" title="Something lurks in the Pacific…" onClick={() => window.dispatchEvent(new Event("fly-graveyard"))}>☠</button>
           </div>
         </div>

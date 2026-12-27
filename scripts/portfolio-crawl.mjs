@@ -5,6 +5,7 @@
  * scripts/portfolios.mjs links and adds them.
  *
  *   npm run portfolio-crawl        continue where the last run stopped (investors every 60 days, companies every 180)
+ *   CRAWL_DAYS=7                   read the oldest seventh of the portfolio pages again (daily update)
  *   CRAWL_MINUTES=30               stop after this long
  *   CRAWL_STEP=investors|offices|companies   only one of the steps
  *   CRAWL_SAMPLE=60                only this many investors / companies, spread over the list
@@ -15,7 +16,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { ROOT, nameKey, registrable } from "./enrich/lib.mjs";
 import { short } from "./expand/lib.mjs";
-import { NOT_SITE, entries, trusted } from "./lib/portfolio-rules.mjs";
+import { NOT_SITE, entries, mergeRead, trusted } from "./lib/portfolio-rules.mjs";
 import { ISO_TO_COUNTRY, UA } from "./lib/util.mjs";
 import { page, pool, read, robots, sleep, traffic } from "./lib/web.mjs";
 import { gazetteer, locate, visible } from "./lib/locate.mjs";
@@ -109,10 +110,10 @@ const timer = setInterval(() => save().catch(() => {}), 60e3);
 const eta = (done, total, t0) => `about ${Math.ceil(((Date.now() - t0) / Math.max(1, done)) * (total - done) / 60e3)} min left, ${Math.round(traffic.bytes / 1e6)} MB`;
 
 if (only !== "companies") {
-  const byId = (v) => v.id, todo = spread(inv.filter((v) => Date.now() - (P[byId(v)]?.at ?? 0) > 60 * 864e5)), t0 = Date.now(); let done = 0, ok = 0; const why = {};
+  const byId = (v) => v.id, age = (v) => Date.now() - (P[byId(v)]?.at ?? 0), DAYS = +(process.env.CRAWL_DAYS ?? 0), todo = spread(DAYS ? inv.filter((v) => age(v) > 20 * 36e5).sort((a, b) => age(b) - age(a)).slice(0, Math.ceil(inv.length / DAYS)) : inv.filter((v) => age(v) > 60 * 864e5)), t0 = Date.now(); let done = 0, ok = 0; const why = {};
   console.log(`  ${todo.length} investors to read (${inv.length} with a website)`);
   await pool(todo, 24, async (v) => {
-    try { const r = await crawl(v, domains, gaz), had = P[byId(v)]?.companies?.length ?? 0; if (r.companies.length < had / 2) throw new Error("found far fewer than last time"); P[byId(v)] = { name: v.name, ...r }; ok++; if (SAMPLE) console.log(`    ${v.name} (${r.kind}): ${r.companies.length}, ${r.companies.filter((c) => c.website).length} sites · ${r.url} · ${r.companies.slice(3, 7).map((c) => c.name).join(", ")}`); }
+    try { const r = await crawl(v, domains, gaz), had = P[byId(v)]?.companies?.length ?? 0; if (r.companies.length < had / 2) throw new Error("found far fewer than last time"); r.companies = mergeRead(P[byId(v)]?.companies, r.companies); P[byId(v)] = { name: v.name, ...r }; ok++; if (SAMPLE) console.log(`    ${v.name} (${r.kind}): ${r.companies.length}, ${r.companies.filter((c) => c.website).length} sites · ${r.url} · ${r.companies.slice(3, 7).map((c) => c.name).join(", ")}`); }
     catch (e) { const m = e.message.replace(/HTTP \d+/, "HTTP error").slice(0, 40); why[m] = (why[m] ?? 0) + 1; P[byId(v)] = { ...(P[byId(v)]?.companies?.length ? P[byId(v)] : { name: v.name, companies: [] }), at: Date.now(), error: m }; if (SAMPLE) console.log(`    - ${v.name} ${v.website}: ${m}`); }
     if (++done % 100 === 0) console.log(`  ${done}/${todo.length} investors, ${ok} portfolios, ${eta(done, todo.length, t0)}`);
   }, until);

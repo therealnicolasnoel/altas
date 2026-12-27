@@ -1,0 +1,107 @@
+name: Update data
+
+# Daily: investor portfolios, new startups, open jobs, contracts (scripts/update.mjs).
+# Sunday: full rebuild from every source and register (scripts/scrape-europe.mjs).
+# To start one by hand: Run workflow, or push a change to .github/run-update containing "daily" or "weekly".
+on:
+  schedule:
+    - cron: "17 2 * * 1-6"
+    - cron: "17 1 * * 0"
+  workflow_dispatch:
+    inputs:
+      kind:
+        type: choice
+        options: [daily, weekly]
+        default: daily
+  push:
+    branches: [main]
+    paths: [.github/run-update]
+
+permissions:
+  contents: write
+  actions: write # starts the deploy workflow
+
+# One update at a time. Code pushes do not interrupt it.
+concurrency:
+  group: data-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Daily or weekly
+        id: kind
+        env:
+          EVENT: ${{ github.event_name }}
+          CRON: ${{ github.event.schedule }}
+          ASKED: ${{ inputs.kind }}
+        run: |
+          case "$EVENT" in
+            schedule) [ "$CRON" = "17 1 * * 0" ] && k=weekly || k=daily ;;
+            push) grep -q weekly .github/run-update && k=weekly || k=daily ;;
+            *) k="${ASKED:-daily}" ;;
+          esac
+          echo "kind=$k" >> "$GITHUB_OUTPUT"
+
+      # Finnish share issues: the API is throttled, so the cache fills up over weeks.
+      - name: Restore PRH cache
+        if: steps.kind.outputs.kind == 'weekly'
+        uses: actions/cache@v4
+        with:
+          path: .scrape-cache/prh/notices.json
+          key: prh-notices-${{ github.run_id }}
+          restore-keys: prh-notices-
+
+      - name: Daily update
+        if: steps.kind.outputs.kind == 'daily'
+        timeout-minutes: 130
+        continue-on-error: true
+        run: node scripts/update.mjs
+
+      # Each part has its own time limit, and what is read is saved even when a part is stopped.
+      - name: Weekly rebuild
+        if: steps.kind.outputs.kind == 'weekly'
+        timeout-minutes: 320
+        continue-on-error: true
+        run: npm run scrape
+        env:
+          FI_NOTICES_MINUTES: 25
+          ENRICH_MINUTES: 6 # per source; the caches resume next week
+          INVESTORS_MINUTES: 15
+          CRAWL_MINUTES: 0 # the daily update reads the portfolio pages
+          WEBSITES_MINUTES: 20
+          CVR_USER: ${{ secrets.CVR_USER }}
+          CVR_PASSWORD: ${{ secrets.CVR_PASSWORD }}
+
+      # Too much missing: the published files go back to the last version, the lookups made are still saved.
+      - name: Safety check
+        id: check
+        continue-on-error: true
+        run: node scripts/check-update.mjs ${{ steps.kind.outputs.kind }}
+
+      - name: Save
+        run: |
+          git config user.name "atlas-bot"
+          git config user.email "atlas-bot@users.noreply.github.com"
+          git add public/data/startups.json public/data/signals.json public/data/investors.json public/data/updates.json scripts/data
+          git commit -qm "data: ${{ steps.kind.outputs.kind }} update" || exit 0
+          for i in 1 2 3; do git push && exit 0; git pull --rebase || exit 1; done; exit 1
+
+      - name: Deploy
+        run: gh workflow run deploy.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+
+      - name: Report a held-back update
+        if: steps.check.outcome == 'failure'
+        run: echo "::error::Update held back, see public/data/updates.json" && exit 1

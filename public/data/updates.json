@@ -1,0 +1,33 @@
+{
+ "at": "2026-12-27T16:16:32.429Z",
+ "runs": [
+  {
+   "at": "2026-12-27T16:16:32.429Z",
+   "kind": "daily",
+   "companies": 42374,
+   "investors": 1767,
+   "added": 15,
+   "removed": 13,
+   "newInvestors": 0,
+   "newLinks": 225,
+   "names": [
+    "Prionapp",
+    "Hubblehq",
+    "Microneedle Solutions Ltd MNS",
+    "CareLoop Health",
+    "Sitryx",
+    "Gjirafa",
+    "ALTANA",
+    "Bekaert",
+    "Girod médias",
+    "Biomemory",
+    "APC",
+    "Dipeeo",
+    "Tarkett",
+    "Mister-Auto",
+    "FashionUnited"
+   ],
+   "steps": []
+  }
+ ]
+}

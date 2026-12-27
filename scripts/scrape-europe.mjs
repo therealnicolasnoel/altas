@@ -15,10 +15,10 @@
  *   npm run scrape -- PL CZ EE     only these (the rest of the map is kept)
  *   npm run scrape -- --no-signals
  */
-import { spawnSync } from "node:child_process";
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { step } from "./lib/steps.mjs";
 import { COUNTRIES, byIso, pickCountries } from "./countries.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -26,18 +26,11 @@ const OUT = resolve(ROOT, "public/data/startups.json");
 const args = process.argv.slice(2);
 const isos = pickCountries(args);
 
-const step = (script, a = []) => {
-  console.log(`\n━━ node ${script} ${a.join(" ")}`);
-  const r = spawnSync(process.execPath, [resolve(ROOT, script), ...a], { cwd: ROOT, stdio: "inherit" });
-  if (r.status !== 0) console.warn(`  ! ${script} exited with ${r.status}; continuing with the data it left`);
-  return r.status === 0;
-};
-
 // Kept so the coverage step can fall back to the last run when one of its sources is down.
 await mkdir(resolve(ROOT, ".scrape-cache"), { recursive: true });
 await copyFile(OUT, resolve(ROOT, ".scrape-cache/previous.json")).catch(() => {});
 
-step("scripts/scrape.mjs", isos.length === COUNTRIES.length ? [] : isos);
+step("scripts/scrape.mjs", isos.length === COUNTRIES.length ? [] : isos, { minutes: 90 });
 
 // Dedicated register scrapers (grouped so the Nordic script runs once).
 const groups = new Map();
@@ -52,14 +45,14 @@ step("scripts/expand.mjs");
 // Fill empty fields from official files, then link investor portfolios.
 step("scripts/fill.mjs");
 // Investors: refresh the list, read portfolio pages (time-boxed with CRAWL_MINUTES, resumes next time), link and add companies.
-if (!args.includes("--no-investors")) { step("scripts/investors.mjs"); step("scripts/portfolio-crawl.mjs"); }
+if (!args.includes("--no-investors")) { step("scripts/investors.mjs"); if (process.env.CRAWL_MINUTES !== "0") step("scripts/portfolio-crawl.mjs", [], { minutes: 90 }); }
 step("scripts/portfolios.mjs");
 // Remove companies that official registers list as dissolved, bankrupt or in liquidation.
 step("scripts/closed.mjs");
 // Remove companies that are not startups: established, consultancies, public bodies, exited, dormant.
 step("scripts/relevance.mjs");
 // Find missing websites (time-boxed with WEBSITES_MINUTES; continues where the last run stopped).
-step("scripts/websites.mjs");
+step("scripts/websites.mjs", [], { minutes: 24 * 60 });
 
 // Per-country report (after the dedicated scrapers changed their countries).
 const data = JSON.parse(await readFile(OUT, "utf8"));
@@ -71,8 +64,8 @@ data.count = data.startups.length;
 await writeFile(OUT, JSON.stringify(data));
 
 // Keyless enrichment (cached, incremental): web rank, hiring, registers, research, UK grants.
-step("scripts/enrich.mjs");
-if (!args.includes("--no-signals")) step("scripts/build-signals.mjs");
+step("scripts/enrich.mjs", [], { minutes: 90 });
+if (!args.includes("--no-signals")) step("scripts/build-signals.mjs", [], { minutes: 90 });
 
 console.log("\nCountry            confirmed  candidates  source");
 for (const c of data.countries.filter((x) => isos.includes(x.iso))) {

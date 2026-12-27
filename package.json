@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "scrape": "node scripts/scrape-europe.mjs",
+    "update": "node scripts/update.mjs && node scripts/check-update.mjs daily",
     "scrape:country": "node scripts/scrape-europe.mjs --no-signals",
     "expand": "node scripts/expand.mjs",
     "fill": "node scripts/fill.mjs",

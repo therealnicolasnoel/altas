@@ -126,6 +126,7 @@ a:hover { color: var(--ink); text-decoration-color: currentColor; }
 .stats i.ring { background: none; border: 1.5px solid #d9784e; width: 9px; height: 9px; vertical-align: -1px; }
 .stats button { border: 0; background: none; padding: 0; color: var(--ink-3); }
 .stats button:hover { color: var(--rust); }
+.stats button.fresh { color: var(--rust); font-weight: 500; }
 
 /* ---------- Map furniture ---------- */
 .maplibregl-ctrl-attrib { font: 10px var(--sans); }
