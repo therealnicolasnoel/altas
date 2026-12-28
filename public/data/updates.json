@@ -1,6 +1,96 @@
 {
- "at": "2026-12-27T17:19:38.935Z",
+ "at": "2026-12-28T10:57:14.508Z",
  "runs": [
+  {
+   "at": "2026-12-28T10:57:14.508Z",
+   "kind": "daily",
+   "companies": 43124,
+   "investors": 1792,
+   "added": 121,
+   "removed": 0,
+   "newInvestors": 3,
+   "newLinks": 24,
+   "names": [
+    "Peter Park",
+    "Perkbox",
+    "LendInvest",
+    "LuxDev",
+    "LuxTrust",
+    "Ses",
+    "Technoport",
+    "Manoir de Corny",
+    "Domaine Les Planches",
+    "Solenergee",
+    "Epargnoo",
+    "Econotax",
+    "Breim",
+    "Acteon",
+    "Duon",
+    "Serimax",
+    "Silixa",
+    "Apollo Group",
+    "Postimees Grupp",
+    "Kroonpak",
+    "Mediaskopas",
+    "Megameediagrupp",
+    "Semetron",
+    "Benita",
+    "Liivimaa Lihaveis",
+    "AVRAX Systems",
+    "Ba",
+    "Optogama",
+    "Viko",
+    "VTeX",
+    "Inducore",
+    "Amymone Fastighet",
+    "Prevas",
+    "Svalner Atlas",
+    "NCG",
+    "CMedical",
+    "KapitalKontroll",
+    "LS Retail",
+    "SuperOffice CRM",
+    "NTI Group"
+   ],
+   "steps": [
+    {
+     "step": "portfolio-crawl",
+     "seconds": 332
+    },
+    {
+     "step": "portfolios",
+     "seconds": 2
+    },
+    {
+     "step": "closed",
+     "seconds": 15
+    },
+    {
+     "step": "relevance",
+     "seconds": 2
+    },
+    {
+     "step": "websites",
+     "seconds": 499
+    },
+    {
+     "step": "founders",
+     "seconds": 1
+    },
+    {
+     "step": "describe",
+     "seconds": 1
+    },
+    {
+     "step": "enrich",
+     "seconds": 489
+    },
+    {
+     "step": "build-signals",
+     "seconds": 2751
+    }
+   ]
+  },
   {
    "at": "2026-12-27T17:19:38.935Z",
    "kind": "daily",
