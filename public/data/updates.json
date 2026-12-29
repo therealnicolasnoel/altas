@@ -1,6 +1,96 @@
 {
- "at": "2026-12-28T10:57:14.508Z",
+ "at": "2026-12-29T10:38:43.801Z",
  "runs": [
+  {
+   "at": "2026-12-29T10:38:43.801Z",
+   "kind": "daily",
+   "companies": 43335,
+   "investors": 1794,
+   "added": 219,
+   "removed": 8,
+   "newInvestors": 2,
+   "newLinks": 17,
+   "names": [
+    "Teknimed",
+    "ALMMA food & snacks",
+    "Rubio Monocoat",
+    "Fiabila",
+    "International",
+    "EUROPART",
+    "Feu Vert",
+    "Cyrillus FR",
+    "TOM TAILOR Online-Shop",
+    "Aenova Group",
+    "Davies",
+    "CeramTec (XI)",
+    "Cigierre",
+    "DentalPro",
+    "Newground",
+    "Bryntum",
+    "Circura Danmark",
+    "Eitco",
+    "netIP",
+    "Circura",
+    "Re:mount",
+    "Axentia",
+    "Mobilhouse",
+    "Puuilo",
+    "Gruppo Iren",
+    "BeBeez",
+    "Alysiance",
+    "Il Sole 24 ORE",
+    "Ucapital",
+    "Innovative rfk",
+    "RedFish Listing Partners",
+    "RedFish Capital Debt",
+    "Digit'Ed",
+    "Deltatre",
+    "Regardia",
+    "Tinexta",
+    "Costa Edutainment",
+    "Spindox",
+    "ATK BINDINGS",
+    "Gelit"
+   ],
+   "steps": [
+    {
+     "step": "portfolio-crawl",
+     "seconds": 206
+    },
+    {
+     "step": "portfolios",
+     "seconds": 2
+    },
+    {
+     "step": "closed",
+     "seconds": 14
+    },
+    {
+     "step": "relevance",
+     "seconds": 1
+    },
+    {
+     "step": "websites",
+     "seconds": 495
+    },
+    {
+     "step": "founders",
+     "seconds": 1
+    },
+    {
+     "step": "describe",
+     "seconds": 1
+    },
+    {
+     "step": "enrich",
+     "seconds": 483
+    },
+    {
+     "step": "build-signals",
+     "seconds": 2698
+    }
+   ]
+  },
   {
    "at": "2026-12-28T10:57:14.508Z",
    "kind": "daily",
