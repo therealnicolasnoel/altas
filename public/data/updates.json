@@ -1,6 +1,97 @@
 {
- "at": "2026-12-29T10:38:43.801Z",
+ "at": "2026-12-30T10:42:17.641Z",
  "runs": [
+  {
+   "at": "2026-12-30T10:42:17.641Z",
+   "kind": "daily",
+   "companies": 43670,
+   "investors": 1793,
+   "added": 338,
+   "removed": 3,
+   "newInvestors": 0,
+   "newLinks": 51,
+   "names": [
+    "Aformic",
+    "Pstryk",
+    "Equiem",
+    "FlyFocus",
+    "Muffintech",
+    "ReSpo Vision",
+    "Silana",
+    "Solvemed",
+    "spaceOS",
+    "Akomex",
+    "FDL",
+    "Medicina Interventionala",
+    "Psfinteco.pl",
+    "Rotometal",
+    "Anvis Group",
+    "Arco",
+    "Avove",
+    "Axis CLC",
+    "Beinbauer Group",
+    "Berardi",
+    "Centros Único",
+    "Compañía del Tropico",
+    "CONET",
+    "Coriant Group",
+    "DGS",
+    "Gruener Punkt",
+    "Exterior Plus",
+    "Fifty5Blue",
+    "CTI",
+    "Haltermann Carless",
+    "City Plumbing",
+    "ICG Group",
+    "International Schools of Europe",
+    "Interpath",
+    "L4A",
+    "Looping",
+    "Medisolve",
+    "Office People",
+    "Phoenix ME",
+    "PLIXXENT"
+   ],
+   "steps": [
+    {
+     "step": "portfolio-crawl",
+     "seconds": 333
+    },
+    {
+     "step": "portfolios",
+     "seconds": 2
+    },
+    {
+     "step": "closed",
+     "seconds": 26
+    },
+    {
+     "step": "relevance",
+     "seconds": 2
+    },
+    {
+     "step": "websites",
+     "seconds": 497
+    },
+    {
+     "step": "founders",
+     "seconds": 1
+    },
+    {
+     "step": "describe",
+     "seconds": 1
+    },
+    {
+     "step": "enrich",
+     "seconds": 490
+    },
+    {
+     "step": "build-signals",
+     "seconds": 3600,
+     "problem": "time limit"
+    }
+   ]
+  },
   {
    "at": "2026-12-29T10:38:43.801Z",
    "kind": "daily",
