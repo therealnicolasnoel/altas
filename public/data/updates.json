@@ -1,6 +1,96 @@
 {
- "at": "2026-12-30T10:42:17.641Z",
+ "at": "2026-12-31T10:35:25.502Z",
  "runs": [
+  {
+   "at": "2026-12-31T10:35:25.502Z",
+   "kind": "daily",
+   "companies": 44062,
+   "investors": 1795,
+   "added": 400,
+   "removed": 8,
+   "newInvestors": 2,
+   "newLinks": 66,
+   "names": [
+    "CLEVERCONNECT",
+    "Nouvelle Garde",
+    "Dynamo Cycling",
+    "NV Gallery",
+    "Reform",
+    "The French Bastards",
+    "Jimmy Fairly",
+    "Sessùn",
+    "Soeur",
+    "Stifnet",
+    "Odyssee technologies",
+    "Date",
+    "Allegro",
+    "Logiprox",
+    "Groupe VITTORI",
+    "One Lease",
+    "VT Logistics",
+    "Fischer Darex",
+    "Cronite Group",
+    "iBASIS",
+    "Lighting Development",
+    "Precimetal",
+    "Eswin",
+    "Education Group",
+    "Leitner Reisen",
+    "Bergmann",
+    "ONE HIRING",
+    "DATAPART Factoring",
+    "YellowFox",
+    "Uroviva",
+    "Apostroph Group",
+    "MediFox",
+    "Kadi",
+    "KAMPS",
+    "Eismann",
+    "Polytan",
+    "Spectro",
+    "Resmed Deutschland",
+    "ETT Verpackungstechnik",
+    "Bader Gruppe"
+   ],
+   "steps": [
+    {
+     "step": "portfolio-crawl",
+     "seconds": 305
+    },
+    {
+     "step": "portfolios",
+     "seconds": 2
+    },
+    {
+     "step": "closed",
+     "seconds": 15
+    },
+    {
+     "step": "relevance",
+     "seconds": 1
+    },
+    {
+     "step": "websites",
+     "seconds": 494
+    },
+    {
+     "step": "founders",
+     "seconds": 1
+    },
+    {
+     "step": "describe",
+     "seconds": 1
+    },
+    {
+     "step": "enrich",
+     "seconds": 491
+    },
+    {
+     "step": "build-signals",
+     "seconds": 2892
+    }
+   ]
+  },
   {
    "at": "2026-12-30T10:42:17.641Z",
    "kind": "daily",
