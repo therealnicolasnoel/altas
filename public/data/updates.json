@@ -1,6 +1,97 @@
 {
- "at": "2026-12-31T10:35:25.502Z",
+ "at": "2027-01-01T11:07:01.985Z",
  "runs": [
+  {
+   "at": "2027-01-01T11:07:01.985Z",
+   "kind": "daily",
+   "companies": 43527,
+   "investors": 1795,
+   "added": 122,
+   "removed": 657,
+   "newInvestors": 0,
+   "newLinks": 46,
+   "names": [
+    "ALA",
+    "Cazoo",
+    "Gumtree",
+    "MMC Studios",
+    "Blue Phoenix",
+    "VulkaTec",
+    "Bauder",
+    "Zeugma Web Agency",
+    "Softdoor",
+    "HiOffice",
+    "ctrl QS",
+    "AMT Schmid",
+    "GIATA",
+    "Heizkurier",
+    "Bäckerei Schmidt",
+    "Betten Duscher",
+    "Spieth & Wensky",
+    "Univativ",
+    "MEDIA CENTRAL",
+    "Polytech Domilens",
+    "Lloyd’s List Intelligence",
+    "IMV Technologies",
+    "ISI Markets",
+    "Janes",
+    "Miraclon",
+    "Wireless Logic",
+    "Visma",
+    "DEAS",
+    "Sebia",
+    "Arkopharma",
+    "Cap Hpi",
+    "Emitel",
+    "Stabilus",
+    "Survitec",
+    "Dignity Funerals",
+    "Boxengo",
+    "MAVENTO",
+    "Argos Security",
+    "Auxalia",
+    "Advania"
+   ],
+   "steps": [
+    {
+     "step": "portfolio-crawl",
+     "seconds": 249
+    },
+    {
+     "step": "portfolios",
+     "seconds": 3
+    },
+    {
+     "step": "closed",
+     "seconds": 26
+    },
+    {
+     "step": "relevance",
+     "seconds": 2
+    },
+    {
+     "step": "websites",
+     "seconds": 507
+    },
+    {
+     "step": "founders",
+     "seconds": 1
+    },
+    {
+     "step": "describe",
+     "seconds": 1
+    },
+    {
+     "step": "enrich",
+     "seconds": 486
+    },
+    {
+     "step": "build-signals",
+     "seconds": 3600,
+     "problem": "time limit"
+    }
+   ]
+  },
   {
    "at": "2026-12-31T10:35:25.502Z",
    "kind": "daily",
