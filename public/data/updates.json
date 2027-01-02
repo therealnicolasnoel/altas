@@ -1,6 +1,97 @@
 {
- "at": "2027-01-01T11:07:01.985Z",
+ "at": "2027-01-02T10:27:09.943Z",
  "runs": [
+  {
+   "at": "2027-01-02T10:27:09.943Z",
+   "kind": "daily",
+   "companies": 43570,
+   "investors": 1794,
+   "added": 43,
+   "removed": 0,
+   "newInvestors": 0,
+   "newLinks": 58,
+   "names": [
+    "Mission Therapeutics",
+    "Searchland",
+    "FanBound",
+    "CardiaTec",
+    "DeepSpin",
+    "enaDyne",
+    "Fiber Elements",
+    "HyperHeat",
+    "NEO Intralogistics",
+    "Spleenlab",
+    "TriLite",
+    "Upfront Diagnostics",
+    "Vertus Energy",
+    "Yuri",
+    "Coolbrook",
+    "Naava",
+    "Giosg",
+    "Futalis",
+    "SiOPTICA",
+    "Volterion",
+    "Tech11",
+    "Elastisys",
+    "IntoDNA",
+    "SlickShift",
+    "Wonder Legends Studio",
+    "Finmap",
+    "Bitskout",
+    "ProperGate",
+    "Omnipack",
+    "Gaminate",
+    "inSTREAMLY",
+    "Exit Plan Games",
+    "LaserLeap",
+    "Archer",
+    "Gigas",
+    "Sensocure",
+    "Sportfive",
+    "Kaiser Partner",
+    "Swissquote",
+    "Snop"
+   ],
+   "steps": [
+    {
+     "step": "portfolio-crawl",
+     "seconds": 133
+    },
+    {
+     "step": "portfolios",
+     "seconds": 3
+    },
+    {
+     "step": "closed",
+     "seconds": 15
+    },
+    {
+     "step": "relevance",
+     "seconds": 2
+    },
+    {
+     "step": "websites",
+     "seconds": 500
+    },
+    {
+     "step": "founders",
+     "seconds": 1
+    },
+    {
+     "step": "describe",
+     "seconds": 1
+    },
+    {
+     "step": "enrich",
+     "seconds": 489
+    },
+    {
+     "step": "build-signals",
+     "seconds": 3600,
+     "problem": "time limit"
+    }
+   ]
+  },
   {
    "at": "2027-01-01T11:07:01.985Z",
    "kind": "daily",
